@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP Hub · Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --canvas: #0B0D10;
+  --panel: #12161C;
+  --raised: #171C23;
+  --inset: #0E1115;
+  --line: #20262E;
+  --line-2: #2B333D;
+  --text: #E6EAF0;
+  --text-2: #A7B0BC;
+  --text-3: #808A98;
+  --signal: #6AA8FF;
+  --ok: #3DD68C;
+  --ok-ink: #0B2A1B;
+  --warn: #F2B84B;
+  --bad: #FF7A72;
+  --radius: 8px;
+  --sans: 'Geist', 'Inter', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--canvas); color: var(--text); }
+body { font: 14px/1.5 var(--sans); -webkit-font-smoothing: antialiased; caret-color: var(--signal); }
+::selection { background: rgba(106, 168, 255, .32); color: #fff; }
+* { scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 10px; border: 3px solid var(--canvas); }
+::-webkit-scrollbar-track { background: transparent; }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; border-radius: 4px; }
+button, input, select { font: inherit; color: inherit; }
+.mono, code, pre { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+svg.i { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- buttons & inputs ---------- */
+.btn { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--raised); color: var(--text); cursor: pointer; font-size: 13px; font-weight: 500; white-space: nowrap; transition: background .15s, border-color .15s, color .15s; }
+.btn:hover { background: #1E242C; border-color: #38424E; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn.primary { background: var(--text); color: var(--canvas); border-color: var(--text); }
+.btn.primary:hover { background: #fff; }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--text-2); }
+.btn.ghost:hover { color: var(--text); background: var(--raised); }
+.btn.sm { height: 28px; padding: 0 10px; font-size: 12.5px; }
+.btn.icon { width: 32px; padding: 0; justify-content: center; }
+.btn[aria-busy="true"] .i { animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 12px; color: var(--text-2); }
+.input { height: 32px; width: 100%; padding: 0 10px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--inset); color: var(--text); font-size: 13px; transition: border-color .15s; }
+.input::placeholder { color: var(--text-3); }
+.input:hover { border-color: #38424E; }
+.input:focus { outline: none; border-color: var(--signal); box-shadow: 0 0 0 3px rgba(106,168,255,.18); }
+.input.mono { font-size: 12.5px; }
+.switch { position: relative; width: 30px; height: 18px; border-radius: 18px; background: #2A313B; border: 0; cursor: pointer; flex: none; transition: background .2s; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: #C9D1DB; transition: transform .25s var(--ease), background .2s; }
+.switch[aria-checked="true"] { background: var(--ok); }
+.switch[aria-checked="true"]::after { transform: translateX(12px); background: var(--ok-ink); }
+
+/* ---------- shell ---------- */
+.top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 20px; height: 56px; padding: 0 24px; background: rgba(11,13,16,.92); border-bottom: 1px solid var(--line); backdrop-filter: saturate(140%) blur(8px); }
+.brand { display: flex; align-items: baseline; gap: 10px; }
+.brand b { font-weight: 600; font-size: 15px; letter-spacing: -.01em; }
+.brand span { font-family: var(--mono); font-size: 12px; color: var(--text-3); }
+.branches { position: relative; display: flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.branch-tab { position: relative; z-index: 1; height: 26px; padding: 0 12px; border: 0; background: none; color: var(--text-2); border-radius: 5px; cursor: pointer; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; }
+.branch-tab:hover { color: var(--text); }
+.branch-tab[aria-selected="true"] { color: var(--text); }
+.branch-tab .num { font-size: 11px; color: var(--text-3); }
+.branch-ind { position: absolute; z-index: 0; border-radius: 5px; background: var(--raised); border: 1px solid var(--line-2); pointer-events: none; }
+.top .spacer { flex: 1; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; padding: 20px 24px 48px; max-width: 1560px; margin: 0 auto; }
+.col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+.panel-h { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.panel-h h2 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: -.005em; }
+.panel-h .meta { color: var(--text-3); font-size: 12.5px; }
+.panel-h .grow { flex: 1; }
+.panel-b { padding: 16px; }
+
+/* ---------- connectors ---------- */
+.conn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+.conn { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--inset); transition: border-color .2s; }
+.conn:hover { border-color: var(--line-2); }
+.conn[data-enabled="false"] { opacity: .62; }
+.conn-top { display: flex; align-items: flex-start; gap: 10px; }
+.conn-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.conn-name b { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.conn-name .ep { font-family: var(--mono); font-size: 11.5px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tag { font-family: var(--mono); font-size: 10.5px; font-weight: 500; text-transform: uppercase; letter-spacing: .04em; color: var(--text-2); border: 1px solid var(--line-2); border-radius: 4px; padding: 0 5px; line-height: 17px; }
+.conn-desc { color: var(--text-2); font-size: 12.5px; margin: 0; }
+.dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #4A5360; flex: none; margin-top: 7px; }
+.dot.ok { background: var(--ok); }
+.dot.bad { background: var(--bad); }
+.dot.busy { background: var(--warn); }
+.dot .ring { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid currentColor; opacity: 0; }
+.dot.ok { color: var(--ok); }
+.dot.bad { color: var(--bad); }
+.dot.busy { color: var(--warn); }
+.key-row { display: flex; gap: 8px; }
+.key-row .input { flex: 1; }
+.conn-foot { display: flex; align-items: center; gap: 10px; min-height: 28px; }
+.conn-foot .grow { flex: 1; }
+.badge { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 11px; font-family: var(--mono); font-size: 11.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.badge.ok { background: rgba(61,214,140,.14); color: var(--ok); }
+.badge.bad { background: rgba(255,122,114,.12); color: var(--bad); }
+.badge.mute { background: var(--raised); color: var(--text-2); }
+.lat { font-family: var(--mono); font-size: 11.5px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.err-line { color: var(--bad); font-size: 12px; font-family: var(--mono); word-break: break-word; margin: 0; }
+.hint { color: var(--text-3); font-size: 12px; margin: 0; }
+.add-remote { display: grid; grid-template-columns: 160px 1fr auto; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+
+/* ---------- tools ---------- */
+.tools-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.tools-bar .input { max-width: 280px; }
+.chip { height: 26px; padding: 0 10px; border-radius: 13px; border: 1px solid var(--line-2); background: transparent; color: var(--text-2); font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.chip .num { font-size: 11px; color: var(--text-3); }
+.chip:hover { color: var(--text); }
+.chip[aria-pressed="true"] { background: var(--text); color: var(--canvas); border-color: var(--text); }
+.chip[aria-pressed="true"] .num { color: #4A5360; }
+.tool-list { max-height: 560px; overflow: auto; }
+.tool-row { display: grid; grid-template-columns: minmax(180px, 280px) 1fr auto; gap: 16px; align-items: center; padding: 9px 16px; border-bottom: 1px solid var(--line); }
+.tool-row:last-child { border-bottom: 0; }
+.tool-row.is-hidden { display: none; }
+.tool-row .tn { font-family: var(--mono); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tool-row .tn em { font-style: normal; color: var(--text-3); }
+.tool-row .td { color: var(--text-2); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tool-row[data-enabled="false"] .tn, .tool-row[data-enabled="false"] .td { color: var(--text-3); text-decoration: line-through; text-decoration-color: #4A5360; }
+.empty { padding: 28px 16px; color: var(--text-3); text-align: center; font-size: 13px; }
+.warn-list { padding: 10px 16px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+.warn-list p { margin: 0; font-size: 12px; color: var(--text-2); }
+.warn-list b { color: var(--warn); font-weight: 500; font-family: var(--mono); }
+
+/* ---------- skills ---------- */
+.import { display: flex; flex-direction: column; gap: 10px; }
+.import .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.import-result { font-size: 12.5px; color: var(--text-2); margin: 0; }
+.import-result.ok b { color: var(--ok); }
+.import-result.bad { color: var(--bad); }
+.skill-group { border-top: 1px solid var(--line); }
+.skill-group h3 { margin: 0; padding: 12px 16px 6px; font-size: 12px; font-weight: 500; color: var(--text-2); display: flex; justify-content: space-between; }
+.skill { display: flex; align-items: center; gap: 10px; padding: 6px 16px; }
+.skill button.sn { flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; font-family: var(--mono); font-size: 12.5px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.skill button.sn:hover { color: var(--signal); }
+.skill .num { font-size: 11px; color: var(--text-3); }
+.skills-scroll { max-height: 520px; overflow: auto; padding-bottom: 8px; }
+
+/* ---------- drawer ---------- */
+.scrim { position: fixed; inset: 0; background: rgba(5,6,8,.6); z-index: 40; visibility: hidden; opacity: 0; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100vw); z-index: 41; background: var(--panel); border-left: 1px solid var(--line-2); box-shadow: -24px 0 48px -12px rgba(0,0,0,.5); display: flex; flex-direction: column; visibility: hidden; transform: translateX(100%); }
+.drawer-h { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.drawer-h h2 { margin: 0; font-size: 15px; font-weight: 600; flex: 1; }
+.drawer-b { padding: 20px; overflow: auto; display: flex; flex-direction: column; gap: 22px; }
+.kv { display: flex; flex-direction: column; gap: 6px; }
+.kv > span { font-size: 12px; color: var(--text-2); }
+.copy-row { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 4px 0 12px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--inset); }
+.copy-row code { flex: 1; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); }
+.tab { height: 34px; padding: 0 12px; border: 0; background: none; color: var(--text-2); cursor: pointer; font-size: 13px; font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tab:hover { color: var(--text); }
+.tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--text); }
+.snippet { position: relative; }
+.snippet pre { margin: 0; padding: 14px; padding-right: 48px; background: var(--inset); border: 1px solid var(--line); border-radius: 6px; font-size: 12px; line-height: 1.6; overflow: auto; color: #D3DAE3; white-space: pre; }
+.snippet .btn { position: absolute; top: 8px; right: 8px; }
+.steps { margin: 0; padding-left: 18px; color: var(--text-2); font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+.steps b { color: var(--text); font-weight: 500; }
+.md-view { margin: 0; white-space: pre-wrap; font-family: var(--mono); font-size: 12.5px; line-height: 1.65; color: #D3DAE3; max-width: 76ch; }
+
+/* ---------- login ---------- */
+.login { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.login form { width: min(380px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 28px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 24px 48px -16px rgba(0,0,0,.55); }
+.login h1 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+.login p { margin: -8px 0 0; color: var(--text-2); font-size: 13px; }
+.login .err-line { min-height: 18px; }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 60; padding: 8px 14px; border-radius: 6px; background: var(--text); color: var(--canvas); font-size: 13px; font-weight: 500; visibility: hidden; box-shadow: 0 8px 24px -6px rgba(0,0,0,.5); }
+
+[data-view] { display: none; }
+body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login"] { display: block; }
+
+@media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .top { padding: 0 14px; gap: 10px; height: auto; min-height: 56px; flex-wrap: wrap; padding-block: 8px; }
+  .brand span { display: none; }
+  main { padding: 14px; }
+  .conn-grid { grid-template-columns: 1fr; }
+  .tool-row { grid-template-columns: 1fr auto; }
+  .tool-row .td { display: none; }
+  .add-remote { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body data-authed="0">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10.5 10.5 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0V7zM12 17v5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5L20 16M20 20v-4h-4"/></symbol>
+</svg>
+
+<!-- ================= LOGIN ================= -->
+<div data-view="login">
+  <div class="login">
+    <form id="login-form">
+      <h1>MCP Hub console</h1>
+      <p>Sign in with the admin password. Cloudflare Access sessions skip this step.</p>
+      <div class="field">
+        <label for="pw">Admin password</label>
+        <input class="input mono" id="pw" name="password" type="password" autocomplete="current-password" required autofocus>
+      </div>
+      <button class="btn primary" type="submit" style="justify-content:center;height:36px">Sign in</button>
+      <p class="err-line" id="login-err" role="alert"></p>
+    </form>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div data-view="app">
+  <header class="top">
+    <div class="brand"><b>MCP Hub</b><span id="host">mcp.josefyang.com</span></div>
+    <nav class="branches" id="branches" role="tablist" aria-label="Branches"></nav>
+    <button class="btn ghost sm" id="new-branch" type="button"><svg class="i"><use href="#i-plus"/></svg>Branch</button>
+    <div class="spacer"></div>
+    <button class="btn primary" id="open-connect" type="button"><svg class="i"><use href="#i-plug"/></svg>Instant connect</button>
+    <button class="btn ghost icon" id="logout" type="button" aria-label="Sign out" title="Sign out"><svg class="i"><use href="#i-out"/></svg></button>
+  </header>
+
+  <main>
+    <div class="col">
+      <section class="panel" data-anim>
+        <div class="panel-h">
+          <h2>Connectors</h2><span class="meta" id="conn-meta"></span><span class="grow"></span>
+          <button class="btn sm" id="test-all" type="button"><svg class="i"><use href="#i-pulse"/></svg>Test all</button>
+        </div>
+        <div class="panel-b">
+          <div class="conn-grid" id="conn-grid"></div>
+          <form class="add-remote" id="add-remote">
+            <input class="input mono" name="name" placeholder="name" pattern="[a-z0-9][a-z0-9-]*" required aria-label="Connector name">
+            <input class="input mono" name="endpoint_url" type="url" placeholder="https://example.com/mcp" required aria-label="Remote MCP URL">
+            <button class="btn" type="submit"><svg class="i"><use href="#i-plus"/></svg>Add remote MCP</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel" data-anim>
+        <div class="panel-h">
+          <h2>Tools</h2><span class="meta num" id="tools-meta"></span><span class="grow"></span>
+          <button class="btn sm ghost" id="reload-tools" type="button"><svg class="i"><use href="#i-refresh"/></svg>Reload</button>
+        </div>
+        <div class="tools-bar">
+          <input class="input" id="tool-filter" type="search" placeholder="Filter tools" aria-label="Filter tools">
+          <div id="tool-chips" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+        </div>
+        <div id="tool-warnings"></div>
+        <div class="tool-list" id="tool-list"><div class="empty">Loading tools…</div></div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="panel" data-anim>
+        <div class="panel-h"><h2>Skills</h2><span class="meta num" id="skills-meta"></span></div>
+        <div class="panel-b">
+          <form class="import" id="import-form">
+            <div class="field">
+              <label for="imp-url">Import from GitHub repo or folder</label>
+              <input class="input mono" id="imp-url" name="url" placeholder="https://github.com/owner/repo/tree/main/skills/x" required>
+            </div>
+            <div class="row2">
+              <input class="input" name="category" placeholder="Category (optional)" aria-label="Category">
+              <input class="input mono" name="name_prefix" placeholder="Name prefix (optional)" aria-label="Name prefix">
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <select class="input" name="branch_slug" id="imp-branch" aria-label="Target branch" style="width:auto"></select>
+              <button class="btn" type="submit" id="imp-btn"><svg class="i"><use href="#i-download"/></svg>Fetch .md files</button>
+            </div>
+            <p class="hint">Reads Markdown only. Nothing from the repo is executed.</p>
+            <p class="import-result" id="imp-result" aria-live="polite"></p>
+          </form>
+        </div>
+        <div class="skills-scroll" id="skill-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer-h"><h2 id="drawer-title"></h2><button class="btn ghost icon" id="drawer-close" type="button" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="drawer-b" id="drawer-body"></div>
+  </aside>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const icon = (id) => `<svg class="i"><use href="#i-${id}"/></svg>`;
+  const hasGsap = !!window.gsap;
+  if (hasGsap && window.Flip) gsap.registerPlugin(Flip);
+  let motion = false;
+  const mm = hasGsap ? gsap.matchMedia() : null;
+
+  async function api(path, opts = {}) {
+    const res = await fetch('/api/admin' + path, {
+      ...opts,
+      headers: { 'content-type': 'application/json', 'x-hub-csrf': '1', ...(opts.headers || {}) },
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+    });
+    if (res.status === 401) { document.body.dataset.authed = '0'; throw new Error('Signed out'); }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
+    return data;
+  }
+
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    if (!hasGsap) { t.style.visibility = 'visible'; setTimeout(() => (t.style.visibility = 'hidden'), 1800); return; }
+    gsap.killTweensOf(t);
+    gsap.timeline()
+      .fromTo(t, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: motion ? .3 : 0, ease: 'expo.out' })
+      .to(t, { autoAlpha: 0, duration: motion ? .25 : 0, delay: 1.6 });
+  }
+
+  async function copy(text, btn) {
+    await navigator.clipboard.writeText(text);
+    toast('Copied');
+    if (btn) { const old = btn.innerHTML; btn.innerHTML = icon('check'); setTimeout(() => (btn.innerHTML = old), 1200); }
+  }
+
+  // ---------------- state ----------------
+  const S = { branch: localStorage.getItem('hub.branch') || 'design', data: null, tools: [], toolErrors: {}, filter: '', chip: 'all', connect: null, reveal: false, tab: 'claude' };
+
+  // ---------------- login ----------------
+  $('#login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('#login-err').textContent = '';
+    const res = await fetch('/api/admin/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: $('#pw').value }) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { $('#login-err').textContent = data.error || 'Sign-in failed.'; return; }
+    document.body.dataset.authed = '1';
+    boot();
+  });
+  $('#logout').addEventListener('click', async () => {
+    await fetch('/api/admin/auth/logout', { method: 'POST' });
+    document.body.dataset.authed = '0';
+  });
+
+  // ---------------- branches ----------------
+  function renderBranches() {
+    const nav = $('#branches');
+    nav.innerHTML = '<span class="branch-ind" id="branch-ind"></span>' + S.data.branches.map((b) =>
+      `<button class="branch-tab" role="tab" type="button" data-branch="${esc(b.slug)}" aria-selected="${b.slug === S.branch}">${esc(b.name)}<span class="num">${b.connectors ?? 0}·${b.skills ?? 0}</span></button>`).join('');
+    placeIndicator(false);
+    $('#imp-branch').innerHTML = S.data.branches.map((b) => `<option value="${esc(b.slug)}" ${b.slug === S.branch ? 'selected' : ''}>${esc(b.slug)}</option>`).join('');
+  }
+  function placeIndicator(animate) {
+    const ind = $('#branch-ind'), tab = $(`.branch-tab[aria-selected="true"]`);
+    if (!ind || !tab) return;
+    const state = animate && motion && window.Flip ? Flip.getState(ind) : null;
+    Object.assign(ind.style, { left: tab.offsetLeft + 'px', top: tab.offsetTop + 'px', width: tab.offsetWidth + 'px', height: tab.offsetHeight + 'px' });
+    if (state) Flip.from(state, { duration: .45, ease: 'expo.out' });
+  }
+  $('#branches').addEventListener('click', async (e) => {
+    const t = e.target.closest('[data-branch]');
+    if (!t || t.dataset.branch === S.branch) return;
+    $$('.branch-tab').forEach((b) => b.setAttribute('aria-selected', b === t));
+    placeIndicator(true);
+    S.branch = t.dataset.branch; localStorage.setItem('hub.branch', S.branch);
+    S.chip = 'all';
+    await load(true);
+  });
+  $('#new-branch').addEventListener('click', () => {
+    openDrawer('New branch', `
+      <form id="branch-form" style="display:flex;flex-direction:column;gap:14px">
+        <div class="field"><label for="b-slug">Slug (used in /mcp/&lt;slug&gt;)</label><input class="input mono" id="b-slug" name="slug" pattern="[a-z0-9][a-z0-9-]*" required></div>
+        <div class="field"><label for="b-name">Display name</label><input class="input" id="b-name" name="name"></div>
+        <div class="field"><label for="b-desc">Description</label><input class="input" id="b-desc" name="description"></div>
+        <div class="field"><label for="b-clone">Copy connectors and skills from</label>
+          <select class="input" id="b-clone" name="clone_from"><option value="">Start empty</option>${S.data.branches.map((b) => `<option value="${esc(b.slug)}">${esc(b.slug)}</option>`).join('')}</select></div>
+        <div><button class="btn primary" type="submit">Create branch</button></div>
+        <p class="err-line" id="b-err"></p>
+      </form>`);
+    $('#branch-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = Object.fromEntries(new FormData(e.target));
+      try { await api('/branches', { method: 'POST', body: f }); S.branch = f.slug; closeDrawer(); await load(true); toast('Branch created'); }
+      catch (err) { $('#b-err').textContent = err.message; }
+    });
+  });
+
+  // ---------------- connectors ----------------
+  function statusOf(c) {
+    if (c._busy) return { cls: 'busy', label: 'Testing' };
+    if (!c.last_status) return { cls: '', label: 'Untested' };
+    return c.last_status.ok ? { cls: 'ok', label: 'Connected' } : { cls: 'bad', label: 'Failed' };
+  }
+  function connCard(c) {
+    const st = statusOf(c), s = c.last_status || {};
+    const needsToken = c.kind === 'remote' || c.config.requires_token;
+    const keyRow = needsToken ? `
+      <div class="key-row">
+        <input class="input mono" type="password" autocomplete="off" spellcheck="false" data-key-input="${esc(c.id)}"
+          placeholder="${c.has_token ? esc(c.token_hint) + '  (saved)' : 'Paste API key'}" aria-label="${esc(c.name)} API key">
+        <button class="btn sm" type="button" data-act="save-key" data-id="${esc(c.id)}">${icon('lock')}Save &amp; Encrypt</button>
+      </div>` : '';
+    const result = c._busy ? `<span class="lat">initialize → tools/list…</span>` :
+      s.ok ? `<span class="badge ok">${icon('check')}${s.tool_count} tools</span><span class="lat">${s.latency_ms} ms</span>` :
+      s.error ? `<span class="badge bad">error</span>` : `<span class="badge mute">not tested</span>`;
+    return `
+    <article class="conn" data-id="${esc(c.id)}" data-enabled="${c.enabled}">
+      <div class="conn-top">
+        <span class="dot ${st.cls}" title="${st.label}"><span class="ring"></span></span>
+        <div class="conn-name">
+          <b>${esc(c.config.label || c.name)} <span class="tag">${c.kind === 'builtin' ? 'built-in' : 'remote'}</span></b>
+          <span class="ep" title="${esc(c.endpoint_url)}">${esc(c.name)}__* · ${esc(c.endpoint_url.replace(/^https?:\/\//, ''))}</span>
+        </div>
+        <button class="switch" role="switch" type="button" aria-checked="${c.enabled}" aria-label="Enable ${esc(c.name)}" data-act="toggle-conn" data-id="${esc(c.id)}"></button>
+      </div>
+      ${c.config.description ? `<p class="conn-desc">${esc(c.config.description)}</p>` : ''}
+      ${keyRow}
+      <div class="conn-foot">
+        ${result}<span class="grow"></span>
+        ${c.kind === 'remote' && !String(c.id).match(/^[a-z0-9-]+-(inspo|a1|21st|brightdata)$/) ? `<button class="btn ghost sm icon" type="button" data-act="del-conn" data-id="${esc(c.id)}" aria-label="Remove ${esc(c.name)}">${icon('trash')}</button>` : ''}
+        <button class="btn sm" type="button" data-act="test" data-id="${esc(c.id)}" ${c._busy ? 'aria-busy="true" disabled' : ''}>${icon('pulse')}Test connection</button>
+      </div>
+      ${s.ok === false && !c._busy ? `<p class="err-line">${esc(s.error)}</p>` : ''}
+    </article>`;
+  }
+  function renderConnectors() {
+    const list = S.data.connectors;
+    $('#conn-grid').innerHTML = list.length ? list.map(connCard).join('') : '<div class="empty">No connectors on this branch yet. Add a remote MCP below.</div>';
+    const ok = list.filter((c) => c.last_status?.ok).length;
+    $('#conn-meta').textContent = `${list.length} on ${S.branch} · ${ok} connected`;
+    pulse();
+  }
+  function pulse() {
+    if (!hasGsap) return;
+    gsap.killTweensOf('.dot .ring');
+    if (!motion) return;
+    $$('.dot.ok .ring, .dot.busy .ring').forEach((r, i) => {
+      gsap.fromTo(r, { scale: 1, opacity: .7 }, { scale: 2.6, opacity: 0, duration: 1.8, ease: 'expo.out', repeat: -1, delay: (i % 5) * .25, repeatDelay: .6 });
+    });
+  }
+  const findConn = (id) => S.data.connectors.find((c) => c.id === id);
+  async function testConn(id) {
+    const c = findConn(id); c._busy = true; renderConnectors();
+    try { const r = await api(`/connectors/${encodeURIComponent(id)}/test`, { method: 'POST' }); c.last_status = r; }
+    catch (e) { c.last_status = { ok: false, error: e.message }; }
+    c._busy = false; renderConnectors();
+    const card = $(`.conn[data-id="${CSS.escape(id)}"] .conn-foot`);
+    if (card && motion) gsap.from(card.children, { autoAlpha: 0, x: -6, stagger: .05, duration: .4, ease: 'expo.out' });
+  }
+  $('#conn-grid').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const id = b.dataset.id, c = findConn(id);
+    if (b.dataset.act === 'test') return testConn(id);
+    if (b.dataset.act === 'toggle-conn') {
+      const enabled = b.getAttribute('aria-checked') !== 'true';
+      await api(`/connectors/${encodeURIComponent(id)}/enabled`, { method: 'POST', body: { enabled } });
+      c.enabled = enabled; renderConnectors(); loadTools(); return;
+    }
+    if (b.dataset.act === 'save-key') {
+      const input = $(`[data-key-input="${CSS.escape(id)}"]`);
+      const token = input.value.trim();
+      if (!token) { input.focus(); toast('Paste a key first'); return; }
+      b.disabled = true;
+      try {
+        const r = await api(`/connectors/${encodeURIComponent(id)}/token`, { method: 'POST', body: { token } });
+        c.has_token = true; c.token_hint = r.token_hint; input.value = '';
+        toast('Encrypted with AES-256-GCM'); await testConn(id); loadTools();
+      } catch (err) { toast(err.message); } finally { b.disabled = false; }
+      return;
+    }
+    if (b.dataset.act === 'del-conn') {
+      if (!confirm(`Remove connector ${c.name} from ${S.branch}?`)) return;
+      await api(`/connectors/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      await load(false);
+    }
+  });
+  $('#conn-grid').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.matches('[data-key-input]')) { e.preventDefault(); $(`[data-act="save-key"][data-id="${CSS.escape(e.target.dataset.keyInput)}"]`).click(); }
+  });
+  $('#test-all').addEventListener('click', async () => {
+    const ids = S.data.connectors.filter((c) => c.enabled).map((c) => c.id);
+    await Promise.all(ids.map(testConn));
+    loadTools();
+  });
+  $('#add-remote').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    try {
+      const r = await api('/connectors', { method: 'POST', body: { ...f, branch_slug: S.branch, kind: 'remote', auth_header: 'Authorization', config: { label: f.name, auth_scheme: 'Bearer' } } });
+      e.target.reset(); await load(false); testConn(r.id);
+    } catch (err) { toast(err.message); }
+  });
+
+  // ---------------- tools ----------------
+  async function loadTools() {
+    $('#tools-meta').textContent = 'loading…';
+    try {
+      const r = await api(`/tools?branch=${encodeURIComponent(S.branch)}`);
+      S.tools = r.tools; S.toolErrors = r.errors || {};
+    } catch (e) { S.tools = []; S.toolErrors = { hub: e.message }; }
+    renderTools(true);
+  }
+  function renderTools(fresh) {
+    const counts = S.tools.reduce((m, t) => ((m[t.connector] = (m[t.connector] || 0) + 1), m), {});
+    const chips = ['all', ...Object.keys(counts)];
+    if (!chips.includes(S.chip)) S.chip = 'all';
+    $('#tool-chips').innerHTML = chips.map((k) => `<button class="chip" type="button" data-chip="${esc(k)}" aria-pressed="${k === S.chip}">${esc(k)}<span class="num">${k === 'all' ? S.tools.length : counts[k]}</span></button>`).join('');
+    const errs = Object.entries(S.toolErrors);
+    $('#tool-warnings').innerHTML = errs.length ? `<div class="warn-list">${errs.map(([k, v]) => `<p><b>${esc(k)}</b> unavailable: ${esc(String(v).slice(0, 160))}</p>`).join('')}</div>` : '';
+    if (fresh) {
+      $('#tool-list').innerHTML = S.tools.length ? S.tools.map((t) => {
+        const i = t.name.indexOf('__');
+        const label = i > 0 ? `<em>${esc(t.name.slice(0, i))}__</em>${esc(t.name.slice(i + 2))}` : esc(t.name);
+        return `<div class="tool-row" data-tool="${esc(t.name)}" data-conn="${esc(t.connector)}" data-enabled="${t.enabled}">
+          <span class="tn" title="${esc(t.name)}">${label}</span><span class="td" title="${esc(t.description)}">${esc(t.description)}</span>
+          <button class="switch" role="switch" type="button" aria-checked="${t.enabled}" aria-label="Expose ${esc(t.name)}" data-act="toggle-tool"></button></div>`;
+      }).join('') + '<div class="empty" id="tools-none" hidden>No tools match.</div>' : '<div class="empty">No tools on this branch.</div>';
+      if (motion) gsap.from('.tool-row', { autoAlpha: 0, y: 6, duration: .4, stagger: { amount: .25 }, ease: 'expo.out' });
+    }
+    applyToolFilter(!fresh);
+  }
+  function applyToolFilter(animate) {
+    const rows = $$('.tool-row');
+    const state = animate && motion && window.Flip ? Flip.getState(rows) : null;
+    const q = S.filter.toLowerCase();
+    let shown = 0;
+    rows.forEach((r) => {
+      const match = (S.chip === 'all' || r.dataset.conn === S.chip) && (!q || r.textContent.toLowerCase().includes(q));
+      r.classList.toggle('is-hidden', !match); if (match) shown++;
+    });
+    const none = $('#tools-none'); if (none) none.hidden = shown > 0;
+    const enabled = S.tools.filter((t) => t.enabled).length;
+    $('#tools-meta').textContent = `${enabled}/${S.tools.length} exposed`;
+    if (state) Flip.from(state, {
+      duration: .45, ease: 'expo.out', absolute: false, nested: false,
+      onEnter: (els) => gsap.fromTo(els, { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: .35, stagger: .01, ease: 'expo.out' }),
+      onLeave: (els) => gsap.to(els, { autoAlpha: 0, duration: .15 }),
+    });
+  }
+  let ft;
+  $('#tool-filter').addEventListener('input', (e) => { clearTimeout(ft); ft = setTimeout(() => { S.filter = e.target.value.trim(); applyToolFilter(true); }, 90); });
+  $('#tool-chips').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-chip]'); if (!b) return;
+    S.chip = b.dataset.chip;
+    $$('.chip').forEach((c) => c.setAttribute('aria-pressed', c === b));
+    applyToolFilter(true);
+  });
+  $('#tool-list').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-act="toggle-tool"]'); if (!b) return;
+    const row = b.closest('.tool-row'), name = row.dataset.tool, enabled = b.getAttribute('aria-checked') !== 'true';
+    b.setAttribute('aria-checked', enabled); row.dataset.enabled = enabled;
+    const t = S.tools.find((x) => x.name === name); if (t) t.enabled = enabled;
+    try { await api('/overrides', { method: 'POST', body: { branch_slug: S.branch, tool_name: name, enabled } }); applyToolFilter(false); }
+    catch (err) { toast(err.message); }
+  });
+  $('#reload-tools').addEventListener('click', loadTools);
+
+  // ---------------- skills ----------------
+  function renderSkills() {
+    const list = S.data.skills;
+    const total = list.reduce((n, s) => n + (s.bytes || 0), 0);
+    $('#skills-meta').textContent = `${list.filter((s) => s.enabled).length}/${list.length} · ${(total / 1024).toFixed(0)} KB`;
+    const groups = list.reduce((m, s) => ((m[s.category] ||= []).push(s), m), {});
+    $('#skill-list').innerHTML = list.length ? Object.entries(groups).map(([cat, items]) => `
+      <div class="skill-group"><h3><span>${esc(cat)}</span><span class="num">${items.length}</span></h3>
+      ${items.map((s) => `<div class="skill"><button class="sn" type="button" data-skill="${esc(s.id)}" title="${esc(s.name)}">${esc(s.name)}</button>
+        <span class="num">${((s.bytes || 0) / 1024).toFixed(1)}k</span>
+        <button class="switch" role="switch" type="button" aria-checked="${!!s.enabled}" aria-label="Enable ${esc(s.name)}" data-skill-toggle="${esc(s.id)}"></button></div>`).join('')}
+      </div>`).join('') : '<div class="empty">No skills yet. Import a GitHub folder above.</div>';
+  }
+  $('#skill-list').addEventListener('click', async (e) => {
+    const tg = e.target.closest('[data-skill-toggle]');
+    if (tg) {
+      const enabled = tg.getAttribute('aria-checked') !== 'true';
+      tg.setAttribute('aria-checked', enabled);
+      const s = S.data.skills.find((x) => x.id === tg.dataset.skillToggle); s.enabled = enabled ? 1 : 0;
+      await api(`/skills/${encodeURIComponent(s.id)}/enabled`, { method: 'POST', body: { enabled } }).catch((err) => toast(err.message));
+      renderSkills(); return;
+    }
+    const sn = e.target.closest('[data-skill]');
+    if (sn) {
+      const s = await api(`/skills/${encodeURIComponent(sn.dataset.skill)}`);
+      openDrawer(s.name, `
+        <div class="kv"><span>Resource</span><div class="copy-row"><code>skill://${esc(S.branch)}/${esc(s.name)}</code></div></div>
+        <div class="kv"><span>Source</span><a class="mono" style="color:var(--signal);font-size:12.5px;word-break:break-all;text-underline-offset:3px" href="${esc(s.source_url)}" target="_blank" rel="noopener">${esc(s.source_url)}</a></div>
+        <pre class="md-view">${esc(s.content_md)}</pre>
+        <div><button class="btn sm" type="button" id="del-skill">${icon('trash')}Delete skill</button></div>`);
+      $('#del-skill').addEventListener('click', async () => {
+        if (!confirm(`Delete ${s.name}?`)) return;
+        await api(`/skills/${encodeURIComponent(s.id)}`, { method: 'DELETE' }); closeDrawer(); load(false);
+      });
+    }
+  });
+  $('#import-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    const btn = $('#imp-btn'), out = $('#imp-result');
+    btn.disabled = true; btn.setAttribute('aria-busy', 'true'); out.className = 'import-result'; out.textContent = 'Walking the repository tree…';
+    try {
+      let offset = 0, imported = 0, failed = 0, r;
+      do {
+        r = await api('/skills/import', { method: 'POST', body: { ...f, offset } });
+        imported += r.imported; failed += r.failures.length; offset = r.next_offset;
+        out.textContent = `Fetched ${imported} of ${r.total} files…`;
+      } while (offset != null);
+      out.className = 'import-result ok';
+      out.innerHTML = `<b>${imported}</b> files from ${esc(r.repo)}${r.path ? '/' + esc(r.path) : ''}${failed ? ` · ${failed} failed` : ''}`;
+      e.target.url.value = ''; await load(false);
+    } catch (err) { out.className = 'import-result bad'; out.textContent = err.message; }
+    finally { btn.disabled = false; btn.removeAttribute('aria-busy'); }
+  });
+
+  // ---------------- drawer ----------------
+  let lastFocus = null;
+  function openDrawer(title, html) {
+    lastFocus = document.activeElement;
+    $('#drawer-title').textContent = title;
+    $('#drawer-body').innerHTML = html;
+    const d = $('#drawer'), sc = $('#scrim');
+    if (hasGsap) {
+      gsap.to(sc, { autoAlpha: 1, duration: motion ? .3 : 0 });
+      gsap.to(d, { autoAlpha: 1, x: 0, xPercent: 0, duration: motion ? .55 : 0, ease: 'expo.out' });
+      if (motion) gsap.from('#drawer-body > *', { autoAlpha: 0, y: 10, stagger: .05, duration: .5, ease: 'expo.out', delay: .12 });
+    } else { sc.style.visibility = d.style.visibility = 'visible'; sc.style.opacity = 1; d.style.transform = 'none'; }
+    setTimeout(() => ($('#drawer-body input, #drawer-body button') || $('#drawer-close')).focus(), 50);
+  }
+  function closeDrawer() {
+    const d = $('#drawer'), sc = $('#scrim');
+    if (hasGsap) {
+      gsap.to(sc, { autoAlpha: 0, duration: motion ? .25 : 0 });
+      gsap.to(d, { xPercent: 100, duration: motion ? .4 : 0, ease: 'expo.in', onComplete: () => gsap.set(d, { autoAlpha: 0 }) });
+    } else { sc.style.visibility = d.style.visibility = 'hidden'; }
+    lastFocus?.focus?.();
+  }
+  if (hasGsap) gsap.set('#drawer', { xPercent: 100, x: 0 });
+  $('#drawer-close').addEventListener('click', closeDrawer);
+  $('#scrim').addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#drawer').style.visibility !== 'hidden') closeDrawer(); });
+
+  // ---------------- instant connect ----------------
+  function connectHtml() {
+    const url = `${S.connect.origin}/mcp/${S.branch}`;
+    const tok = S.connect.token;
+    const shown = S.reveal ? tok : '•'.repeat(Math.min(tok.length, 32));
+    const id = `hub-${S.branch}`;
+    const T = S.reveal ? tok : '<HUB_BEARER_TOKEN>';
+    const snippets = {
+      claude: {
+        steps: `<ol class="steps"><li>Open <b>Customize → Connectors → Add custom connector</b>.</li><li>Name <b>MCP Hub · ${esc(S.branch)}</b>, URL below.</li><li>Under Advanced, choose <b>API key</b> and paste the token. Without a key, Claude falls back to the OAuth sign-in page.</li></ol>`,
+        code: `Name:    MCP Hub · ${S.branch}\nURL:     ${url}\nAPI key: ${T}`,
+      },
+      antigravity: {
+        steps: `<ol class="steps"><li>Agent panel → <b>⋯ → MCP Servers → Manage → View raw config</b>.</li><li>Merge into <b>mcp_config.json</b>.</li></ol>`,
+        code: JSON.stringify({ mcpServers: { [id]: { serverUrl: url, headers: { Authorization: `Bearer ${T}` } } } }, null, 2),
+      },
+      opencode: {
+        steps: `<ol class="steps"><li>Add to <b>opencode.json</b> in the project or <b>~/.config/opencode/</b>.</li></ol>`,
+        code: JSON.stringify({ $schema: 'https://opencode.ai/config.json', mcp: { [id]: { type: 'remote', url, enabled: true, headers: { Authorization: `Bearer ${T}` } } } }, null, 2),
+      },
+      desktop: {
+        steps: `<ol class="steps"><li>Claude Code: run the command. Claude Desktop: same JSON shape via <b>mcp-remote</b>.</li></ol>`,
+        code: `claude mcp add --transport http ${id} ${url} \\\n  --header "Authorization: Bearer ${T}"`,
+      },
+    };
+    const sn = snippets[S.tab];
+    return `
+      <div class="kv"><span>Endpoint · Streamable HTTP</span>
+        <div class="copy-row"><code>${esc(url)}</code><button class="btn ghost icon sm" type="button" data-copy="url" aria-label="Copy endpoint">${icon('copy')}</button></div></div>
+      <div class="kv"><span>HUB_BEARER_TOKEN</span>
+        <div class="copy-row"><code>${esc(shown)}</code>
+          <button class="btn ghost icon sm" type="button" data-reveal aria-label="${S.reveal ? 'Hide' : 'Reveal'} token">${icon(S.reveal ? 'eye-off' : 'eye')}</button>
+          <button class="btn ghost icon sm" type="button" data-copy="token" aria-label="Copy token">${icon('copy')}</button></div></div>
+      <div class="kv">
+        <div class="tabs" role="tablist">${[['claude', 'Claude'], ['antigravity', 'Antigravity'], ['opencode', 'OpenCode'], ['desktop', 'Claude Code']].map(([k, l]) =>
+          `<button class="tab" role="tab" type="button" data-tab="${k}" aria-selected="${S.tab === k}">${l}</button>`).join('')}</div>
+        <div id="tab-body" style="display:flex;flex-direction:column;gap:12px;padding-top:14px">${sn.steps}
+          <div class="snippet"><pre>${esc(sn.code)}</pre><button class="btn ghost icon sm" type="button" data-copy="snippet" aria-label="Copy config">${icon('copy')}</button></div>
+          ${S.reveal ? '' : '<p class="hint">Reveal the token to copy configs with the real value filled in.</p>'}</div>
+      </div>`;
+  }
+  function wireConnect() {
+    const body = $('#drawer-body');
+    body.onclick = async (e) => {
+      const c = e.target.closest('[data-copy]'), r = e.target.closest('[data-reveal]'), t = e.target.closest('[data-tab]');
+      const url = `${S.connect.origin}/mcp/${S.branch}`;
+      if (c) {
+        if (c.dataset.copy === 'url') return copy(url, c);
+        if (c.dataset.copy === 'token') return copy(S.connect.token, c);
+        S.reveal = true; body.innerHTML = connectHtml();
+        return copy($('.snippet pre', body).textContent, $('[data-copy="snippet"]', body));
+      }
+      if (r) { S.reveal = !S.reveal; body.innerHTML = connectHtml(); $('[data-reveal]', body).focus(); return; }
+      if (t) {
+        S.tab = t.dataset.tab; body.innerHTML = connectHtml(); $(`[data-tab="${S.tab}"]`, body).focus();
+        if (motion) gsap.from('#tab-body > *', { autoAlpha: 0, y: 6, stagger: .04, duration: .35, ease: 'expo.out' });
+      }
+    };
+  }
+  $('#open-connect').addEventListener('click', async () => {
+    S.connect ||= await api('/connect-info');
+    S.reveal = false;
+    openDrawer('Instant connect', connectHtml());
+    wireConnect();
+  });
+
+  // ---------------- load ----------------
+  async function load(animateSwap) {
+    const panels = $$('[data-anim]');
+    if (animateSwap && motion) await gsap.to('#conn-grid, #tool-list, #skill-list', { autoAlpha: 0, y: 6, duration: .15 });
+    S.data = await api(`/state?branch=${encodeURIComponent(S.branch)}`);
+    if (!S.data.branches.some((b) => b.slug === S.branch)) { S.branch = S.data.branches[0]?.slug || 'design'; S.data = await api(`/state?branch=${encodeURIComponent(S.branch)}`); }
+    $('#host').textContent = S.data.origin.replace(/^https?:\/\//, '');
+    renderBranches(); renderConnectors(); renderSkills();
+    if (animateSwap && motion) {
+      gsap.to('#conn-grid, #tool-list, #skill-list', { autoAlpha: 1, y: 0, duration: .4, ease: 'expo.out' });
+      gsap.from('.conn', { autoAlpha: 0, y: 10, stagger: .04, duration: .5, ease: 'expo.out' });
+    }
+    loadTools();
+    return panels;
+  }
+
+  let booted = false;
+  async function boot() {
+    if (booted) return; booted = true;
+    if (mm) {
+      mm.add({ motion: '(prefers-reduced-motion: no-preference)', still: '(prefers-reduced-motion: reduce)' }, (ctx) => {
+        motion = !!ctx.conditions.motion;
+        pulse();
+        return () => { motion = false; };
+      });
+    }
+    await load(false);
+    if (motion) {
+      gsap.from('.top > *', { autoAlpha: 0, y: -6, stagger: .04, duration: .5, ease: 'expo.out' });
+      gsap.from('[data-anim]', { autoAlpha: 0, y: 18, stagger: .08, duration: .8, ease: 'expo.out', delay: .05 });
+      gsap.from('.conn', { autoAlpha: 0, y: 12, stagger: .045, duration: .7, ease: 'expo.out', delay: .2 });
+    }
+  }
+  window.addEventListener('resize', () => placeIndicator(false));
+  if (document.body.dataset.authed === '1') boot();
+})();
+</script>
+</body>
+</html>
