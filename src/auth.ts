@@ -57,7 +57,7 @@ async function accessOk(env: Env, req: Request) {
 
 export async function isAdmin(env: Env, req: Request, cookie?: string) {
   if (await accessOk(env, req)) return true;
-  if (!cookie) return false;
+  if (accessConfigured(env) || !cookie) return false;
   const payload = await verifySigned(env, cookie);
   if (!payload) return false;
   const [who, exp] = payload.split(':');
@@ -67,6 +67,7 @@ export async function isAdmin(env: Env, req: Request, cookie?: string) {
 export const adminAuth = new Hono<HEnv>();
 
 adminAuth.post('/login', async (c) => {
+  if (accessConfigured(c.env)) return c.json({ error: 'Password login is disabled. Sign in through Cloudflare Access.' }, 403);
   const ip = c.req.header('cf-connecting-ip') || 'local';
   const key = `login:fail:${ip}`;
   const fails = Number((await c.env.MCP_KV.get(key)) || 0);

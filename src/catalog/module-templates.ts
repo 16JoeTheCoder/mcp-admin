@@ -48,7 +48,6 @@ export const MODULE_TEMPLATES: ModuleTemplate[] = [
   { slug: 'cloudflare-browser-run', name: 'Cloudflare Browser Run', category: 'Browser', group: 'byok', badge: 'BYOK Free Tier', kind: 'builtin', endpoint: '', auth: 'account+key', free_tier: 'Your own 10 min/day Browser Rendering tier', timeout_ms: 45000, summary: 'Stateless markdown, HTML, links and screenshots.' },
   { slug: 'unsplash', name: 'Unsplash', category: 'Media', group: 'byok', badge: 'BYOK Free Tier', kind: 'builtin', endpoint: '', auth: 'key', free_tier: '50 req/hr demo, 5,000/hr production', summary: 'Stock photo search.' },
 
-  { slug: 'a1-gallery', connector: 'a1', name: 'A1 Gallery', category: 'Design Inspo', group: 'legacy', badge: 'Low Quota Warning', kind: 'remote', endpoint: 'https://www.a1.gallery/api/mcp', auth: 'key', free_tier: '30 calls/week, 20/min', warning: 'Strict Cap: 30 calls/wk · 20/min', summary: 'Curated sites with measured design tokens.' },
   { slug: '21st-dev', connector: '21st', name: '21st.dev', category: 'UI Components', group: 'legacy', badge: 'Low Quota Warning', kind: 'remote', endpoint: 'https://21st.dev/api/mcp', auth: 'key', free_tier: '2 installs/day', warning: 'Cap: 2 installs/day', summary: 'React components and landing sections.' },
   { slug: 'custom-remote-mcp', name: 'Custom remote MCP', category: 'Custom', group: 'byok', badge: 'BYOK Free Tier', kind: 'remote', endpoint: '', auth: 'optional-key', free_tier: 'Depends on the server', summary: 'Any https Streamable HTTP MCP URL.' },
 ];
