@@ -4,7 +4,8 @@ import { adminApi } from './admin-api';
 import { adminAuth, checkBearer, origin, isAdmin, oauth, sessionCookie, unauthorized } from './auth';
 import { PlaywrightMCP } from './connectors';
 import { handleMcp, resolveBranches, scoreSkills } from './gateway';
-import { catalog, pagesPage, publicPage, sitemap, stats, storePage } from './site/pages';
+import { catalog, pagesPage, publicPage, sitemap, storePage } from './site/pages';
+import { REPO_URL } from './site/shell';
 import { adminPage, landingPage, tokensCss } from './admin-ui';
 import { upstreamOauth } from './upstream-oauth';
 import type { Env } from './lib';
@@ -50,7 +51,7 @@ app.get('/healthz', (c) => c.json({ ok: true }));
 app.get('/llms.txt', (c) => {
   const o = origin(c.env, c.req.raw);
   c.header('cache-control', 'public, max-age=3600');
-  return c.text(`# ModuSkill\n\n> Remote MCP hub: route a task to the best skills (route_skills, load_skill) plus connected tools, per branch.\n\n- MCP endpoint (all branches): ${o}/mcp/all\n- MCP endpoint (one branch): ${o}/mcp/<branch>\n- Auth: Authorization: Bearer <token>, or OAuth 2.1 (discovery: ${o}/.well-known/oauth-authorization-server)\n- OpenAI-style tools: ${o}/v1/tools\n- Docs: ${o}/docs\n- Setup: ${o}/connect\n- Skill catalogue: ${o}/store\n`);
+  return c.text(`# ModuSkill\n\n> Remote MCP hub: route a task to the best skills (route_skills, load_skill) plus connected tools, per branch.\n\n- MCP endpoint (all branches): ${o}/mcp/all\n- MCP endpoint (one branch): ${o}/mcp/<branch>\n- Auth: Authorization: Bearer <token>, or OAuth 2.1 (discovery: ${o}/.well-known/oauth-authorization-server)\n- OpenAI-style tools: ${o}/v1/tools\n- Docs: ${o}/docs\n- Setup: ${o}/docs#d-cli\n- Source: ${REPO_URL}\n- Skill catalogue: ${o}/store\n`);
 });
 
 const PAGE_CSP =
@@ -63,13 +64,14 @@ const pub = (c: any, html: string) => {
 const originOf = (c: any) => origin(c.env, c.req.raw);
 
 // Phase 2 public site. Every menu item is its own page; data comes from D1 (official tier) and is cached in memory.
-for (const v of ['how', 'try', 'connect'] as const)
-  app.get(`/${v}`, async (c) => pub(c, pagesPage(v, originOf(c), stats(await catalog(c.env)))));
+for (const v of ['how', 'try'] as const) app.get(`/${v}`, async (c) => pub(c, pagesPage(v, originOf(c), await catalog(c.env))));
+// Connecting happens after sign-in now; old links land on the client configs in the docs.
+app.get('/connect', (c) => c.redirect('/docs#d-cli', 301));
 app.get('/store', async (c) => pub(c, await storePage(c.env)));
 app.get('/store/skill/:slug', async (c) => pub(c, await storePage(c.env)));
 const PUBLIC_TITLES: Record<string, string> = { docs: 'Docs', blog: 'Blog', privacy: 'Privacy', security: 'Security', terms: 'Terms' };
-for (const [p, t] of Object.entries(PUBLIC_TITLES)) app.get(`/${p}`, async (c) => pub(c, publicPage(originOf(c), t, stats(await catalog(c.env)))));
-app.get('/blog/:slug', async (c) => pub(c, publicPage(originOf(c), 'Blog', stats(await catalog(c.env)))));
+for (const [p, t] of Object.entries(PUBLIC_TITLES)) app.get(`/${p}`, async (c) => pub(c, publicPage(originOf(c), t, await catalog(c.env))));
+app.get('/blog/:slug', async (c) => pub(c, publicPage(originOf(c), 'Blog', await catalog(c.env))));
 app.get('/sitemap.xml', async (c) => {
   const cat = await catalog(c.env);
   c.header('cache-control', 'public, max-age=3600');

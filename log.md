@@ -1,5 +1,14 @@
 # Log
 
+## 2026-12-15 · Phase 3 code pass (branch phase3-longer-pages)
+- Code-glyph background back on landing, /how, /try, /store, /docs; landing hero no longer runs off the left edge.
+- /how rebuilt: spec sheet, signal path, architecture diagram with live wires, pinned request-lifecycle terminal, scorer weights, branch racks, modules marquee, security plates, open-source file tree + self-host, FAQ.
+- /try rebuilt: token odometer, 8 use cases by role, equalizer, agent chat replay, mix builder, IDE cards, phrasing pairs.
+- /store: hue/pattern skill cards with a dealt entrance, branch chips, size and sort filters, `?branch=` deep link (fixed: the boot route reset it).
+- /docs: sections 08-11 (tool reference, branches table, self-host, glossary); /connect removed site-wide and redirected.
+- Critique fixes: summaries cut mid-word, token label without unit, "Add to" select ignored the branch filter, size segment wrapping on phones, raw odometer number, /try 23px sideways overflow at 390, clipped border beam on routed cards.
+- Checked: tsc, `scripts/smoke-upgrade.mjs` (all pass, now expects /connect 301) against `wrangler dev`, every page in Chrome at 1440x900 and 390x844, light and dark (no sideways overflow).
+
 ## 2026-12-15 · ModuSkill landing + Patchbay console
 - Added `src/ui/landing.html` (11 sections, Phase 1 design) and `src/ui/tokens.css`; `GET /` renders the landing with the live skill count, `GET /assets/tokens.css` serves tokens.
 - Restyled `src/ui/admin.html` to Patchbay: Archivo + IBM Plex Mono, rack panels, one orange action per view, 13px type floor, 36px controls, no `transition: all`, GSAP removed.

@@ -221,3 +221,5 @@ ol,ul,.read-col{min-width:0;max-width:100%}
 ol li,ul li{min-width:0;overflow-wrap:anywhere}
 .panel.anat,.anat{overflow-x:auto;max-width:100%}
 pre{overflow-x:auto;max-width:100%}
+pre .k{color:var(--cy)}pre .s{color:var(--or-ink,var(--or))}pre .c{color:var(--ink-2)}
+.head.amb-host::before{z-index:1}

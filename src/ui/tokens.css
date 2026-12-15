@@ -6,14 +6,16 @@
 --ink:#ece8df;--ink-2:#a29d93;
 --orange:#ff4a24;--orange-hi:#ff6b4a;--orange-ink:#ff6b4a;--on-orange:#0f1011;--cyan:#2fd3e6;--amber:#f5b301;--amber-bg:#2b2410;--amber-ink:#efe4c6;--amber-hi:#ffd35c;
 --green:#46d17a;--red:#ff6a6a;--red-bg-line:#6e2a2a;--red-ink:#ff9a9a;--code-str:#ffb08f;
---shade:#000;--shade-soft:#0009}
+--shade:#000;--shade-soft:#0009;
+--ga:255,90,55;--gb:47,211,230;--gd:236,232,223;--bloom:#ff3d1a;--bloom-2:#b3200c;--bloom-c:#2fd3e6;--bloom-o:.55}
 :root[data-theme=light]{color-scheme:light;
 --rack:#f6f5f1;--panel:#ffffff;--panel-2:#eeece6;--panel-hover:#e4e1d9;--recess:#ecebe5;--bar-bg:#f6f5f1e0;
 --line:#dcd9d1;--line-hi:#c4c0b6;--line-hover:#a8a399;--rule:transparent;
 --ink:#16181a;--ink-2:#57544e;
 --orange:#ff4a24;--orange-hi:#ff6b4a;--orange-ink:#b22d12;--on-orange:#16181a;--cyan:#076f7c;--amber:#8a5f00;--amber-bg:#fff4d1;--amber-ink:#4a3600;--amber-hi:#8a5f00;
 --green:#1f7a45;--red:#b42318;--red-bg-line:#f1b8b2;--red-ink:#b42318;--code-str:#b22d12;
---shade:#0000001f;--shade-soft:#00000014}
+--shade:#0000001f;--shade-soft:#00000014;
+--ga:214,58,24;--gb:8,119,133;--gd:22,24,26;--bloom:#ff7d5c;--bloom-2:#ffc2a3;--bloom-c:#7fe3ee;--bloom-o:.5}
 :root{
 --f-ui:"Archivo",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace;
 --wdth-head:112%;--wdth-mark:118%;--wdth-btn:108%;

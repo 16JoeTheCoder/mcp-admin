@@ -15,29 +15,29 @@
 <header class="bar">
  <div class="frame">
   <a class="mark" href="/" aria-label="ModuSkill home"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="6" fill="var(--panel-2)" stroke="var(--line-hi)"/><path d="M10 10 C 10 24, 20 6, 20 20" fill="none" stroke="var(--cy)" stroke-width="2.4" stroke-linecap="round"/><circle cx="10" cy="10" r="3.6" fill="var(--or)"/><circle cx="20" cy="20" r="3.6" fill="var(--cy)"/></svg>ModuSkill</a>
-  <nav class="nav" aria-label="Main"><a href="/how">How it works</a><a href="/try">Try it</a><a href="/connect">Connect</a><a href="/store">Store</a><a href="/docs">Docs</a></nav>
+  <nav class="nav" aria-label="Main"><a href="/how">How it works</a><a href="/try">Try it</a><a href="/store">Store</a><a href="/docs">Docs</a></nav>
   <div class="end">
    <a class="signin" href="/signin">Sign in</a>
    <button class="tgl" type="button" aria-label="Dark theme" aria-pressed="true"><span class="tr"><span class="k"></span><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span></button>
-   <a class="btn go sm" href="/signup">Get your endpoint</a>
+   <a class="btn go sm" href="/docs">Get started</a>
    <button class="btn sm menu" type="button" aria-expanded="false" aria-controls="sheet">Menu</button>
   </div>
  </div>
 </header>
-<nav class="sheet" id="sheet" aria-label="Pages"><a href="/how">How it works</a><a href="/try">Try it</a><a href="/connect">Connect</a><a href="/store">Store</a><a href="/docs">Docs</a><a href="/blog">Blog</a><a href="/signin">Sign in</a></nav>
+<nav class="sheet" id="sheet" aria-label="Pages"><a href="/how">How it works</a><a href="/try">Try it</a><a href="/store">Store</a><a href="/docs">Docs</a><a href="/blog">Blog</a><a href="/signin">Sign in</a></nav>
 <div class="readmeter" hidden></div>
 
 <main>
 <!-- ============ /docs ============ -->
 <section data-view="docs">
  <div class="frame">
-  <div class="head read-col"><p class="kicker">Docs <b>/ quickstart</b></p><h1>From sign-up to a routed skill in five minutes.</h1><p class="lede">One endpoint per branch. Your agent calls <code>route_skills</code> and gets the best 6 skills for the task, not the whole catalog.</p></div>
+  <div class="head read-col amb-host">{{AMB}}<p class="kicker">Docs <b>/ quickstart</b></p><h1>From sign-up to a routed skill in five minutes.</h1><p class="lede">One endpoint per branch. Your agent calls <code>route_skills</code> and gets the best 6 skills for the task, not the whole catalog.</p></div>
   <div class="docs">
    <aside class="rail" aria-label="On this page"><span class="fill"></span>
-    <a href="#d-ep"><span>01</span>Your endpoint</a><a href="#d-cli"><span>02</span>Connect a client</a><a href="#d-count"><span>03</span>Routing count</a><a href="#d-mix"><span>04</span>Mix branches</a><a href="#d-byok"><span>05</span>Bring your own keys</a><a href="#d-mods"><span>06</span>Opt-in modules</a><a href="#d-fix"><span>07</span>Fixes</a>
+    <a href="#d-ep"><span>01</span>Your endpoint</a><a href="#d-cli"><span>02</span>Connect a client</a><a href="#d-count"><span>03</span>Routing count</a><a href="#d-mix"><span>04</span>Mix branches</a><a href="#d-byok"><span>05</span>Bring your own keys</a><a href="#d-mods"><span>06</span>Opt-in modules</a><a href="#d-fix"><span>07</span>Fixes</a><a href="#d-tools"><span>08</span>Tool reference</a><a href="#d-br"><span>09</span>Branches</a><a href="#d-self"><span>10</span>Self-host</a><a href="#d-gl"><span>11</span>Glossary</a>
    </aside>
    <div class="read-col prose">
-    <details class="otp"><summary>On this page</summary><nav><a href="#d-ep">01 Your endpoint</a><a href="#d-cli">02 Connect a client</a><a href="#d-count">03 Routing count</a><a href="#d-mix">04 Mix branches</a><a href="#d-byok">05 Bring your own keys</a><a href="#d-mods">06 Opt-in modules</a><a href="#d-fix">07 Fixes</a></nav></details>
+    <details class="otp"><summary>On this page</summary><nav><a href="#d-ep">01 Your endpoint</a><a href="#d-cli">02 Connect a client</a><a href="#d-count">03 Routing count</a><a href="#d-mix">04 Mix branches</a><a href="#d-byok">05 Bring your own keys</a><a href="#d-mods">06 Opt-in modules</a><a href="#d-fix">07 Fixes</a><a href="#d-tools">08 Tool reference</a><a href="#d-br">09 Branches</a><a href="#d-self">10 Self-host</a><a href="#d-gl">11 Glossary</a></nav></details>
 
     <section class="dsec" id="d-ep"><h2>Your endpoint<small>01</small></h2>
      <p>Sign up with GitHub, Google or an email link and pick a handle. You get a workspace with two starter branches, <code>web-design</code> and <code>systems-backend</code>. Both run official skills only, so nothing in them can hit a rate limit.</p>
@@ -48,7 +48,7 @@
     </section>
 
     <section class="dsec" id="d-cli"><h2>Connect a client<small>02</small></h2>
-     <p>Paste the endpoint into your client once. Open a row for its file and snippet; <a href="/connect">Connect</a> has every client side by side.</p>
+     <p>Paste the endpoint into your client once. Open a row for its file and snippet. ModuSkill speaks plain MCP over HTTP, so it works with Claude Code, the Claude app, Cursor, VS Code, Windsurf, OpenCode, Cline and any other MCP client.</p>
      <div class="cli" id="cli"></div>
     </section>
 
@@ -80,7 +80,7 @@
 
     <section class="dsec" id="d-mods"><h2>Opt-in modules<small>06</small></h2>
      <p>No external MCP is attached by default. Add one to a branch from the <a href="/store">Store</a> when a task needs it. A module that hits its cap cools down instead of failing every call.</p>
-     <div class="mods"><div class="panel"><b>9</b><p>Keyless and free: Context7, DeepWiki, Exa, Firecrawl, Cloudflare Docs, Design Kit and more.</p></div><div class="panel"><b>12</b><p>Your own account: GitHub, Supabase, Neon, Figma, Sentry, Linear, Notion, custom MCP URL.</p></div><div class="panel cap"><b>2</b><p>Strict caps, opt-in only: A1 Gallery (30 calls a week) and 21st.dev (2 installs a day).</p></div></div>
+     <div class="mods"><div class="panel"><b>{{MK}}</b><p>Keyless and free: Context7, DeepWiki, Exa, Firecrawl, Cloudflare Docs, Design Kit and more.</p></div><div class="panel"><b>{{MB}}</b><p>Your own account: GitHub, Supabase, Neon, Figma, Sentry, Linear, Notion, custom MCP URL.</p></div><div class="panel cap"><b>{{ML}}</b><p>Legacy, opt-in only, with a strict cap: 21st.dev (2 installs a day).</p></div></div>
     </section>
 
     <section class="dsec" id="d-fix"><h2>Fixes<small>07</small></h2>
@@ -89,6 +89,48 @@
       <div><b>A module says "cooling down".</b><p>It hit its free-tier cap. Calls resume after the cooldown shown in the dashboard; your skills keep working meanwhile.</p></div>
       <div><b>I need a browser tool.</b><p>Add Cloudflare Browser Run with your own account. It is stateless, so it can't lock up between sessions.</p></div>
       <div><b>The wrong skills load.</b><p>Describe the task, not the tool: "slow joins under RLS" routes better than "postgres". Or raise the count to 8.</p></div>
+     </div>
+    </section>
+
+    <section class="dsec" id="d-tools"><h2>Tool reference<small>08</small></h2>
+     <p>Every branch endpoint exposes the same three tools. Skills are also listed as MCP <b>prompts</b> and <b>resources</b> (<code>skill://branch/name</code>), so clients that browse those see them too.</p>
+     <div class="tblwrap" style="margin-top:16px"><table class="tbl"><thead><tr><th>Tool</th><th>Arguments</th><th>Returns</th></tr></thead><tbody>
+      <tr><td><code>route_skills</code></td><td><code>task</code> (string), <code>limit</code> (1 to 10, default 6)</td><td>The best matching skills for the task, ranked, with a short summary each.</td></tr>
+      <tr><td><code>list_skills</code></td><td><code>query</code>, <code>pack</code> (both optional)</td><td>Every skill on the branch, filtered by text or pack.</td></tr>
+      <tr><td><code>load_skill</code></td><td><code>name</code></td><td>The full Markdown of one skill.</td></tr>
+     </tbody></table></div>
+     <p style="margin-top:14px">The usual loop: the agent calls <code>route_skills</code> with the task in plain words, reads the summaries, and calls <code>load_skill</code> for the two or three it needs. Nothing else enters the context window.</p>
+     <pre style="margin-top:14px"><span class="k">route_skills</span>({ task: <span class="s">"add row-level security to my postgres tables"</span> })
+<span class="c">// → postgres-performance-rls, supabase-auth-rls, ...</span>
+<span class="k">load_skill</span>({ name: <span class="s">"postgres-performance-rls"</span> })</pre>
+    </section>
+
+    <section class="dsec" id="d-br"><h2>Branches<small>09</small></h2>
+     <p>A branch is a shelf of related skills with its own endpoint. Counts and sizes below come from the live catalogue. Open one in the <a href="/store">Store</a> to read its skills.</p>
+     <div class="tblwrap" style="margin-top:16px"><table class="tbl"><thead><tr><th>Branch</th><th>Covers</th><th>Skills</th></tr></thead><tbody>{{BRANCHES}}</tbody></table></div>
+    </section>
+
+    <section class="dsec" id="d-self"><h2>Self-host<small>10</small></h2>
+     <p>ModuSkill is free and open source. The whole hub is one Cloudflare Worker with D1, KV and a Durable Object, and runs on Cloudflare's free tier for personal use. <a href="/how">How it works</a> walks through the architecture.</p>
+     <pre style="margin-top:14px">git clone {{REPO}}
+cd mcp-admin &amp;&amp; npm ci
+npx wrangler d1 create mcp-hub-db
+npx wrangler d1 migrations apply mcp-hub-db --remote
+npx wrangler secret put HUB_BEARER_TOKEN
+npx wrangler secret put ENCRYPTION_KEY
+npx wrangler secret put ADMIN_PASSWORD
+npx wrangler deploy</pre>
+     <p style="margin-top:14px">Put the new database id in <code>wrangler.jsonc</code> before the migration. <code>SETUP.md</code> in the repo covers seeding skills and custom domains.</p>
+    </section>
+
+    <section class="dsec" id="d-gl"><h2>Glossary<small>11</small></h2>
+     <div class="qa">
+      <div><b>Skill</b><p>A Markdown file of know-how for one job, like tuning Postgres RLS. Loaded only when a task needs it.</p></div>
+      <div><b>Branch</b><p>A group of related skills behind one endpoint, like <code>web-design</code>.</p></div>
+      <div><b>Routing count</b><p>How many skills <code>route_skills</code> returns per task. 3 to 10, default 6.</p></div>
+      <div><b>Module</b><p>An external MCP server you add to a branch, like Context7 or GitHub. Its tools appear next to the skill tools.</p></div>
+      <div><b>BYOK</b><p>Bring your own key. Modules that need an account use your key, stored encrypted.</p></div>
+      <div><b>Official skill</b><p>Written or reviewed for ModuSkill. Community skills come from public repos and are marked amber.</p></div>
      </div>
     </section>
    </div>
@@ -184,7 +226,7 @@
   </div>
   <p class="recess banner">Your base branches run 100% free skills with zero rate limits. Add optional modules anytime.</p>
   <ol class="steps3">
-   <li><div><b>Add it to your client</b><p>Claude Code, Cursor, VS Code, OpenCode and more.</p></div><a class="btn sm" href="/connect">Connect</a></li>
+   <li><div><b>Add it to your client</b><p>Claude Code, Cursor, VS Code, OpenCode and more.</p></div><a class="btn sm" href="/docs#d-cli">Setup</a></li>
    <li><div><b>Try a real task</b><p>See which 6 skills route before you wire anything.</p></div><a class="btn sm" href="/try">Try it</a></li>
    <li><div><b>Tune the rack</b><p>Routing count, more branches, opt-in modules.</p></div><a class="btn go sm" href="/dashboard">Open dashboard</a></li>
   </ol>

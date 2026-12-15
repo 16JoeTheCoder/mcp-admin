@@ -36,6 +36,7 @@ Run from the repo root in a terminal where `wrangler` is logged in (or `CLOUDFLA
    - `curl -s -o /dev/null -w '%{http_code}' -X POST https://mcp.josefyang.com/mcp/all` → 401
    - `node scripts/verify.mjs` (needs `HUB_BEARER_TOKEN` or `.secrets.local`)
    - `BASE=https://moduskill.josefyang.com TOKEN=<hub token> node scripts/smoke-upgrade.mjs` (public pages, catalogue, auth gates, MCP and `/v1/tools`)
+   - `curl -s -o /dev/null -w '%{http_code}' https://moduskill.josefyang.com/connect` → 301 (to `/docs#d-cli`)
    - Open `/admin` in a browser: sign-in panel and console load styled.
 7. Rollback: `npx wrangler rollback` (previous version), or `npx wrangler deployments list` then `npx wrangler rollback <version-id>`.
 

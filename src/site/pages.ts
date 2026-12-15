@@ -1,11 +1,15 @@
-// Phase 2 public site: /how /try /connect /store /docs /blog /privacy /security /terms, built from the design sources
+// Public site: /how /try /store /docs /blog /privacy /security /terms, built from the design sources
 // in this folder (copied from moduskill/phase2) with live data swapped in. One in-memory catalog cache, no writes.
 import { MODULE_TEMPLATES } from '../catalog/module-templates';
 import { cooldownUntil } from '../upstream';
 import { summarize } from '../gateway';
 import type { Env } from '../lib';
 import v2cssRaw from './v2.css';
-import pagesHtmlRaw from './pages.html';
+import howHtml from './how.html';
+import howJs from './how.txt';
+import tryHtml from './try.html';
+import tryJs from './try.txt';
+import { AMB, FX_HEAD, FX_TAIL, REPO_URL, shell } from './shell';
 import storeSrcRaw from './store/index.src.html';
 import storeCssRaw from './store/page.css';
 import storeBarRaw from './store/bar.html';
@@ -14,7 +18,6 @@ import publicHtmlRaw from './public/index.html';
 import publicCssRaw from './public/public.css';
 // Windows checkouts can be CRLF; the templates below are patched with exact-string/regex replaces, so force LF.
 const v2css = v2cssRaw.replace(/\r\n/g, '\n');
-const pagesHtml = pagesHtmlRaw.replace(/\r\n/g, '\n');
 const storeSrc = storeSrcRaw.replace(/\r\n/g, '\n');
 const storeCss = storeCssRaw.replace(/\r\n/g, '\n');
 const storeBar = storeBarRaw.replace(/\r\n/g, '\n');
@@ -36,7 +39,7 @@ export interface OfficialSkill {
   path: string;
   byte_size: number;
 }
-interface Catalog {
+export interface Catalog {
   branches: { slug: string; description: string }[];
   skills: OfficialSkill[];
   health: Map<string, 0 | 1>;
@@ -77,9 +80,9 @@ const js = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c');
 const words = (t: string) =>
   [...new Set(t.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !STOP.has(w)))].slice(0, 14).join(' ');
 const STOP = new Set(['the', 'and', 'for', 'with', 'use', 'when', 'this', 'that', 'your', 'you', 'from', 'are', 'any', 'into', 'how', 'skill']);
-const BAR_FIX = (h: string) => h.replaceAll('href="/signin"', 'href="/admin"').replaceAll('href="/signup"', 'href="/connect"');
+const BAR_FIX = (h: string) => h.replaceAll('href="/signin"', 'href="/admin"').replaceAll('href="/signup"', 'href="/docs"');
 
-// ---------- /how /try /connect ----------
+// ---------- /how /try (phase 3: own templates on the shared shell) ----------
 export interface Stats { n: number; total: number; tokAll: number; perSkill: number }
 export const stats = (c: Catalog): Stats => {
   const tokAll = c.skills.reduce((a, s) => a + s.tokens, 0);
@@ -87,52 +90,47 @@ export const stats = (c: Catalog): Stats => {
 };
 const kt = (t: number) => (t >= 1000 ? `${(t / 1000).toFixed(t >= 10000 ? 0 : 1).replace('.0', '')}k` : String(t));
 
-export function pagesPage(view: 'how' | 'try' | 'connect', origin: string, st: Stats) {
-  const skillsTotal = st.total;
-  let h = pagesHtml;
-  const a = h.indexOf('<!-- ================= VIBE');
-  const b = h.indexOf('<div data-view="how">');
-  // The vibe board is design-only; keep the few nodes its script measures, hidden.
-  if (a > 0 && b > a) h = h.slice(0, a) + '<div hidden><canvas class="field"></canvas><div class="rig"><svg></svg></div><div class="hero"><div class="frame"></div><div class="guides"></div></div></div>\n' + h.slice(b);
-  h = h
-    .replace(/<div class="draft">[\s\S]*?<\/div><\/div>\n/, '')
-    .replace('<title>ModuSkill phase 2 vibe</title>', `<title>${{ how: 'How it works', try: 'Try the router', connect: 'Connect a client' }[view]} · ModuSkill</title>`)
-    .replace(/<meta name="claude:search"[^>]*>\n?/, '')
-    .replaceAll('href="#vibe" data-r="store"', 'href="/store"')
-    .replaceAll('href="#vibe" data-r="docs"', 'href="/docs"')
-    .replace('<a href="#vibe">Store</a><a href="#vibe">Docs</a>', '<a href="/store">Store</a><a href="/docs">Docs</a>')
-    .replace('<a href="#vibe">Privacy</a><a href="#vibe">Terms</a>', '<a href="/privacy">Privacy</a><a href="/terms">Terms</a>')
-    .replaceAll('href="#vibe"', 'href="/"')
-    .replaceAll('href="#how"', 'href="/how"')
-    .replaceAll('href="#try"', 'href="/try"')
-    .replace('<a class="signin" href="#connect">', '<a class="signin" href="/admin">')
-    .replace(/(<nav class="sheet"[\s\S]*?)<a href="#connect">Sign/, '$1<a href="/admin">Sign')
-    .replaceAll('href="#connect"', 'href="/connect"')
-    .replace('const h=location.hash.slice(1);', "const h=location.pathname.replace(/^\\/|\\/$/g,'');")
-    .replaceAll('515 skills', `${skillsTotal} skills`)
-    // live router on /try
-    .replace('function run(anim=true){', 'async function run(anim=true){const id=(window.__rs=(window.__rs||0)+1);')
-    .replace(
-      / const sc=cat\.map\([^\n]*\n/,
-      " const sc=await fetch('/api/public/route?limit='+N+'&task='+encodeURIComponent($('#q').value)).then(r=>r.json()).then(j=>j.picks.map(p=>[[p.name,p.branch,'',p.tokens]])).catch(()=>[]);if(id!==window.__rs)return;\n",
-    )
-    .replace('Sample catalogue for this draft. The live page calls route_skills.', 'Ranks the official catalogue with the same scorer as route_skills.')
-    // connect: this hub has no workspaces; the key is the hub token from the admin page
-    .replaceAll('https://moduskill.josefyang.com/mcp/&lt;workspace&gt;/&lt;branch&gt;', `${origin}/mcp/&lt;branch&gt;`)
-    .replaceAll('https://moduskill.josefyang.com/v1/tools/&lt;workspace&gt;/&lt;branch&gt;', `${origin}/v1/tools/&lt;branch&gt;`)
-    .replace('Needs a free account for your workspace key.', 'Your key is the hub token on the admin page.')
-    .replace('<a class="btn go sm" href="/connect">Sign in to get it</a>', '<a class="btn go sm" href="/admin">Open admin</a>');
-  return h;
+const PAGES = {
+  how: { html: howHtml, js: howJs, title: 'How it works', desc: 'How ModuSkill routes a task to the few skills it needs: one open-source Cloudflare Worker, a readable scorer, and MCP over Streamable HTTP.' },
+  try: { html: tryHtml, js: tryJs, title: 'Try the router', desc: 'Type a task and see which skills ModuSkill would load, live, with the token cost for 3, 6 or 10 skills.' },
+} as const;
+
+export function pagesPage(view: 'how' | 'try', origin: string, c: Catalog) {
+  const st = stats(c);
+  const G = { keyless: 0, byok: 1, legacy: 2 } as const;
+  const data = {
+    origin,
+    nm: MODULE_TEMPLATES.length,
+    branches: c.branches.map((b) => {
+      const sk = c.skills.filter((s) => s.branch === b.slug);
+      return [b.slug, b.description, sk.length, sk.reduce((a, s) => a + s.tokens, 0)];
+    }),
+    mods: MODULE_TEMPLATES.map((m) => [m.name, m.category, G[m.group]]),
+  };
+  const fill = (t: string) =>
+    t
+      .replaceAll('{{AMB}}', AMB)
+      .replaceAll('{{REPO}}', REPO_URL)
+      .replaceAll('{{HOST}}', esc(origin.replace(/^https?:\/\//, '')))
+      .replaceAll('{{TOTAL}}', String(st.total))
+      .replaceAll('{{N}}', String(st.n))
+      .replaceAll('{{NB}}', String(c.branches.length))
+      .replaceAll('{{NM}}', String(MODULE_TEMPLATES.length))
+      .replaceAll('{{TOKALL}}', kt(st.tokAll))
+      .replaceAll('{{ROUTED}}', kt(st.perSkill * 6));
+  const pg = PAGES[view];
+  return shell({ title: pg.title, desc: pg.desc, current: '/' + view, css: '', body: fill(pg.html.replace(/\r\n/g, '\n')), js: pg.js.replace('/*@D*/', () => js(data)) });
 }
 
 // ---------- /store ----------
+const clip = (t: string, n: number) => (t.length <= n ? t : t.slice(0, t.lastIndexOf(' ', n - 1) > n * 0.6 ? t.lastIndexOf(' ', n - 1) : n - 1).replace(/[\s,.;:]+$/, '') + '…');
 export async function storePage(env: Env) {
   const c = await catalog(env);
   const bi = new Map(c.branches.map((b, i) => [b.slug, i]));
   const B = c.branches.map((b) => [b.slug, b.description]);
   const S = c.skills
     .filter((s) => bi.has(s.branch))
-    .map((s) => [s.slug, bi.get(s.branch), s.source, s.tokens, s.summary.slice(0, 140), words(`${s.slug} ${s.branch} ${s.summary}`)]);
+    .map((s) => [s.slug, bi.get(s.branch), s.source, s.tokens, clip(s.summary, 140), words(`${s.slug} ${s.branch} ${s.summary}`)]);
   const G = { keyless: 0, byok: 1, legacy: 2 } as const;
   const M = MODULE_TEMPLATES.map((m) => [m.slug, m.name, m.category, G[m.group], m.warning || m.free_tier, c.health.get(m.connector || m.slug) || 0]);
   const data = `const GH='github.com/';const B=${js(B)};const S=${js(S)};const M=${js(M)};const C=[];window.LIVE=1;`;
@@ -152,6 +150,9 @@ export async function storePage(env: Env) {
       .replace(/<meta name="claude:search"[^>]*>\n?/, '')
       .replace('/*@TOKENS*/', () => v2css)
       .replace('/*@PAGE*/', () => storeCss)
+      .replace('/*@FXHEAD*/', () => FX_HEAD)
+      .replace('/*@FXTAIL*/', () => FX_TAIL)
+      .replace('{{AMB}}', AMB)
       .replace('/*@BAR*/', () => storeBar.replaceAll('href="#official" aria-current="page"', 'href="/store" aria-current="page"'))
       .replace('/*@DATA*/', () => data)
       .replace('/*@APP*/', () => boot + app + after),
@@ -159,12 +160,27 @@ export async function storePage(env: Env) {
 }
 
 // ---------- /docs /blog /legal ----------
-export function publicPage(origin: string, title: string, st: Stats) {
+export function publicPage(origin: string, title: string, c: Catalog) {
+  const st = stats(c);
   const routed = st.perSkill * 6;
+  const grp = (g: string) => String(MODULE_TEMPLATES.filter((m) => m.group === g).length);
+  const per = new Map<string, number>();
+  for (const s of c.skills) per.set(s.branch, (per.get(s.branch) || 0) + 1);
+  const brows = c.branches
+    .map((b) => `<tr><td><a href="/store?branch=${esc(b.slug)}"><code>${esc(b.slug)}</code></a></td><td>${esc(b.description)}</td><td>${per.get(b.slug) || 0}</td></tr>`)
+    .join('');
   const host = origin.replace(/^https?:\/\//, '');
   return BAR_FIX(
     publicHtml
       .replace(/<meta name="claude:search"[^>]*>\n?/, '')
+      .replace('</head>', () => FX_HEAD + '</head>')
+      .replace('</body>', () => FX_TAIL + '</body>')
+      .replace('{{AMB}}', AMB)
+      .replace('{{BRANCHES}}', () => brows)
+      .replace('{{REPO}}', REPO_URL)
+      .replace('{{MK}}', grp('keyless'))
+      .replace('{{MB}}', grp('byok'))
+      .replace('{{ML}}', grp('legacy'))
       .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)} · ModuSkill</title>`)
       .replace('<link rel="stylesheet" href="tokens.css">', () => `<style>${v2css}</style>`)
       .replace('<link rel="stylesheet" href="public.css">', () => `<style>${publicCss}</style>`)
@@ -204,6 +220,6 @@ export function publicPage(origin: string, title: string, st: Stats) {
 }
 
 export const sitemap = (origin: string, skills: string[]) =>
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', '/how', '/try', '/connect', '/store', '/docs', '/blog', '/blog/route-six', '/privacy', '/security', '/terms', ...skills.map((s) => `/store/skill/${s}`)]
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', '/how', '/try', '/store', '/docs', '/blog', '/blog/route-six', '/privacy', '/security', '/terms', ...skills.map((s) => `/store/skill/${s}`)]
     .map((p) => `  <url><loc>${origin}${p}</loc></url>`)
     .join('\n')}\n</urlset>\n`;

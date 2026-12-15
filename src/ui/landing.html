@@ -248,19 +248,20 @@ h2{font-size:clamp(28px,7.4vw,34px)}
   <a class="mark" href="/" aria-label="ModuSkill home">
    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="4" fill="#25292c" stroke="#575e64"/><circle cx="8" cy="8" r="3" fill="#0f1112" stroke="#ff5a1f" stroke-width="2"/><circle cx="18" cy="18" r="3" fill="#0f1112" stroke="#2fd3e6" stroke-width="2"/><path d="M8 11 C8 18 12 18 15 18" fill="none" stroke="#ff5a1f" stroke-width="2" stroke-linecap="round"/></svg>
    ModuSkill</a>
-  <nav class="nav" aria-label="Main"><a href="/how">How it works</a><a href="/try">Try it</a><a href="/connect">Connect</a><a href="/store">Store</a><a href="/docs">Docs</a></nav>
-  <div class="end"><a class="in" href="{{ORIGIN}}/admin">Sign in</a><a class="btn go sm" href="/connect">Connect a client</a><button class="btn sm menu" type="button" aria-expanded="false" aria-controls="sheet">Menu</button></div>
+  <nav class="nav" aria-label="Main"><a href="/how">How it works</a><a href="/try">Try it</a><a href="/store">Store</a><a href="/docs">Docs</a></nav>
+  <div class="end"><a class="in" href="{{ORIGIN}}/admin">Sign in</a><a class="btn go sm" href="/docs">Get started</a><button class="btn sm menu" type="button" aria-expanded="false" aria-controls="sheet">Menu</button></div>
  </div>
 </header>
-<nav class="sheet" id="sheet" aria-label="Pages"><a href="/how">How it works</a><a href="/try">Try it</a><a href="/connect">Connect</a><a href="/store">Store</a><a href="/docs">Docs</a><a href="{{ORIGIN}}/admin">Sign in</a></nav>
+<nav class="sheet" id="sheet" aria-label="Pages"><a href="/how">How it works</a><a href="/try">Try it</a><a href="/store">Store</a><a href="/docs">Docs</a><a href="{{ORIGIN}}/admin">Sign in</a></nav>
 <main id="top">
 
-<section class="hero">
+<section class="hero amb-host">
+ {{AMB}}
  <div class="wrap">
   <div>
    <h1>{{SKILLS}} skills on the rack. Your agent patches in the right few.</h1>
    <p class="lede">One MCP endpoint. Each task loads only the skills it needs, 6 by default.</p>
-   <div class="ctas"><a class="btn go" href="#connect">Connect a client</a><a class="tl" href="#sandbox">Watch it route</a></div>
+   <div class="ctas"><a class="btn go beam" href="/docs">Get started</a><a class="tl" href="#sandbox">Watch it route</a></div>
    <div class="chipline"><span class="led" style="--c:var(--green)"></span><span>{{HOST}}/mcp/<b>web-design</b></span></div>
   </div>
   <svg class="rig" id="rig" viewBox="0 0 520 470" role="img" aria-label="A rack of skill modules with six patched by cables into your agent">
@@ -441,7 +442,8 @@ X-BYOK-CF-BROWSER: <i>your token</i></pre>
 <section class="conn" id="connect">
  <div class="wrap">
   <div>
-   <h2>Connect in three steps.</h2>
+   <h2>After you sign in, connect in three steps.</h2>
+   <p class="lede">Works in Claude Code, the Claude app, Cursor, VS Code, Windsurf, OpenCode and Cline.</p>
    <ol class="rail3" id="rail3">
     <li><span class="led"></span><div><h3>Sign in to the console</h3><p>Turn on the packs and connectors you want.</p></div></li>
     <li><span class="led"></span><div><h3>Pick a branch</h3><p>One branch, or <code>/mcp/all</code> for every branch.</p></div></li>
@@ -472,7 +474,7 @@ X-BYOK-CF-BROWSER: <i>your token</i></pre>
  </div>
 </section>
 </main>
-<footer><div class="wrap"><span>ModuSkill · {{HOST}}</span><span>Router preview, token totals and roadmap cards use sample data.</span></div></footer>
+<footer><div class="wrap"><span>ModuSkill · {{HOST}} · free and <a href="{{REPO}}" rel="noopener">open source</a></span><span>Router preview, token totals and roadmap cards use sample data.</span></div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
