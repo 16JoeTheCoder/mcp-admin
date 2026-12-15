@@ -1,0 +1,33 @@
+/* ModuSkill · Patchbay design tokens (Theme C). Shared by the landing (/) and the console (/admin). Source: moduskill/phase1/DESIGN_TOKENS.md */
+:root{color-scheme:dark;
+/* surfaces */
+--rack:#17191b;--panel:#25292c;--panel-2:#2f3438;--panel-hover:#383d42;--recess:#0f1112;--bar-bg:#141617ee;
+--line:#3e4449;--line-hi:#575e64;--line-hover:#6b737a;--rule:#ffffff05;
+/* ink */
+--ink:#ece8df;--ink-2:#aaa59b;
+/* signal: orange = do/primary only · cyan = official/routed/focus · amber = community caution only · green = pass · red = block */
+--orange:#ff5a1f;--orange-hi:#ff7340;--cyan:#2fd3e6;--amber:#f5b301;--amber-bg:#2b2410;--amber-ink:#efe4c6;--amber-hi:#ffd35c;
+--green:#46d17a;--red:#ff5252;--red-bg-line:#6e2a2a;--red-ink:#ff9a9a;--code-str:#ffb08f;
+/* type */
+--f-ui:"Archivo",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace;
+--wdth-head:112%;--wdth-mark:118%;--wdth-btn:108%;
+--fs-h1:clamp(36px,5.2vw,64px);--fs-h2:clamp(30px,3.8vw,48px);--fs-h3:19px;--fs-display:clamp(40px,6vw,80px);
+--fs-body:17px;--fs-lede:18px;--fs-sm:15px;--fs-mono:14px;--fs-min:13px;
+--lh-head:1.05;--lh-body:1.55;
+/* space (4px base) */
+--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;--s9:96px;--s10:120px;
+--gut:24px;--max:1240px;--bar:60px;--sec-y:120px;
+/* radius */
+--rc:4px;--r:6px;--r-art:8px;--pill:99px;
+/* depth + glow */
+--bevel:inset 0 1px 0 #ffffff0d,0 1px 0 #000;
+--bevel-btn:inset 0 1px 0 #ffffff14,0 2px 0 #000;
+--inset:inset 0 2px 4px #0009;
+--glow:0 0 8px var(--c,var(--green));
+--lift:0 3px 0 #000,0 0 18px #2fd3e61f;
+/* motion */
+--ease:cubic-bezier(.2,.7,.2,1);--d-fast:90ms;--d:180ms;--d-state:240ms;--d-draw:1100ms;--t:var(--d) var(--ease);
+/* z */
+--z-base:0;--z-raised:2;--z-bar:20;--z-overlay:40;--z-toast:60}
+@media(max-width:899px){:root{--gut:16px;--sec-y:56px}}
+

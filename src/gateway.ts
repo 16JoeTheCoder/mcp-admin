@@ -24,12 +24,12 @@ const HUB_TOOLS: McpTool[] = [
   {
     name: 'route_skills',
     description:
-      'Route a short task goal to the top 3 matching Markdown/grammar skills on this branch without loading every skill description into context. Call load_skill(name) on the returned picks.',
+      'Route a short task goal to the best matching (6 by default, up to 10) Markdown/grammar skills on this branch without loading every skill description into context. Call load_skill(name) on the returned picks.',
     inputSchema: {
       type: 'object',
       properties: {
         task: { type: 'string', description: 'Short description of what you are building or debugging' },
-        limit: { type: 'integer', default: 3, minimum: 1, maximum: 10, description: 'Number of top matching skills to return (default 3)' },
+        limit: { type: 'integer', default: 6, minimum: 1, maximum: 10, description: 'Number of top matching skills to return (default 6)' },
       },
       required: ['task'],
     },
@@ -334,7 +334,7 @@ async function callTool(
     if (name === 'route_skills') {
       const task = String(args?.task || '').trim();
       if (!task) return { content: [{ type: 'text', text: 'route_skills requires a non-empty "task" string.' }], isError: true };
-      const limit = Math.min(10, Math.max(1, Number(args?.limit) || 3));
+      const limit = Math.min(10, Math.max(1, Number(args?.limit) || 6));
       const skills = await enabledSkills(env, branches, 2000);
       const picks = scoreSkills(skills, task, primary, limit);
       return {
@@ -436,8 +436,8 @@ async function handleOne(
         capabilities: { tools: { listChanged: false }, prompts: { listChanged: false }, resources: { listChanged: false, subscribe: false } },
         serverInfo: { ...SERVER_INFO, title: `MCP Hub · ${label}` },
         instructions: isSuper
-          ? `Super MCP of Josef's MCP Hub, unifying all ${branches.length} branches (${branches.join(', ')}). Tools are namespaced <connector>__<tool> (Sculta uses sculta_*). Skills are lazy: call route_skills(task) to get the top 3 matching skills, then load_skill(name).`
-          : `Branch "${label}" of Josef's MCP Hub. Tools are namespaced <connector>__<tool> (Sculta uses sculta_*). Skills are lazy: call route_skills(task) to get the top 3 matching skills, then load_skill(name).`,
+          ? `Super MCP of Josef's MCP Hub, unifying all ${branches.length} branches (${branches.join(', ')}). Tools are namespaced <connector>__<tool> (Sculta uses sculta_*). Skills are lazy: call route_skills(task) to get the top matching skills (6 by default), then load_skill(name).`
+          : `Branch "${label}" of Josef's MCP Hub. Tools are namespaced <connector>__<tool> (Sculta uses sculta_*). Skills are lazy: call route_skills(task) to get the top matching skills (6 by default), then load_skill(name).`,
       };
     }
     case 'ping':

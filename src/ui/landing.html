@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ModuSkill · One MCP endpoint, the right skills per task</title>
+<meta name="description" content="ModuSkill routes each task to the few skills it needs, behind one MCP endpoint that works in Claude, Cursor, VS Code, OpenCode and more.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css">
+<style>
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;background:var(--rack)}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{margin:0;background:var(--rack);color:var(--ink);font:400 17px/1.55 var(--f-ui);overflow-x:clip;
+background-image:repeating-linear-gradient(0deg,transparent 0 47px,#ffffff05 47px 48px)}
+code,.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+code{overflow-wrap:anywhere}
+a{color:inherit}
+h1,h2,h3{font-stretch:112%;margin:0;line-height:1.05;letter-spacing:-.01em}
+h1{font-size:clamp(36px,5.2vw,64px);font-weight:800}
+h2{font-size:clamp(30px,3.8vw,48px);font-weight:800;max-width:20ch}
+h3{font-size:19px;font-weight:700;line-height:1.2}
+p{margin:0}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--gut)}
+.lede{font-size:18px;color:var(--ink-2);max-width:56ch;margin-top:18px}
+.muted{color:var(--ink-2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+section{padding:120px 0;position:relative}
+.panel{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:inset 0 1px 0 #ffffff0d,0 1px 0 #000}
+.screws::before,.screws::after{content:"";position:absolute;top:9px;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--line-hi),#1b1e20 70%)}
+.screws::before{left:9px}.screws::after{right:9px}
+.led{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c,var(--green));box-shadow:0 0 0 2px var(--recess),0 0 8px var(--c,var(--green));flex:none}
+.btn{appearance:none;font:600 16px/1 var(--f-ui);font-stretch:108%;border-radius:var(--rc);border:1px solid var(--line-hi);background:var(--panel-2);color:var(--ink);min-height:48px;padding:0 22px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;text-decoration:none;
+transition:background-color var(--t),border-color var(--t),transform 90ms;box-shadow:inset 0 1px 0 #ffffff14,0 2px 0 #000}
+.btn:hover{background:#383d42;border-color:#6b737a}
+.btn:active{transform:translateY(1px)}
+.btn.go{background:var(--orange);border-color:var(--orange);color:var(--recess)}
+.btn.go:hover{background:var(--orange-hi)}
+.btn.sm{min-height:40px;padding:0 14px;font-size:15px}
+.tl{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1px solid var(--line-hi);padding:12px 0 2px;transition:border-color var(--t)}
+.tl:hover{border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+/* bar */
+.bar{position:fixed;inset:0 0 auto;z-index:20;background:#141617ee;border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.bar .wrap{display:flex;align-items:center;gap:28px;height:var(--bar)}
+.mark{display:flex;align-items:center;gap:10px;font:800 19px/1 var(--f-ui);font-stretch:118%;text-decoration:none}
+.nav{display:flex;gap:24px;font-size:15px;font-weight:500}
+.nav a{text-decoration:none;color:var(--ink-2);padding:10px 0;transition:color var(--t)}
+.nav a:hover{color:var(--ink)}
+.bar .end{margin-left:auto;display:flex;gap:16px;align-items:center}
+.bar .end .in{font-size:15px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:10px 4px}
+/* 1 hero */
+.hero{min-height:100svh;padding:calc(var(--bar) + 48px) 0 48px;display:flex;align-items:center}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:48px;align-items:center;width:100%}
+.hero h1{max-width:13ch}
+.ctas{margin-top:32px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.chipline{margin-top:28px;display:inline-flex;align-items:center;gap:10px;font:500 14px var(--f-mono);color:var(--ink-2);background:var(--recess);border:1px solid var(--line);border-radius:var(--rc);padding:10px 14px}
+.chipline b{color:var(--cyan);font-weight:500}
+.rig{width:100%;height:auto;max-height:min(640px,76svh);display:block}
+.rig .cab{fill:none;stroke-width:4;stroke-linecap:round}
+/* 2 problem */
+.prob{padding:0}
+.prob .stage{min-height:100svh;padding:calc(var(--bar) + 40px) 0 40px;display:flex;align-items:center}
+.prob .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:64px;align-items:center;width:100%}
+.files{display:grid;gap:10px}
+.file{display:flex;justify-content:space-between;gap:12px;font:500 15px var(--f-mono);background:var(--recess);border:1px solid var(--line);border-radius:var(--rc);padding:12px 14px}
+.file span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file span:last-child{color:var(--ink-2);white-space:nowrap}
+.win{margin-top:22px;padding:18px}
+.win .row{display:flex;justify-content:space-between;gap:12px;font:500 14px var(--f-mono);color:var(--ink-2)}
+.track{margin-top:10px;height:18px;background:var(--recess);border-radius:2px;box-shadow:inset 0 1px 3px #000;overflow:hidden;position:relative}
+.track i{position:absolute;inset:0;background:var(--red);transform-origin:left;transform:scaleX(.845)}
+.track.segs::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 9px,var(--recess) 9px 11px)}
+.big{font:500 clamp(30px,3.4vw,44px)/1.1 var(--f-mono);font-variant-numeric:tabular-nums;margin-top:14px}
+.big small{display:block;font:400 15px var(--f-ui);color:var(--ink-2);margin-top:6px}
+/* 3 routing */
+.route .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:end}
+.steps3{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:s}
+.steps3 li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;color:var(--ink-2)}
+.steps3 li::before{counter-increment:s;content:counter(s);font:500 15px var(--f-mono);color:var(--ink);border:1px solid var(--line-hi);border-radius:var(--rc);height:32px;display:grid;place-items:center}
+.steps3 b{color:var(--ink);font-weight:600}
+.field{margin-top:48px;position:relative;height:min(400px,44svh);border:1px solid var(--line);border-radius:var(--r);background:var(--recess);overflow:hidden}
+.field .dots{position:absolute;inset:0;background:radial-gradient(circle,#46d17a 2.2px,transparent 3px) 0 0/22px 22px;opacity:.55}
+.field .dim{position:absolute;inset:0;background:var(--recess);opacity:0}
+.pick{position:absolute;display:flex;align-items:center;gap:10px;font:500 15px var(--f-mono);background:var(--panel);border:1px solid var(--cyan);border-radius:var(--rc);padding:8px 12px;white-space:nowrap}
+.pick .led{--c:var(--cyan)}
+.p1{left:5%;top:12%}.p2{left:33%;top:26%}.p3{left:61%;top:10%}.p4{left:12%;top:50%}.p5{left:42%;top:62%}.p6{left:68%;top:40%}
+.pick small{color:var(--ink-2);font-size:13px}
+.count{position:absolute;right:20px;bottom:16px;text-align:right;font:500 clamp(44px,6vw,80px)/1 var(--f-mono);font-variant-numeric:tabular-nums}
+.count small{display:block;font:400 14px var(--f-mono);color:var(--ink-2);margin-top:6px}
+/* 4 sandbox */
+.sand{padding:72px 0 56px}
+.sand .wrap{max-width:1100px}
+.sand h2{max-width:none}
+.mod{margin-top:20px;padding:26px 20px 18px}
+.in{display:flex;gap:10px}
+.in input{flex:1;font:400 16px var(--f-mono);color:var(--ink);background:var(--recess);border:1px solid var(--line);border-radius:var(--rc);padding:0 14px;min-height:48px;box-shadow:inset 0 2px 4px #0009}
+.in input:focus{border-color:var(--cyan);outline:none}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{font:500 13px var(--f-mono);color:var(--ink-2);background:none;border:1px solid var(--line);border-radius:99px;padding:0 12px;min-height:36px;cursor:pointer;transition:color var(--t),border-color var(--t)}
+.chip:hover{color:var(--ink);border-color:var(--line-hi)}
+.ctrl{display:flex;align-items:center;gap:14px;margin-top:12px;font:500 14px var(--f-mono);color:var(--ink-2)}
+.ctrl input{accent-color:var(--orange);width:min(220px,40vw);height:28px}
+.ctrl output{font:500 22px/1 var(--f-mono);color:var(--ink);min-width:2ch}
+.rack{margin-top:12px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.tile{position:relative;display:grid;gap:4px;background:var(--recess);border:1px solid var(--line);border-radius:var(--rc);padding:10px 10px 9px;font:500 13px var(--f-mono);color:var(--ink-2);
+ transition:border-color 240ms,color 240ms,box-shadow 240ms,transform 240ms cubic-bezier(.2,.7,.2,1)}
+.tile b{padding-right:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile small{font-size:12px;opacity:.7}
+.tile .led{--c:var(--line-hi);box-shadow:0 0 0 2px #000;width:7px;height:7px}
+.tile .rk{position:absolute;right:8px;top:7px;font-size:12px;color:var(--orange)}
+.tile.on{border-color:var(--cyan);color:var(--ink);transform:translateY(-3px);box-shadow:0 3px 0 #000,0 0 18px #2fd3e61f}
+.tile.on .led{--c:var(--cyan);box-shadow:0 0 0 2px #000,0 0 8px var(--cyan)}
+.tile.top{border-color:var(--orange)}
+.saved{margin-top:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 20px;border-top:1px dashed var(--line);padding-top:14px}
+.saved b{font:600 28px/1 var(--f-mono);color:var(--cyan)}
+.saved span{font:500 14px var(--f-mono);color:var(--ink-2)}
+.after{margin-top:20px;display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center}
+/* 5 clients */
+.cli .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:64px;align-items:center}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:22px;font:500 13px var(--f-mono);color:var(--ink-2)}
+.legend span{display:flex;align-items:center;gap:8px}
+.sockets{padding:34px 20px 20px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sock{display:grid;justify-items:center;gap:10px;padding:16px 6px 12px;background:var(--recess);border:1px solid var(--line);border-radius:var(--rc);text-align:center;font:600 13px/1.25 var(--f-ui)}
+.sock .j{width:34px;height:34px;border-radius:50%;background:#000;box-shadow:0 0 0 4px var(--line-hi),inset 0 0 0 5px #222;display:grid;place-items:center}
+.sock .j i{width:16px;height:16px;border-radius:50%;background:var(--c,var(--cyan));box-shadow:0 0 10px var(--c,var(--cyan))}
+.sock.rest{--c:var(--orange)}
+/* 6 byok */
+.byok{overflow-x:clip}
+.byok .pair{margin-top:48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.mode{padding:30px 24px 24px;display:grid;gap:14px;align-content:start}
+.mode .hd{display:flex;align-items:center;gap:14px}
+.ill{width:56px;height:56px;flex:none}
+.mode pre{margin:0;background:var(--recess);border:1px solid var(--line);border-radius:var(--rc);padding:14px;font:400 14px/1.6 var(--f-mono);color:var(--ink);overflow-x:auto}
+.mode pre i{color:var(--ink-2);font-style:normal}
+.heavy{margin-top:24px;color:var(--ink-2);font-size:15px}
+.heavy code{color:var(--ink)}
+/* 7 store */
+.store .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:center}
+.stack{display:grid;gap:18px}
+.card{padding:22px;display:grid;gap:10px;border-top:3px solid var(--edge,var(--cyan))}
+.card.comm{--edge:var(--amber)}
+.card .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:500 13px var(--f-mono);color:var(--ink-2)}
+.badge{display:inline-flex;align-items:center;gap:8px;color:var(--edge,var(--cyan))}
+.badge .led{--c:var(--edge,var(--cyan))}
+.card h3{font:500 20px var(--f-mono)}
+.card .nums{display:flex;flex-wrap:wrap;gap:6px 22px;font:500 14px var(--f-mono);color:var(--ink-2)}
+.card .nums b{color:var(--ink);font-weight:500}
+.tape{position:relative;border:1px solid var(--amber);border-radius:var(--rc);background:#2b2410;padding:12px 14px 12px 36px;color:#efe4c6;font-size:15px}
+.tape::before{content:"";position:absolute;left:0;top:0;bottom:0;width:20px;border-radius:3px 0 0 3px;background:repeating-linear-gradient(135deg,var(--amber) 0 7px,#1a1608 7px 14px)}
+.tape b{color:#ffd35c}
+.tally{margin-top:24px;display:flex;gap:28px;font:500 15px var(--f-mono);color:var(--ink-2)}
+.tally b{display:block;font-size:30px;color:var(--ink);font-weight:500}
+/* 8 studio */
+.studio .ed{margin-top:48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow:hidden}
+.ed .pane{padding:22px 22px 24px}
+.ed .src{background:var(--recess);border-right:1px solid var(--line);font:400 14px/1.75 var(--f-mono)}
+.ed .src div{white-space:pre-wrap;overflow-wrap:anywhere}
+.ed .k{color:var(--cyan)}.ed .h{color:var(--orange)}.ed .d{color:var(--ink-2)}
+.ed .bar2{display:flex;justify-content:space-between;gap:10px;font:500 13px var(--f-mono);color:var(--ink-2);padding:10px 22px;border-bottom:1px solid var(--line);grid-column:1/-1}
+.prev h3{font-size:24px}
+.prev p{margin-top:10px;color:var(--ink-2);font-size:16px}
+.prev ul{margin:12px 0 0;padding-left:20px;font-size:16px}
+.who{margin-top:22px;display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:16px;font-size:15px}
+.ava{width:40px;height:40px;border-radius:50%;background:var(--panel-2);border:1px solid var(--line-hi);display:grid;place-items:center;font:600 15px var(--f-mono);color:var(--amber)}
+.who small{display:block;color:var(--ink-2);font:400 13px var(--f-mono)}
+/* 9 safety */
+.safe .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:64px;align-items:start}
+.pipe{position:relative;display:grid;gap:30px;padding-left:44px}
+.pipe::before,.soon{display:inline-flex;align-items:center;gap:8px;margin-bottom:16px;font:500 13px var(--f-mono);color:var(--ink-2);border:1px dashed var(--line-hi);border-radius:var(--pill);padding:5px 12px}
+.soon .led{--c:var(--amber);width:7px;height:7px}
+.pipe .fill{content:"";position:absolute;left:14px;top:8px;bottom:8px;width:3px;background:var(--line);border-radius:2px}
+.pipe .fill{background:var(--cyan);transform-origin:top;transform:scaleY(1)}
+.gate{position:relative}
+.gate::before{content:"";position:absolute;left:-38px;top:4px;width:18px;height:18px;border-radius:50%;background:var(--recess);border:3px solid var(--line-hi)}
+.gate h3{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.gate h3 small{font:500 13px var(--f-mono);color:var(--ink-2)}
+.gate p{margin-top:6px;color:var(--ink-2);font-size:16px}
+.flags{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+.flags span{font:500 13px var(--f-mono);padding:4px 8px;border-radius:3px;background:var(--recess);border:1px solid #6e2a2a;color:#ff9a9a}
+.outs3{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;font:500 13px var(--f-mono)}
+.outs3 span{border:1px solid var(--line);border-radius:3px;padding:4px 8px}
+/* 10 connect */
+.conn .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:64px;align-items:center}
+.rail3{list-style:none;margin:36px 0 0;padding:0;display:grid;gap:26px}
+.rail3 li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:14px}
+.rail3 .led{--c:var(--line-hi);box-shadow:0 0 0 2px var(--recess);margin-top:8px;transition:background-color 220ms,box-shadow 220ms}
+.rail3 li.on .led{--c:var(--orange);box-shadow:0 0 0 2px var(--recess),0 0 10px var(--orange)}
+.rail3 p{color:var(--ink-2);font-size:16px;margin-top:4px}
+.code{overflow:hidden}
+.code .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--line);font:500 13px var(--f-mono);color:var(--ink-2)}
+.code pre{margin:0;padding:20px 18px;background:var(--recess);font:400 15px/1.7 var(--f-mono);overflow-x:auto}
+.code .k{color:var(--cyan)}.code .s{color:#ffb08f}
+/* 11 final */
+.fin{padding:0;overflow:hidden;border-top:1px solid var(--line)}
+.fin .grid{position:absolute;inset:-20% 0;background:radial-gradient(circle,#ffffff14 1.5px,transparent 2px) 0 0/26px 26px}
+.fin .wrap{position:relative;min-height:72svh;display:flex;flex-direction:column;justify-content:center;padding-block:96px}
+.bigmark{position:absolute;right:max(24px,calc(50% - 600px));top:50%;width:min(380px,34vw);height:auto;margin-top:-190px}
+.fin h2{font-size:clamp(40px,6vw,80px);max-width:14ch}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--ink-2);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px}
+@media(max-width:899px){
+:root{--gut:16px}
+section{padding:56px 0}
+h2{font-size:clamp(28px,7.4vw,34px)}
+.lede{margin-top:12px}
+.hero h1{max-width:none}
+.chipline{display:none}
+.p1,.p2,.p3,.p4,.p5,.p6{left:12px}.p1{top:12px}.p2{top:56px}.p3{top:100px}.p4{top:144px}.p5{top:188px}.p6{top:232px}
+.rack{display:flex;flex-wrap:wrap;gap:8px}.tile:not(.on){display:none}.tile{order:var(--o,99);display:flex;align-items:center;gap:8px;padding:8px 10px}.tile small{display:none}.tile b{padding:0}.tile .rk{position:static;order:-1}
+.ctrl label{white-space:nowrap}.ctrl input{flex:1;width:auto}
+.sockets{grid-template-columns:repeat(3,minmax(0,1fr));padding:30px 12px 12px;gap:8px}.sock{font-size:12px;padding:12px 4px 10px}
+.bigmark{display:none}
+.store .card p.muted{display:none}
+.tally{margin-top:14px}.tally b{font-size:24px}
+.rail3{margin-top:22px;gap:16px}
+.code pre{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.after .muted{display:none}
+.file{font-size:13px}
+.mode pre{font-size:13px}
+.rail{gap:20px}
+.nav,.bar .end .in{display:none}
+.hero{min-height:auto;padding:calc(var(--bar) + 28px) 0 40px}
+.hero .wrap,.prob .wrap,.route .top,.cli .wrap,.byok .pair,.store .wrap,.safe .wrap,.conn .wrap,.studio .ed{grid-template-columns:minmax(0,1fr);gap:28px}
+.rig{max-height:32svh;margin-inline:auto}
+.prob{padding:0}.prob .stage{min-height:auto;padding:56px 0}
+.field{margin-top:28px;height:330px}
+.count{right:14px;bottom:12px}
+.ed .src{border-right:0;border-bottom:1px solid var(--line)}
+.ed .prev{display:none}
+.ed .src .who{display:flex}
+.mod{padding:26px 14px 16px}
+.lede{font-size:17px}
+}
+@media(min-width:900px){.ed .src .who{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+ <div class="wrap">
+  <a class="mark" href="#top" aria-label="ModuSkill home">
+   <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="4" fill="#25292c" stroke="#575e64"/><circle cx="8" cy="8" r="3" fill="#0f1112" stroke="#ff5a1f" stroke-width="2"/><circle cx="18" cy="18" r="3" fill="#0f1112" stroke="#2fd3e6" stroke-width="2"/><path d="M8 11 C8 18 12 18 15 18" fill="none" stroke="#ff5a1f" stroke-width="2" stroke-linecap="round"/></svg>
+   ModuSkill</a>
+  <nav class="nav" aria-label="Main"><a href="#how">How it works</a><a href="#sandbox">Try it</a><a href="#connect">Connect</a></nav>
+  <div class="end"><a class="in" href="{{ORIGIN}}/admin">Sign in</a><a class="btn go sm" href="#connect">Connect a client</a></div>
+ </div>
+</header>
+<main id="top">
+
+<section class="hero">
+ <div class="wrap">
+  <div>
+   <h1>{{SKILLS}} skills on the rack. Your agent patches in the right few.</h1>
+   <p class="lede">One MCP endpoint. Each task loads only the skills it needs, 6 by default.</p>
+   <div class="ctas"><a class="btn go" href="#connect">Connect a client</a><a class="tl" href="#sandbox">Watch it route</a></div>
+   <div class="chipline"><span class="led" style="--c:var(--green)"></span><span>{{HOST}}/mcp/<b>web-design</b></span></div>
+  </div>
+  <svg class="rig" id="rig" viewBox="0 0 520 470" role="img" aria-label="A rack of skill modules with six patched by cables into your agent">
+   <rect x="10" y="10" width="500" height="450" rx="8" fill="#25292c" stroke="#3e4449"/>
+   <g id="tiles"></g><g id="cabs"></g>
+   <circle cx="260" cy="412" r="13" fill="#0f1112" stroke="#575e64" stroke-width="4"/>
+   <text x="284" y="417" fill="#aaa59b" font-family="IBM Plex Mono,monospace" font-size="14">your agent</text>
+  </svg>
+ </div>
+</section>
+
+<section class="prob" id="problem">
+ <div class="stage">
+  <div class="wrap">
+   <div>
+    <h2>Your context window is full before you type.</h2>
+    <p class="lede">Every client has its own config. Every skill gets read on every task.</p>
+   </div>
+   <div>
+    <div class="files">
+     <div class="file"><span>claude_desktop_config.json</span><span>14 servers</span></div>
+     <div class="file"><span>.cursor/mcp.json</span><span>11 servers</span></div>
+     <div class="file"><span>opencode.json</span><span>9 servers</span></div>
+     <div class="file"><span>.vscode/mcp.json</span><span>12 servers</span></div>
+     <div class="file"><span>skills/</span><span>212 .md files</span></div>
+    </div>
+    <div class="panel win">
+     <div class="row"><span>Context window</span><span>200,000 tok</span></div>
+     <div class="track segs"><i id="pfill"></i></div>
+     <p class="big"><span id="pnum">168,900</span> tok<small>of skills loaded before your task starts. 15% left for the work.</small></p>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="route" id="how">
+ <div class="wrap">
+  <div class="top">
+   <h2>route_skills loads the best 6. The rest stay on the rack.</h2>
+   <ol class="steps3">
+    <li><span><b>Task in,</b> as one sentence.</span></li>
+    <li><span><b>All {{SKILLS}} scored</b> at the edge.</span></li>
+    <li><span><b>Best few loaded.</b> 6 by default, up to 10.</span></li>
+   </ol>
+  </div>
+  <div class="field" id="field" data-skills="{{SKILLS_N}}" aria-hidden="true">
+   <div class="dots"></div><div class="dim" id="dim"></div>
+   <div class="pick p1"><span class="led"></span>landing-page-design <small>3,120 tok</small></div>
+   <div class="pick p2"><span class="led"></span>cloudflare-skills <small>4,210 tok</small></div>
+   <div class="pick p3"><span class="led"></span>gsap-scrolltrigger <small>3,310 tok</small></div>
+   <div class="pick p4"><span class="led"></span>hono-routing <small>2,240 tok</small></div>
+   <div class="pick p5"><span class="led"></span>impeccable <small>3,870 tok</small></div>
+   <div class="pick p6"><span class="led"></span>web-perf <small>2,890 tok</small></div>
+   <div class="count"><span id="cnt">6</span><small>19,640 of 1,284,410 tok</small></div>
+  </div>
+ </div>
+</section>
+
+<section class="sand" id="sandbox">
+ <div class="wrap">
+  <h2>Try the router. No account needed.</h2>
+  <p class="lede">Type a task and pick how many skills it may load. This preview scores a sample in your browser.</p>
+  <div class="panel screws mod">
+   <form class="in" id="rf">
+    <label class="sr" for="task">Describe a task</label>
+    <input id="task" autocomplete="off" spellcheck="false" value="Build a landing page on Cloudflare Workers">
+    <button class="btn go" type="submit">Route</button>
+   </form>
+   <div class="presets" id="presets"></div>
+   <div class="ctrl"><label for="k">Skills to load</label><input type="range" id="k" min="3" max="10" value="6"><output id="kv" for="k">6</output></div>
+   <div class="rack" id="rack" aria-live="polite"></div>
+   <div class="saved"><span>Loaded <span id="routed">0</span> of 1,284,410 tok</span><b id="pct">99.2% kept free</b></div>
+  </div>
+  <div class="after"><a class="btn" href="#connect">Get the config</a><span class="muted">Pure Markdown skills need no key.</span></div>
+ </div>
+</section>
+
+<section class="cli" id="clients">
+ <div class="wrap">
+  <div>
+   <h2>Plugs into the clients you already use.</h2>
+   <p class="lede">Paste one URL into any client that speaks MCP over Streamable HTTP.</p>
+   <p class="legend"><span><span class="led" style="--c:var(--cyan)"></span>MCP</span><span><span class="led" style="--c:var(--orange)"></span>REST bridge, planned</span></p>
+   <div class="ctas"><a class="tl" href="#connect">See the config</a></div>
+  </div>
+  <div class="panel screws sockets" id="sockets"></div>
+ </div>
+</section>
+
+<section class="byok" id="byok">
+ <div class="wrap">
+  <h2>Skills need no key. Paid tools run on yours.</h2>
+  <div class="pair">
+   <div class="panel screws mode" id="mv">
+    <div class="hd"><svg class="ill" viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="6" fill="#0f1112" stroke="#575e64" stroke-width="2"/><circle cx="32" cy="32" r="22" fill="none" stroke="#575e64" stroke-width="3" stroke-dasharray="2 6.64"/><circle cx="32" cy="32" r="15" fill="#25292c" stroke="#2fd3e6" stroke-width="2"/><path d="M32 32V20" stroke="#2fd3e6" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="32" r="4" fill="#2fd3e6"/></svg><h3>Vault</h3></div>
+    <p class="muted">Saved once in the console, encrypted with AES-256-GCM.</p>
+    <pre>brightdata   <i>••••••••3f2a</i>   saved
+unsplash     <i>••••••••91c0</i>   saved</pre>
+   </div>
+   <div class="panel screws mode" id="mh">
+    <div class="hd"><svg class="ill" viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="6" width="24" height="52" rx="4" fill="#0f1112" stroke="#575e64" stroke-width="2"/><path d="M4 32H58" stroke="#ff5a1f" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 5"/><circle cx="8" cy="32" r="5" fill="#ff5a1f"/><path d="M52 25l8 7-8 7" fill="none" stroke="#ff5a1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Zero-storage headers <small class="muted mono" style="font-size:13px;font-weight:500">planned</small></h3></div>
+    <p class="muted">Sent per request, passed through, never kept.</p>
+    <pre>X-BYOK-BRIGHTDATA: <i>your key</i>
+X-BYOK-CF-BROWSER: <i>your token</i></pre>
+   </div>
+  </div>
+  <p class="heavy">Only for <code>brightdata</code>, <code>unsplash</code> and remote MCPs that ask for a key.</p>
+ </div>
+</section>
+
+<section class="store" id="store">
+ <div class="wrap">
+  <div>
+   <span class="soon"><span class="led"></span>On the roadmap</span>
+   <h2>Official packs, and a community store.</h2>
+   <p class="lede">Official packs kept current. Community skills always behind a warning.</p>
+  </div>
+  <div class="stack">
+   <article class="panel card">
+    <div class="top"><span class="badge"><span class="led"></span>Official · web-design</span><span>v2.4</span></div>
+    <h3>landing-page-design</h3>
+    <p class="muted">Section order, CTA strategy and page speed for marketing pages.</p>
+    <div class="nums"><span><b>3,120</b> tok</span><span><b>4,218</b> branches</span></div>
+   </article>
+   <article class="panel card comm">
+    <div class="top"><span class="badge"><span class="led"></span>Community · @rhea.builds</span><span>v0.3</span></div>
+    <h3>gsap-scroll-recipes</h3>
+    <div class="tape" id="tape"><b>Read before you add.</b> Not reviewed yet. 2 low flags from the scan.</div>
+    <div class="nums"><span><b>4,560</b> tok</span><span><b>312</b> branches</span></div>
+   </article>
+  </div>
+ </div>
+</section>
+
+<section class="studio" id="studio">
+ <div class="wrap">
+  <span class="soon"><span class="led"></span>On the roadmap</span>
+  <h2>Write a skill. Publish it under your name.</h2>
+  <div class="panel ed">
+   <div class="bar2"><span>/studio · tailwind-v4-tokens.md</span><span>1,840 tok</span></div>
+   <div class="pane src" id="src">
+    <div><span class="k">name:</span> tailwind-v4-tokens</div>
+    <div><span class="k">description:</span> Map design tokens to Tailwind v4 @theme</div>
+    <div class="d">---</div>
+    <div><span class="h"># When to use</span></div>
+    <div class="d">A project has CSS variables and moves to Tailwind v4.</div>
+    <div><span class="h">## Steps</span></div>
+    <div class="d">1. Read :root custom properties.</div>
+    <div class="d">2. Write one @theme block, no hex in classes.</div>
+    <div class="who"><span class="ava">ML</span><span>@mono.lab<small>/u/mono.lab · 6 skills · 2,410 installs</small></span></div>
+   </div>
+   <div class="pane prev">
+    <h3>When to use</h3>
+    <p>A project has CSS variables and moves to Tailwind v4.</p>
+    <ul><li>Read :root custom properties.</li><li>Write one @theme block, no hex in classes.</li></ul>
+    <div class="who"><span class="ava">ML</span><span>@mono.lab<small>/u/mono.lab · 6 skills · 2,410 installs</small></span></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="safe" id="safety">
+ <div class="wrap">
+  <div>
+   <span class="soon"><span class="led"></span>On the roadmap</span>
+   <h2>Community skills will pass two gates first.</h2>
+   <p class="lede">Scanned by code, read by a model, signed off by a person.</p>
+  </div>
+  <div class="pipe" id="pipe"><span class="fill" id="pfill2"></span>
+   <div class="gate"><h3>Regex gate <small>Worker</small></h3><p>Blocks the patterns that hijack agents.</p><div class="flags"><span>ignore previous instructions</span><span>curl | sh</span><span>base64 blob</span><span>reads process.env</span></div></div>
+   <div class="gate"><h3>Model verdict <small>Workers AI</small></h3><p>Reads the whole skill and scores its intent, with a reason.</p></div>
+   <div class="gate"><h3>Owner review</h3><p>A person makes the final call.</p><div class="outs3"><span>Approve</span><span>Promote to Official</span><span>Reject</span><span>Suspend author</span></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="conn" id="connect">
+ <div class="wrap">
+  <div>
+   <h2>Connect in three steps.</h2>
+   <ol class="rail3" id="rail3">
+    <li><span class="led"></span><div><h3>Sign in to the console</h3><p>Turn on the packs and connectors you want.</p></div></li>
+    <li><span class="led"></span><div><h3>Pick a branch</h3><p>One branch, or <code>/mcp/all</code> for every branch.</p></div></li>
+    <li><span class="led"></span><div><h3>Paste the config into your client</h3><p>OAuth clients sign in on first connect. Others send a Bearer token.</p></div></li>
+   </ol>
+  </div>
+  <div class="panel code">
+   <div class="hd"><span>mcp.json</span><button class="btn sm" id="copy" type="button">Copy</button></div>
+<pre id="cfg">{
+  <span class="k">"mcpServers"</span>: {
+    <span class="k">"moduskill"</span>: {
+      <span class="k">"type"</span>: <span class="s">"http"</span>,
+      <span class="k">"url"</span>: <span class="s">"{{ORIGIN}}/mcp/all"</span>
+    }
+  }
+}</pre>
+  </div>
+ </div>
+</section>
+
+<section class="fin" id="final">
+ <div class="grid" id="fgrid" aria-hidden="true"></div>
+ <svg class="bigmark" id="bigmark" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="4" fill="#25292c" stroke="#575e64" stroke-width=".5"/><circle cx="8" cy="8" r="3" fill="#0f1112" stroke="#ff5a1f" stroke-width="1.2"/><circle cx="18" cy="18" r="3" fill="#0f1112" stroke="#2fd3e6" stroke-width="1.2"/><path d="M8 11 C8 18 12 18 15 18" fill="none" stroke="#ff5a1f" stroke-width="1.2" stroke-linecap="round"/></svg>
+ <div class="wrap">
+  <h2>Patch in your first branch.</h2>
+  <p class="lede">One endpoint for every client. Skills load only when a task needs them.</p>
+  <div class="ctas"><a class="btn go" href="{{ORIGIN}}/admin">Open the console</a><a class="tl" href="#connect">Copy the config</a></div>
+ </div>
+</section>
+</main>
+<footer><div class="wrap"><span>ModuSkill · {{HOST}}</span><span>Router preview, token totals and roadmap cards use sample data.</span></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],fmt=n=>n.toLocaleString('en-US');
+const FULL=1284410;
+/* hero tiles */
+const lit={'0,1':'#ff5a1f','0,6':'#2fd3e6','1,3':'#2fd3e6','2,5':'#ff5a1f','3,1':'#2fd3e6','4,6':'#2fd3e6'};
+let t='',cb='';
+for(let r=0;r<6;r++)for(let c=0;c<8;c++){const x=44+c*58,y=44+r*52,k=lit[r+','+c];
+ t+=`<rect x="${x}" y="${y}" width="50" height="44" rx="3" fill="#0f1112" stroke="${k?k:'#3e4449'}"/><circle class="${k?'':'idle'}" cx="${x+10}" cy="${y+10}" r="3.5" fill="${k?k:'#46d17a'}" opacity="${k?1:.28}"/>`+(k?`<circle cx="${x+25}" cy="${y+28}" r="7" fill="#000" stroke="#575e64" stroke-width="3"/>`:'');
+ if(k){const px=x+25,py=y+28,ex=260+(px-260)*.06;cb+=`<path class="cab" d="M${px} ${py} C${px} ${py+140} ${ex} ${330} ${ex} 402" stroke="${k}"/>`}}
+$('#tiles').innerHTML=t;$('#cabs').innerHTML=cb;
+/* sandbox */
+const SK=[
+ ['landing-page-design','web-design · official',3120,'landing page hero marketing homepage cta pricing section site'],
+ ['impeccable','web-design · official',3870,'design redesign polish ui interface critique audit landing dashboard'],
+ ['cloudflare-skills','systems-backend · official',4210,'cloudflare workers d1 kv r2 wrangler edge deploy hono'],
+ ['hono-routing','systems-backend · official',2240,'hono api route middleware workers jsx'],
+ ['d1-migrations','systems-backend · official',1980,'d1 sql database migration schema sqlite table'],
+ ['gsap-scrolltrigger','web-design · official',3310,'gsap scroll animation pin parallax motion scrolltrigger'],
+ ['playwright-qa','web-perf · official',2760,'playwright test browser screenshot e2e qa check'],
+ ['accessibility-review','web-design · official',2490,'accessibility a11y wcag contrast keyboard screen reader'],
+ ['web-perf','web-perf · official',2890,'performance lighthouse core web vitals lcp speed optimize fix blog'],
+ ['godot-gdscript','game-arch · official',3640,'godot game gdscript scene node player controller'],
+ ['three-scenes','game-arch · official',3980,'three.js 3d webgl scene camera shader model'],
+ ['seo-blog-ssr','web-perf · official',2130,'seo blog ssr meta sitemap article'],
+ ['dataviz','graphic-design · official',3350,'chart graph dashboard data visualization plot'],
+ ['sculta-modeling','3d-forma · official',4020,'3d model mesh rust forma sculta car tire glb'],
+ ['tailwind-v4-tokens','web-design · community',1840,'tailwind css tokens theme design system landing'],
+ ['hono-auth','systems-backend · official',2610,'auth login session jwt hono workers'],
+ ['r2-uploads','systems-backend · official',2050,'r2 upload storage file image bucket workers'],
+ ['unsplash-imagery','graphic-design · official',1720,'image photo hero unsplash landing'],
+ ['ux-copy','web-design · official',1960,'copy cta headline microcopy landing page']];
+const PRE=['D1 table and a Hono route','Fix LCP on the blog','Godot player controller'];
+function route(q,k){
+ const w=q.toLowerCase().split(/[^a-z0-9.]+/).filter(x=>x.length>2);
+ const sc=SK.map(s=>{let h=0;for(const x of w)h+=(s[3].includes(x)?1:0)+(s[0].includes(x)?2:0);return [s,h]});
+ sc.sort((a,b)=>b[1]-a[1]||a[0][2]-b[0][2]);
+ return sc.slice(0,k).map(([s])=>s);
+}
+$('#rack').innerHTML=SK.map(s=>`<div class="tile" data-n="${s[0]}"><span class="led"></span><span class="rk"></span><b>${s[0]}</b><small>${fmt(s[2])} tok</small></div>`).join('');
+function draw(){
+ const k=+$('#k').value;$('#kv').textContent=k;
+ const r=route($('#task').value||' ',k),rank=new Map(r.map((s,i)=>[s[0],i]));
+ $$('.tile').forEach(el=>{const i=rank.get(el.dataset.n),on=i!==undefined;el.classList.toggle('on',on);el.classList.toggle('top',i===0);el.style.transitionDelay=on?i*55+'ms':'0ms';el.style.setProperty('--o',on?i:99);el.querySelector('.rk').textContent=on?i+1:''});
+ const tot=r.reduce((a,s)=>a+s[2],0);
+ $('#routed').textContent=fmt(tot);
+ $('#pct').textContent=(100-tot/FULL*100).toFixed(1)+'% kept free';
+}
+$('#k').addEventListener('input',draw);
+$('#rf').addEventListener('submit',e=>{e.preventDefault();draw()});
+$('#presets').innerHTML=PRE.map(p=>`<button type="button" class="chip">${p}</button>`).join('');
+$('#presets').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$('#task').value=b.textContent;draw()});
+/* clients */
+const NAT=['Claude Desktop','Claude Code','Claude Duet','Cursor','VS Code','OpenCode','Antigravity','OpenAI Responses API'],OTH=['OpenRouter','DeepSeek','Ollama','Your own scripts'];
+$('#sockets').innerHTML=[...NAT.map(n=>[n,'']),...OTH.map(n=>[n,' rest'])].map(([n,c])=>`<div class="sock${c}"><span class="j"><i></i></span>${n}</div>`).join('');
+/* copy */
+$('#copy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText($('#cfg').textContent);b.textContent='Copied'}catch(_){b.textContent='Select the text'}setTimeout(()=>b.textContent='Copy',1600)});
+draw();
+/* motion */
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$$('.rail3 li').forEach(li=>li.classList.add('on'));
+if(window.gsap&&window.ScrollTrigger&&!calm){
+ gsap.registerPlugin(ScrollTrigger);
+ if(window.Lenis){
+  const lenis=new Lenis({lerp:.1});
+  lenis.on('scroll',ScrollTrigger.update);
+  gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);
+  document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const el=document.querySelector(a.getAttribute('href'));if(!el)return;e.preventDefault();lenis.scrollTo(el,{offset:-64})});
+ }
+ const num=(el,from,to)=>{const o={v:from};return gsap.to(o,{v:to,ease:'none',onUpdate:()=>el.textContent=fmt(Math.round(o.v))})};
+ /* 1 cables draw on load, idle LEDs breathe */
+ gsap.to(gsap.utils.shuffle($$('#rig .idle')).slice(0,9),{opacity:.75,duration:.9,ease:'sine.inOut',repeat:-1,yoyo:true,stagger:{each:.7,repeat:-1,yoyo:true}});
+ $$('#rig .cab').forEach((p,i)=>{const L=p.getTotalLength();gsap.fromTo(p,{strokeDasharray:L,strokeDashoffset:L},{strokeDashoffset:0,duration:1.1,delay:.3+i*.18,ease:'power2.inOut'})});
+ const mm=gsap.matchMedia();
+ /* 2 problem: pinned scrub on desktop, one-shot on phone */
+ mm.add('(min-width:900px)',()=>{
+  const tl=gsap.timeline({scrollTrigger:{trigger:'#problem .stage',start:'top top',end:'+=110%',pin:true,scrub:.6}});
+  tl.from('.file',{y:40,opacity:0,stagger:.15,duration:.4})
+    .fromTo('#pfill',{scaleX:0},{scaleX:.845,duration:1,ease:'none'},'<.2')
+    .add(num($('#pnum'),0,168900).duration(1),'<');
+ });
+ mm.add('(max-width:899px)',()=>{
+  const tl=gsap.timeline({scrollTrigger:{trigger:'#problem .win',start:'top 85%'}});
+  tl.fromTo('#pfill',{scaleX:0},{scaleX:.845,duration:1.2,ease:'power2.out'}).add(num($('#pnum'),0,168900).duration(1.2),'<');
+ });
+ /* 3 routing: 515 dims to 6 */
+ const rt3=gsap.timeline({scrollTrigger:{trigger:'#field',start:'top 80%',end:'center 45%',scrub:.5}});
+ const c={v:+$('#field').dataset.skills||515};
+ rt3.to('#dim',{opacity:.86,ease:'none',duration:1})
+    .to(c,{v:6,ease:'none',duration:1,onUpdate:()=>$('#cnt').textContent=Math.round(c.v)},'<')
+    .from('.pick',{scale:.7,opacity:0,stagger:.12,duration:.4},'-=.45');
+ /* 5 plugs seat into sockets */
+ gsap.from('.sock .j i',{scale:0,duration:.35,ease:'back.out(3)',stagger:{each:.06,from:'random'},scrollTrigger:{trigger:'#sockets',start:'top 78%'}});
+ /* 6 vault and headers close in */
+ gsap.timeline({scrollTrigger:{trigger:'#byok .pair',start:'top 90%',end:'top 45%',scrub:.6}})
+  .from('#mv',{xPercent:-12,opacity:.2,ease:'none'}).from('#mh',{xPercent:12,opacity:.2,ease:'none'},'<');
+ /* 7 hazard tape wipe */
+ gsap.from('#tape',{scaleX:0,transformOrigin:'left center',duration:.6,ease:'power3.out',scrollTrigger:{trigger:'#tape',start:'top 85%'}});
+ /* 8 markdown types in */
+ gsap.from('#src > div',{y:10,opacity:0,stagger:.08,duration:.3,ease:'power1.out',scrollTrigger:{trigger:'#src',start:'top 78%'}});
+ /* 9 pipeline fills */
+ gsap.fromTo('#pfill2',{scaleY:0},{scaleY:1,ease:'none',scrollTrigger:{trigger:'#pipe',start:'top 70%',end:'bottom 60%',scrub:.4}});
+ /* 10 step LEDs */
+ $$('.rail3 li').forEach(li=>{li.classList.remove('on');ScrollTrigger.create({trigger:li,start:'top 75%',toggleClass:{targets:li,className:'on'},end:'max'})});
+ /* 11 grid parallax, big mark turns */
+ gsap.timeline({scrollTrigger:{trigger:'#final',start:'top bottom',end:'bottom top',scrub:true}}).fromTo('#fgrid',{y:-60},{y:60,ease:'none'}).fromTo('#bigmark',{rotation:-14,y:60},{rotation:6,y:-40,ease:'none'},'<');
+ document.fonts&&document.fonts.ready.then(()=>{ScrollTrigger.refresh();draw()});
+}
+}
+</script>
+</body>
+</html>
