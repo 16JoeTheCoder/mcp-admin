@@ -55,7 +55,7 @@ transition:background-color var(--t),border-color var(--t),transform 90ms;box-sh
 .bar .end .in{font-size:15px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:10px 4px}
 /* 1 hero */
 .hero{min-height:100svh;padding:calc(var(--bar) + 48px) 0 48px;display:flex;align-items:center}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:48px;align-items:center;width:100%}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:48px;align-items:center;width:min(var(--max),100% - 2*var(--mx))}
 .hero h1{max-width:13ch}
 .ctas{margin-top:32px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
 .chipline{margin-top:28px;display:inline-flex;align-items:center;gap:10px;font:500 14px var(--f-mono);color:var(--ink-2);background:var(--recess);border:1px solid var(--line);border-radius:var(--rc);padding:10px 14px}
@@ -65,7 +65,7 @@ transition:background-color var(--t),border-color var(--t),transform 90ms;box-sh
 /* 2 problem */
 .prob{padding:0}
 .prob .stage{min-height:100svh;padding:calc(var(--bar) + 40px) 0 40px;display:flex;align-items:center}
-.prob .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:64px;align-items:center;width:100%}
+.prob .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:64px;align-items:center;width:min(var(--max),100% - 2*var(--mx))}
 .files{display:grid;gap:10px}
 .file{display:flex;justify-content:space-between;gap:12px;font:500 15px var(--f-mono);background:var(--recess);border:1px solid var(--line);border-radius:var(--rc);padding:12px 14px}
 .file span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

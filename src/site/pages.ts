@@ -4,14 +4,23 @@ import { MODULE_TEMPLATES } from '../catalog/module-templates';
 import { cooldownUntil } from '../upstream';
 import { summarize } from '../gateway';
 import type { Env } from '../lib';
-import v2css from './v2.css';
-import pagesHtml from './pages.html';
-import storeSrc from './store/index.src.html';
-import storeCss from './store/page.css';
-import storeBar from './store/bar.html';
-import storeApp from './store/app.txt';
-import publicHtml from './public/index.html';
-import publicCss from './public/public.css';
+import v2cssRaw from './v2.css';
+import pagesHtmlRaw from './pages.html';
+import storeSrcRaw from './store/index.src.html';
+import storeCssRaw from './store/page.css';
+import storeBarRaw from './store/bar.html';
+import storeAppRaw from './store/app.txt';
+import publicHtmlRaw from './public/index.html';
+import publicCssRaw from './public/public.css';
+// Windows checkouts can be CRLF; the templates below are patched with exact-string/regex replaces, so force LF.
+const v2css = v2cssRaw.replace(/\r\n/g, '\n');
+const pagesHtml = pagesHtmlRaw.replace(/\r\n/g, '\n');
+const storeSrc = storeSrcRaw.replace(/\r\n/g, '\n');
+const storeCss = storeCssRaw.replace(/\r\n/g, '\n');
+const storeBar = storeBarRaw.replace(/\r\n/g, '\n');
+const storeApp = storeAppRaw.replace(/\r\n/g, '\n');
+const publicHtml = publicHtmlRaw.replace(/\r\n/g, '\n');
+const publicCss = publicCssRaw.replace(/\r\n/g, '\n');
 
 export interface OfficialSkill {
   id: string;
@@ -141,11 +150,11 @@ export async function storePage(env: Env) {
   return BAR_FIX(
     storeSrc
       .replace(/<meta name="claude:search"[^>]*>\n?/, '')
-      .replace('/*@TOKENS*/', v2css)
-      .replace('/*@PAGE*/', storeCss)
-      .replace('/*@BAR*/', storeBar.replaceAll('href="#official" aria-current="page"', 'href="/store" aria-current="page"'))
-      .replace('/*@DATA*/', data)
-      .replace('/*@APP*/', boot + app + after),
+      .replace('/*@TOKENS*/', () => v2css)
+      .replace('/*@PAGE*/', () => storeCss)
+      .replace('/*@BAR*/', () => storeBar.replaceAll('href="#official" aria-current="page"', 'href="/store" aria-current="page"'))
+      .replace('/*@DATA*/', () => data)
+      .replace('/*@APP*/', () => boot + app + after),
   );
 }
 
@@ -157,8 +166,8 @@ export function publicPage(origin: string, title: string, st: Stats) {
     publicHtml
       .replace(/<meta name="claude:search"[^>]*>\n?/, '')
       .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)} · ModuSkill</title>`)
-      .replace('<link rel="stylesheet" href="tokens.css">', `<style>${v2css}</style>`)
-      .replace('<link rel="stylesheet" href="public.css">', `<style>${publicCss}</style>`)
+      .replace('<link rel="stylesheet" href="tokens.css">', () => `<style>${v2css}</style>`)
+      .replace('<link rel="stylesheet" href="public.css">', () => `<style>${publicCss}</style>`)
       .replace(/<nav class="pv"[\s\S]*?<\/nav>\n?/, '')
       .replace("'/signin':'signin','/signup':'signup','/welcome':'welcome','/u/josef':'profile',", '')
       .replace(/if\(push\)try\{history\.replaceState\([^}]*\}catch\(_\)\{\}/, '')

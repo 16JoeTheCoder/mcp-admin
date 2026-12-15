@@ -1,6 +1,10 @@
-import html from './ui/admin.html';
-import landingHtml from './ui/landing.html';
-import tokens from './ui/tokens.css';
+import htmlRaw from './ui/admin.html';
+import landingRaw from './ui/landing.html';
+import tokensRaw from './ui/tokens.css';
+
+const html = htmlRaw.replace(/\r\n/g, '\n');
+const landingHtml = landingRaw.replace(/\r\n/g, '\n');
+const tokens = tokensRaw.replace(/\r\n/g, '\n');
 
 export const adminPage = (authed: boolean) =>
   adminThemed.replace('<body data-authed="0">', `<body data-authed="${authed ? '1' : '0'}">`);
