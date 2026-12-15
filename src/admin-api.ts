@@ -3,6 +3,8 @@ import { origin } from './auth';
 import { invalidateConnector, testConnector } from './connectors';
 import { aggregateTools, resolveBranches } from './gateway';
 import { importSkills } from './skills';
+import { MODULE_TEMPLATES, moduleBySlug } from './catalog/module-templates';
+import { cooldownUntil, unsafeUrlReason } from './upstream';
 import { clearOAuth, oauthStatus, startOAuth } from './upstream-oauth';
 import {
   decrypt,
@@ -143,12 +145,8 @@ adminApi.post('/connectors', async (c) => {
   const b = await c.req.json<any>();
   if (!CNAME.test(b.name || '')) return c.json({ error: 'Name: lowercase letters, digits and dashes.' }, 400);
   if (b.kind !== 'builtin') {
-    try {
-      const u = new URL(b.endpoint_url);
-      if (u.protocol !== 'https:') throw 0;
-    } catch {
-      return c.json({ error: 'Endpoint must be an https:// URL.' }, 400);
-    }
+    const bad = unsafeUrlReason(String(b.endpoint_url || ''));
+    if (bad) return c.json({ error: bad }, 400);
   }
   const id = b.id || b.name;
   await c.env.DB.prepare(
@@ -300,6 +298,7 @@ adminApi.post('/skills/import', async (c) => {
 
 adminApi.post('/skills/packs/:pack/resync', async (c) => {
   const packName = decodeURIComponent(c.req.param('pack'));
+  if (packName.startsWith('official-')) return c.json(await resyncOfficial(c.env, packName));
   const { branch_slug, offset } = await c.req.json<{ branch_slug: string; offset?: number }>().catch(() => ({ branch_slug: 'web-design', offset: 0 }));
   const meta = await c.env.DB.prepare('SELECT repo_url FROM skill_packs WHERE pack_name = ?').bind(packName).first<{ repo_url: string }>();
   let url = meta?.repo_url || '';
@@ -362,6 +361,109 @@ adminApi.delete('/skills/:id', async (c) => {
     ]);
   }
   return c.json({ ok: true });
+});
+
+
+// Official packs mix repos: re-fetch each skill from its own upstream file (.md/.txt only, https raw GitHub only).
+async function resyncOfficial(env: Env, pack: string) {
+  const { results } = await env.DB.prepare(`SELECT id, source_url FROM skills WHERE pack_name = ? AND tier = 'official'`).bind(pack).all<{ id: string; source_url: string }>();
+  let updated = 0;
+  const skipped: string[] = [];
+  for (const r of results) {
+    const m = r.source_url.match(/^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/blob\/([\w.-]+)\/(.+\.(?:md|txt))$/);
+    if (!m || m[1] === '16JoeTheCoder/mcp-admin') {
+      skipped.push(r.id);
+      continue;
+    }
+    const res = await fetch(`https://raw.githubusercontent.com/${m[1]}/${m[2]}/${m[3]}`, { signal: AbortSignal.timeout(10_000) }).catch(() => null);
+    if (!res?.ok) {
+      skipped.push(r.id);
+      continue;
+    }
+    const md = (await res.text()).slice(0, 80_000);
+    await env.DB.prepare('UPDATE skills SET content_md = ?, byte_size = ? WHERE id = ?').bind(md, new TextEncoder().encode(md).length, r.id).run();
+    updated++;
+  }
+  await env.DB.prepare(`UPDATE skill_packs SET synced_at = datetime('now') WHERE pack_name = ?`).bind(pack).run();
+  return { ok: true, updated, skipped };
+}
+
+// ---------------- opt-in modules ----------------
+adminApi.get('/modules', async (c) => {
+  const { results } = await c.env.DB.prepare(
+    `SELECT c.id, c.name, c.last_status, c.cooldown_until, group_concat(bc.branch_slug) AS branches
+     FROM connectors c LEFT JOIN branch_connectors bc ON bc.connector_id = c.id GROUP BY c.id`,
+  ).all<{ id: string; name: string; last_status: string | null; cooldown_until: string | null; branches: string | null }>();
+  const byName = new Map(results.map((r) => [r.name, r]));
+  return c.json({
+    count: MODULE_TEMPLATES.length,
+    modules: MODULE_TEMPLATES.map((m) => {
+      const row = byName.get(m.connector || m.slug);
+      const cd = row ? cooldownUntil(row.id, row.cooldown_until) : 0;
+      return {
+        ...m,
+        installed: !!row,
+        branches: row?.branches ? row.branches.split(',') : [],
+        status: cd ? 'cooldown' : row?.last_status || null,
+        cooldown_until: cd ? new Date(cd).toISOString() : null,
+      };
+    }),
+  });
+});
+
+adminApi.post('/modules/:slug/add', async (c) => {
+  const m = moduleBySlug(c.req.param('slug'));
+  if (!m) return c.json({ error: 'Unknown module' }, 404);
+  const b = await c.req.json<{ branch_slug?: string; endpoint_url?: string; token?: string; account_id?: string; name?: string }>();
+  if (!b.branch_slug) return c.json({ error: 'branch_slug is required' }, 400);
+  const branch = resolveBranchSlug(b.branch_slug);
+  const exists = await c.env.DB.prepare('SELECT 1 FROM branches WHERE slug = ?').bind(branch).first();
+  if (!exists) return c.json({ error: 'Unknown branch' }, 404);
+  const name = m.slug === 'custom-remote-mcp' ? String(b.name || '') : m.connector || m.slug;
+  if (!CNAME.test(name)) return c.json({ error: 'Name: lowercase letters, digits and dashes.' }, 400);
+  const endpoint = m.kind === 'builtin' ? '' : String(m.slug === 'custom-remote-mcp' ? b.endpoint_url || '' : m.endpoint);
+  if (m.kind === 'remote') {
+    const bad = unsafeUrlReason(endpoint);
+    if (bad) return c.json({ error: bad }, 400);
+  }
+  if (m.auth === 'account+key' && !/^[a-f0-9]{32}$/i.test(b.account_id || '')) return c.json({ error: 'Cloudflare account id is 32 hex characters.' }, 400);
+  const existing = await c.env.DB.prepare('SELECT id FROM connectors WHERE name = ?').bind(name).first<{ id: string }>();
+  const id = existing?.id || name;
+  const config = {
+    label: m.name,
+    description: m.summary,
+    module: m.slug,
+    ...(m.auth_scheme !== undefined ? { auth_scheme: m.auth_scheme } : {}),
+    ...(m.auth === 'oauth' ? { auth: 'oauth' } : {}),
+    ...(m.timeout_ms ? { timeout_ms: m.timeout_ms } : {}),
+    ...(b.account_id ? { account_id: b.account_id } : {}),
+  };
+  const stmts = [];
+  if (!existing)
+    stmts.push(
+      c.env.DB.prepare(`INSERT INTO connectors (id, name, kind, endpoint_url, auth_header, config_json) VALUES (?, ?, ?, ?, ?, ?)`).bind(
+        id,
+        name,
+        m.kind,
+        endpoint,
+        m.auth_header || 'Authorization',
+        JSON.stringify(config),
+      ),
+    );
+  if (b.token?.trim()) stmts.push(c.env.DB.prepare('UPDATE connectors SET encrypted_token = ? WHERE id = ?').bind(await encrypt(c.env, b.token.trim()), id));
+  stmts.push(
+    c.env.DB.prepare(
+      `INSERT INTO branch_connectors (branch_slug, connector_id, enabled) VALUES (?, ?, 1)
+       ON CONFLICT(branch_slug, connector_id) DO UPDATE SET enabled = 1`,
+    ).bind(branch, id),
+  );
+  for (const t of m.disabled_tools || [])
+    stmts.push(
+      c.env.DB.prepare(`INSERT OR IGNORE INTO tool_overrides (branch_slug, tool_name, enabled) VALUES (?, ?, 0)`).bind(branch, `${name}__${t}`),
+    );
+  await c.env.DB.batch(stmts);
+  await invalidateConnector(c.env, id);
+  return c.json({ ok: true, id, branch, reused: !!existing, needs_oauth: m.auth === 'oauth' });
 });
 
 adminApi.get('/connect-info', (c) => c.json({ origin: origin(c.env, c.req.raw), token: c.env.HUB_BEARER_TOKEN || '' }));

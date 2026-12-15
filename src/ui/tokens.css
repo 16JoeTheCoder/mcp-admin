@@ -1,33 +1,42 @@
-/* ModuSkill · Patchbay design tokens (Theme C). Shared by the landing (/) and the console (/admin). Source: moduskill/phase1/DESIGN_TOKENS.md */
-:root{color-scheme:dark;
-/* surfaces */
---rack:#17191b;--panel:#25292c;--panel-2:#2f3438;--panel-hover:#383d42;--recess:#0f1112;--bar-bg:#141617ee;
---line:#3e4449;--line-hi:#575e64;--line-hover:#6b737a;--rule:#ffffff05;
-/* ink */
---ink:#ece8df;--ink-2:#aaa59b;
-/* signal: orange = do/primary only · cyan = official/routed/focus · amber = community caution only · green = pass · red = block */
---orange:#ff5a1f;--orange-hi:#ff7340;--cyan:#2fd3e6;--amber:#f5b301;--amber-bg:#2b2410;--amber-ink:#efe4c6;--amber-hi:#ffd35c;
---green:#46d17a;--red:#ff5252;--red-bg-line:#6e2a2a;--red-ink:#ff9a9a;--code-str:#ffb08f;
-/* type */
+/* ModuSkill tokens v2 (Phase 2): light + dark. Shared by / (landing), /admin and the OAuth consent page.
+   Phase 1 names are kept so the existing pages restyle without a rewrite; the public pages use src/site/v2.css (same values). */
+:root,[data-theme=dark]{color-scheme:dark;
+--rack:#0f1011;--panel:#17191b;--panel-2:#1f2225;--panel-hover:#2a2e32;--recess:#0a0b0c;--bar-bg:#0f1011e0;
+--line:#2a2e32;--line-hi:#3e4449;--line-hover:#575e64;--rule:transparent;
+--ink:#ece8df;--ink-2:#a29d93;
+--orange:#ff4a24;--orange-hi:#ff6b4a;--orange-ink:#ff6b4a;--on-orange:#0f1011;--cyan:#2fd3e6;--amber:#f5b301;--amber-bg:#2b2410;--amber-ink:#efe4c6;--amber-hi:#ffd35c;
+--green:#46d17a;--red:#ff6a6a;--red-bg-line:#6e2a2a;--red-ink:#ff9a9a;--code-str:#ffb08f;
+--shade:#000;--shade-soft:#0009}
+:root[data-theme=light]{color-scheme:light;
+--rack:#f6f5f1;--panel:#ffffff;--panel-2:#eeece6;--panel-hover:#e4e1d9;--recess:#ecebe5;--bar-bg:#f6f5f1e0;
+--line:#dcd9d1;--line-hi:#c4c0b6;--line-hover:#a8a399;--rule:transparent;
+--ink:#16181a;--ink-2:#57544e;
+--orange:#ff4a24;--orange-hi:#ff6b4a;--orange-ink:#b22d12;--on-orange:#16181a;--cyan:#076f7c;--amber:#8a5f00;--amber-bg:#fff4d1;--amber-ink:#4a3600;--amber-hi:#8a5f00;
+--green:#1f7a45;--red:#b42318;--red-bg-line:#f1b8b2;--red-ink:#b42318;--code-str:#b22d12;
+--shade:#0000001f;--shade-soft:#00000014}
+:root{
 --f-ui:"Archivo",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace;
 --wdth-head:112%;--wdth-mark:118%;--wdth-btn:108%;
---fs-h1:clamp(36px,5.2vw,64px);--fs-h2:clamp(30px,3.8vw,48px);--fs-h3:19px;--fs-display:clamp(40px,6vw,80px);
+--fs-h1:clamp(34px,4.4vw,56px);--fs-h2:clamp(28px,3.2vw,40px);--fs-h3:19px;--fs-display:clamp(40px,6vw,80px);
 --fs-body:17px;--fs-lede:18px;--fs-sm:15px;--fs-mono:14px;--fs-min:13px;
 --lh-head:1.05;--lh-body:1.55;
-/* space (4px base) */
 --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;--s9:96px;--s10:120px;
---gut:24px;--max:1240px;--bar:60px;--sec-y:120px;
-/* radius */
+--gut:24px;--max:1120px;--mx:clamp(20px,5vw,72px);--bar:64px;--sec-y:112px;
 --rc:4px;--r:6px;--r-art:8px;--pill:99px;
-/* depth + glow */
---bevel:inset 0 1px 0 #ffffff0d,0 1px 0 #000;
---bevel-btn:inset 0 1px 0 #ffffff14,0 2px 0 #000;
---inset:inset 0 2px 4px #0009;
+--bevel:inset 0 1px 0 #ffffff0d,0 1px 0 var(--shade);
+--bevel-btn:inset 0 1px 0 #ffffff14,0 2px 0 var(--shade);
+--inset:inset 0 2px 4px var(--shade-soft);
 --glow:0 0 8px var(--c,var(--green));
---lift:0 3px 0 #000,0 0 18px #2fd3e61f;
-/* motion */
+--lift:0 3px 0 var(--shade),0 0 18px #2fd3e61f;
 --ease:cubic-bezier(.2,.7,.2,1);--d-fast:90ms;--d:180ms;--d-state:240ms;--d-draw:1100ms;--t:var(--d) var(--ease);
-/* z */
 --z-base:0;--z-raised:2;--z-bar:20;--z-overlay:40;--z-toast:60}
 @media(max-width:899px){:root{--gut:16px;--sec-y:56px}}
-
+html,body{transition:background-color .3s,color .3s}
+/* theme switch (same control as the public pages) */
+.tgl{appearance:none;border:0;background:none;padding:6px 0;cursor:pointer;color:var(--ink-2);display:flex;align-items:center;min-height:44px;flex:none}
+.tgl .tr{position:relative;display:flex;width:64px;height:32px;border-radius:99px;border:1px solid var(--line-hi);background:var(--recess)}
+.tgl .tr svg{position:relative;z-index:1;width:50%;height:100%;padding:8px;transition:color var(--d)}
+.tgl .k{position:absolute;top:3px;left:3px;width:26px;height:24px;border-radius:99px;background:var(--panel-2);border:1px solid var(--line-hi);transition:transform .28s var(--ease)}
+[data-theme=dark] .tgl .k{transform:translateX(30px)}
+[data-theme=light] .tgl .sun,[data-theme=dark] .tgl .moon{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.tgl .k,html,body{transition:none}}

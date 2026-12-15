@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ModuSkill phase 2: docs, blog, sign in, profile, legal</title>
+<meta name="claude:search" content="Phase 2 design draft for ModuSkill's content and account pages: docs quickstart, blog index and article, sign in, sign up, welcome endpoint view, public creator profile, and privacy, security and terms pages. Light and dark themes with a top-right switch.">
+<script>{let t;try{t=localStorage.getItem('ms-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t}</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="public.css">
+</head>
+<body>
+<header class="bar">
+ <div class="frame">
+  <a class="mark" href="/" aria-label="ModuSkill home"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="6" fill="var(--panel-2)" stroke="var(--line-hi)"/><path d="M10 10 C 10 24, 20 6, 20 20" fill="none" stroke="var(--cy)" stroke-width="2.4" stroke-linecap="round"/><circle cx="10" cy="10" r="3.6" fill="var(--or)"/><circle cx="20" cy="20" r="3.6" fill="var(--cy)"/></svg>ModuSkill</a>
+  <nav class="nav" aria-label="Main"><a href="/how">How it works</a><a href="/try">Try it</a><a href="/connect">Connect</a><a href="/store">Store</a><a href="/docs">Docs</a></nav>
+  <div class="end">
+   <a class="signin" href="/signin">Sign in</a>
+   <button class="tgl" type="button" aria-label="Dark theme" aria-pressed="true"><span class="tr"><span class="k"></span><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span></button>
+   <a class="btn go sm" href="/signup">Get your endpoint</a>
+   <button class="btn sm menu" type="button" aria-expanded="false" aria-controls="sheet">Menu</button>
+  </div>
+ </div>
+</header>
+<nav class="sheet" id="sheet" aria-label="Pages"><a href="/how">How it works</a><a href="/try">Try it</a><a href="/connect">Connect</a><a href="/store">Store</a><a href="/docs">Docs</a><a href="/blog">Blog</a><a href="/signin">Sign in</a></nav>
+<div class="readmeter" hidden></div>
+
+<main>
+<!-- ============ /docs ============ -->
+<section data-view="docs">
+ <div class="frame">
+  <div class="head read-col"><p class="kicker">Docs <b>/ quickstart</b></p><h1>From sign-up to a routed skill in five minutes.</h1><p class="lede">One endpoint per branch. Your agent calls <code>route_skills</code> and gets the best 6 skills for the task, not the whole catalog.</p></div>
+  <div class="docs">
+   <aside class="rail" aria-label="On this page"><span class="fill"></span>
+    <a href="#d-ep"><span>01</span>Your endpoint</a><a href="#d-cli"><span>02</span>Connect a client</a><a href="#d-count"><span>03</span>Routing count</a><a href="#d-mix"><span>04</span>Mix branches</a><a href="#d-byok"><span>05</span>Bring your own keys</a><a href="#d-mods"><span>06</span>Opt-in modules</a><a href="#d-fix"><span>07</span>Fixes</a>
+   </aside>
+   <div class="read-col prose">
+    <details class="otp"><summary>On this page</summary><nav><a href="#d-ep">01 Your endpoint</a><a href="#d-cli">02 Connect a client</a><a href="#d-count">03 Routing count</a><a href="#d-mix">04 Mix branches</a><a href="#d-byok">05 Bring your own keys</a><a href="#d-mods">06 Opt-in modules</a><a href="#d-fix">07 Fixes</a></nav></details>
+
+    <section class="dsec" id="d-ep"><h2>Your endpoint<small>01</small></h2>
+     <p>Sign up with GitHub, Google or an email link and pick a handle. You get a workspace with two starter branches, <code>web-design</code> and <code>systems-backend</code>. Both run official skills only, so nothing in them can hit a rate limit.</p>
+     <div class="panel anat" role="img" aria-label="Endpoint parts: host, mcp path, workspace handle, branch, optional mix">
+      <div class="url"><span class="m">https://moduskill.josefyang.com</span><span class="m">/mcp/</span><span class="w">josef</span><span class="b">/web-design</span><span class="m">?mix=systems-backend</span></div>
+      <ol><li><b>host</b>Same for everyone.</li><li><b class="cw">workspace</b>Your handle. Keys and settings live here.</li><li><b class="cb">branch</b>A skill set with its own routing count and modules.</li><li><b>?mix</b>Optional. Adds other branches to this one connection.</li></ol>
+     </div>
+    </section>
+
+    <section class="dsec" id="d-cli"><h2>Connect a client<small>02</small></h2>
+     <p>Paste the endpoint into your client once. Open a row for its file and snippet; <a href="/connect">Connect</a> has every client side by side.</p>
+     <div class="cli" id="cli"></div>
+    </section>
+
+    <section class="dsec" id="d-count"><h2>Routing count<small>03</small></h2>
+     <p><code>route_skills</code> ranks the branch's skills against the task and loads the top few. The default is 6. Set 3 to 10 per branch in the dashboard, or pass <code>limit</code> for one call.</p>
+     <div class="panel meter">
+      <div class="top"><div class="n"><span id="kn">6</span><small>skills per task</small></div><span class="pill off"><span class="led"></span>default 6</span></div>
+      <input type="range" id="kr" min="3" max="10" value="6" aria-label="Skills loaded per task">
+      <div class="ticks"><span>3</span><span>4</span><span>5</span><b>6</b><span>7</span><span>8</span><span>9</span><span>10</span></div>
+      <div class="bars"><div><span>all 52</span><i></i><em>~57k tok</em></div><div class="routed"><span>routed</span><i id="kb"></i><em id="kt">~6.6k tok</em></div></div>
+     </div>
+     <pre style="margin-top:14px"><span class="k">route_skills</span>({ task: <span class="s">"postgres RLS is slow on joins"</span>, limit: <span class="s">8</span> })</pre>
+    </section>
+
+    <section class="dsec" id="d-mix"><h2>Mix branches<small>04</small></h2>
+     <p>A task that spans two areas can draw from both. Add <code>?mix=</code> with comma-separated branch names. The routing count stays the same; the pool gets wider.</p>
+     <div class="recess" style="margin-top:16px;padding:14px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><code id="mixurl" style="overflow-wrap:anywhere">https://moduskill.josefyang.com/mcp/josef/web-design?mix=systems-backend,databases-data</code><button class="btn sm copy" data-copy="#mixurl" type="button">Copy</button></div>
+    </section>
+
+    <section class="dsec" id="d-byok"><h2>Bring your own keys<small>05</small></h2>
+     <p>Modules that need an account use yours. Choose per module: the <b>vault</b> stores the key encrypted in your workspace, or <b>stateless</b> mode reads it from an <code>X-BYOK-*</code> header on each request and never saves it.</p>
+     <div class="tblwrap" style="margin-top:16px"><table class="tbl"><thead><tr><th>Header</th><th>Module</th><th>Your free tier</th></tr></thead><tbody>
+      <tr><td><code>X-BYOK-BRIGHTDATA</code></td><td>Bright Data, scoped</td><td>Your plan's credits</td></tr>
+      <tr><td><code>X-BYOK-CF-BROWSER</code></td><td>Cloudflare Browser Run</td><td>10 min a day on your account</td></tr>
+      <tr><td><code>X-BYOK-UNSPLASH</code></td><td>Unsplash</td><td>50 requests an hour</td></tr>
+      <tr><td><code>X-BYOK-21ST</code></td><td>21st.dev</td><td>2 installs a day</td></tr>
+     </tbody></table></div>
+    </section>
+
+    <section class="dsec" id="d-mods"><h2>Opt-in modules<small>06</small></h2>
+     <p>No external MCP is attached by default. Add one to a branch from the <a href="/store">Store</a> when a task needs it. A module that hits its cap cools down instead of failing every call.</p>
+     <div class="mods"><div class="panel"><b>9</b><p>Keyless and free: Context7, DeepWiki, Exa, Firecrawl, Cloudflare Docs, Design Kit and more.</p></div><div class="panel"><b>12</b><p>Your own account: GitHub, Supabase, Neon, Figma, Sentry, Linear, Notion, custom MCP URL.</p></div><div class="panel cap"><b>2</b><p>Strict caps, opt-in only: A1 Gallery (30 calls a week) and 21st.dev (2 installs a day).</p></div></div>
+    </section>
+
+    <section class="dsec" id="d-fix"><h2>Fixes<small>07</small></h2>
+     <div class="qa">
+      <div><b>My client lists no tools.</b><p>Restart the client after adding the endpoint. Check the branch name in the URL matches one in your dashboard.</p></div>
+      <div><b>A module says "cooling down".</b><p>It hit its free-tier cap. Calls resume after the cooldown shown in the dashboard; your skills keep working meanwhile.</p></div>
+      <div><b>I need a browser tool.</b><p>Add Cloudflare Browser Run with your own account. It is stateless, so it can't lock up between sessions.</p></div>
+      <div><b>The wrong skills load.</b><p>Describe the task, not the tool: "slow joins under RLS" routes better than "postgres". Or raise the count to 8.</p></div>
+     </div>
+    </section>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ /blog ============ -->
+<section data-view="blog">
+ <div class="frame">
+  <div class="head"><p class="kicker">Blog</p><h1>Notes from the rack.</h1></div>
+  <a class="plate feat" href="/blog/route-six">
+   <div><p class="kicker">Engineering · 14 Dec 2026 · 6 min</p><h2>Why ModuSkill loads 6 skills, not 515.</h2><p>Every skill you load is text your model reads before it reads your task. Routing keeps the window for the work.</p></div>
+   <div class="stack" aria-hidden="true"><span>all 52 official · ~57k</span><i style="width:100%"></i><span>routed 6 · ~6.6k</span><i class="r" style="width:12%"></i></div>
+  </a>
+  <div class="filters" role="group" aria-label="Filter posts"><button type="button" aria-pressed="true" data-f="all">All</button><button type="button" aria-pressed="false" data-f="Release">Release</button><button type="button" aria-pressed="false" data-f="Engineering">Engineering</button><button type="button" aria-pressed="false" data-f="Guide">Guide</button></div>
+  <ol class="ledger" id="ledger"></ol>
+ </div>
+</section>
+
+<!-- ============ /blog/:slug ============ -->
+<section data-view="article">
+ <div class="frame">
+  <div class="head read-col"><p class="kicker"><a href="/blog">Blog</a> · Engineering · 6 min</p><h1>Why ModuSkill loads 6 skills, not 515.</h1>
+   <div class="by"><span class="av">JY</span><span>Josef Yang · 14 Dec 2026</span></div></div>
+  <div class="art">
+   <div class="prose">
+    <p>The rack holds 515 skills across ten branches. If an agent loaded all of them, it would spend most of its context window reading instructions it will never use, and the few that matter would be buried.</p>
+    <p id="a1">So ModuSkill does the opposite. Each call to <code>route_skills</code> takes the task in plain words, ranks the branch's skills against it and loads the top 6. Six is the default because it covers a typical task's design, code and checking steps without crowding the window.</p>
+    <aside class="sn inline"><b>Token estimate</b>Characters divided by 4, the same rule the catalog uses.</aside>
+    <figure class="panel fig" id="a2">
+     <div class="bar2"><span>load all 52</span><div class="seg"><i class="sk" style="width:28.5%"></i><i class="free" style="width:71.5%"></i></div></div>
+     <div class="bar2"><span>route 6</span><div class="seg"><i class="rt" style="width:3.3%"></i><i class="free" style="width:96.7%"></i></div></div>
+     <div class="key"><span><i style="background:var(--red);opacity:.75"></i>skill text, all official</span><span><i style="background:var(--cy)"></i>skill text, routed</span><span><i style="background:var(--recess);border:1px solid var(--line-hi)"></i>left for your task</span></div>
+     <figcaption>Share of a 200k-token window used by skill text before the task starts: about 57k tokens for all 52 official skills, about 6.6k for the routed 6.</figcaption>
+    </figure>
+    <h2>Describe the task, not the tool</h2>
+    <p>Routing matches what you are trying to do. "React animation causes layout shift" pulls <code>fix-layout-shift-cls</code> and <code>emil-micro-interactions</code>. "React" alone pulls whatever mentions React most, which is rarely what you meant.</p>
+    <p id="a3">When a task spans two areas, mix branches for that connection with <code>?mix=web-design,systems-backend</code>. The count stays at 6; the pool gets wider.</p>
+    <aside class="sn inline"><b>Per call</b><code>limit: 8</code> overrides the branch count once.</aside>
+    <h2>Why modules are opt-in</h2>
+    <p>External MCP servers have their own limits. A1 Gallery allows 30 calls a week; one long design session can use that up. Starter branches carry no external modules, so a fresh workspace has nothing that can run dry.</p>
+    <div class="panel endnext"><span>Try the router on your own task.</span><a class="btn go sm" href="/try">Try it</a></div>
+   </div>
+   <div class="side" aria-hidden="true"><aside class="sn" data-for="a1"><b>Token estimate</b>Characters divided by 4, the same rule the catalog uses.</aside><aside class="sn" data-for="a3"><b>Per call</b><code>limit: 8</code> overrides the branch count once.</aside></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ /signin ============ -->
+<section data-view="signin">
+ <div class="frame auth">
+  <div><p class="kicker">Sign in</p><h1>Back to your rack.</h1>
+   <form class="form" data-go="signin">
+    <button class="btn oauth" type="button">Continue with GitHub</button><button class="btn oauth" type="button">Continue with Google</button>
+    <div class="or">or</div>
+    <div><label for="si-mail">Email</label><div class="field-in"><input id="si-mail" type="email" autocomplete="email" placeholder="you@domain.com"></div></div>
+    <button class="btn go wide" type="submit">Email me a sign-in link</button>
+    <p class="switch">No passwords here. New? <a href="/signup">Get your endpoint</a></p>
+   </form>
+  </div>
+  <div class="panel ep"><p class="kicker">Your endpoint</p><div class="recess line" id="si-line"></div>
+   <ul><li><span class="led"></span>One URL for every client you use.</li><li><span class="led"></span>6 skills routed per task by default.</li><li><span class="led" style="--c:var(--or)"></span>Keys stay in your vault or your own headers.</li></ul></div>
+ </div>
+</section>
+
+<!-- ============ /signup ============ -->
+<section data-view="signup">
+ <div class="frame auth">
+  <div><p class="kicker">Sign up · free</p><h1>Get your endpoint.</h1>
+   <form class="form" data-go="signup" novalidate>
+    <div><label for="su-h">Handle</label><div class="field-in mono"><span>/mcp/</span><input id="su-h" autocomplete="username" spellcheck="false" placeholder="your-handle" aria-describedby="su-hint"></div><p class="hint" id="su-hint">3 to 24 characters: a to z, 0 to 9, hyphen.</p></div>
+    <button class="btn oauth" type="submit" data-m="GitHub">Continue with GitHub</button><button class="btn oauth" type="submit" data-m="Google">Continue with Google</button>
+    <div class="or">or</div>
+    <div><label for="su-mail">Email</label><div class="field-in"><input id="su-mail" type="email" autocomplete="email" placeholder="you@domain.com"></div></div>
+    <button class="btn go wide" type="submit">Email me a link</button>
+    <p class="switch">Have one already? <a href="/signin">Sign in</a></p>
+   </form>
+  </div>
+  <div class="panel ep"><p class="kicker">This will be yours</p><div class="recess line" id="su-line"></div>
+   <ul><li><span class="led"></span>Starter branches: web-design, systems-backend.</li><li><span class="led"></span>Official skills only, no rate limits.</li><li><span class="led" style="--c:var(--or)"></span>Add modules later, with your own keys.</li></ul></div>
+ </div>
+</section>
+
+<!-- ============ /welcome ============ -->
+<section data-view="welcome">
+ <div class="frame wel read-col" style="width:min(860px,100% - 2*var(--mx))">
+  <p class="kicker">Workspace ready</p><h1>You're patched in, <span id="w-h">@josef</span>.</h1>
+  <div class="plate wplate"><span class="small mono">web-design endpoint</span><div class="url" id="w-url">https://moduskill.josefyang.com/mcp/josef/web-design</div><div class="row"><button class="btn sm copy" data-copy="#w-url" type="button">Copy endpoint</button><span class="small">Your key is on the dashboard.</span></div></div>
+  <div class="starters">
+   <div class="panel starter"><div class="top"><b>web-design</b><span class="led"></span></div><p>9 official skills: UI craft, motion, anti-slop audit.</p><span class="pill off">0 modules · 6 routed</span></div>
+   <div class="panel starter"><div class="top"><b>systems-backend</b><span class="led"></span></div><p>7 official skills: Workers, Durable Objects, payments, SSRF hardening.</p><span class="pill off">0 modules · 6 routed</span></div>
+  </div>
+  <p class="recess banner">Your base branches run 100% free skills with zero rate limits. Add optional modules anytime.</p>
+  <ol class="steps3">
+   <li><div><b>Add it to your client</b><p>Claude Code, Cursor, VS Code, OpenCode and more.</p></div><a class="btn sm" href="/connect">Connect</a></li>
+   <li><div><b>Try a real task</b><p>See which 6 skills route before you wire anything.</p></div><a class="btn sm" href="/try">Try it</a></li>
+   <li><div><b>Tune the rack</b><p>Routing count, more branches, opt-in modules.</p></div><a class="btn go sm" href="/dashboard">Open dashboard</a></li>
+  </ol>
+ </div>
+</section>
+
+<!-- ============ /u/:handle ============ -->
+<section data-view="profile">
+ <div class="frame prof">
+  <aside class="panel idc"><span class="av">JY</span><div><h1>Josef Yang</h1><p class="h">@josef</p></div><p class="small" style="font-size:15px">Maintains ModuSkill. Writes the official rulebooks for edge security, D1 and Godot.</p><span class="pill off"><span class="led"></span>official maintainer</span>
+   <dl><div><dt>skills</dt><dd>3</dd></div><div><dt>branches</dt><dd>3</dd></div><div><dt>since</dt><dd>2026</dd></div></dl></aside>
+  <div>
+   <div class="grp"><h2>systems-backend <span>1 skill</span></h2>
+    <div class="sk"><div><b>api-security-ssrf-hardening</b><p>Block private, loopback and metadata addresses before any outbound fetch.</p></div><div class="gauge">~1.2k tokens<i style="--w:48%"></i></div><button class="btn sm" type="button">Add to branch</button></div></div>
+   <div class="grp"><h2>databases-data <span>1 skill</span></h2>
+    <div class="sk"><div><b>d1-sqlite-edge-migrations</b><p>Idempotent D1 migrations, safe column changes, local before remote.</p></div><div class="gauge">~1.1k tokens<i style="--w:44%"></i></div><button class="btn sm" type="button">Add to branch</button></div></div>
+   <div class="grp"><h2>game-arch <span>1 skill</span></h2>
+    <div class="sk"><div><b>godot-4-deterministic-systems</b><p>Fixed-step simulation, seeded randomness and replayable input in Godot 4.</p></div><div class="gauge">~1.3k tokens<i style="--w:52%"></i></div><button class="btn sm" type="button">Add to branch</button></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ /privacy /security /terms ============ -->
+<section data-view="legal">
+ <div class="frame legal"><div class="read-col">
+  <div class="head" style="padding-bottom:24px"><p class="kicker">Legal · updated 15 Dec 2026</p><h1 id="lg-t"></h1>
+   <nav class="seg3" aria-label="Legal pages"><a href="/privacy">Privacy</a><a href="/security">Security</a><a href="/terms">Terms</a></nav>
+   <p class="draftnote">Draft wording for review before launch.</p></div>
+  <div class="panel short"><h2>The short version</h2><ul id="lg-s"></ul></div>
+  <div id="lg-c"></div>
+ </div></div>
+</section>
+</main>
+
+<footer><div class="frame"><span class="mono">moduskill.josefyang.com</span><span class="row" style="gap:20px"><a href="/docs">Docs</a><a href="/blog">Blog</a><a href="/privacy">Privacy</a><a href="/security">Security</a><a href="/terms">Terms</a></span></div></footer>
+
+<nav class="pv" aria-label="Preview pages"><div class="frame"><span>preview</span><a href="/docs">/docs</a><a href="/blog">/blog</a><a href="/blog/route-six">/blog/route-six</a><a href="/signin">/signin</a><a href="/signup">/signup</a><a href="/welcome">/welcome</a><a href="/u/josef">/u/josef</a><a href="/privacy">/privacy</a><a href="/security">/security</a><a href="/terms">/terms</a></div></nav>
+
+<script>
+{
+const root=document.documentElement,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HOST='https://moduskill.josefyang.com';
+
+/* theme */
+const syncTgl=()=>{const d=root.dataset.theme==='dark';$$('.tgl').forEach(b=>{b.setAttribute('aria-pressed',d);b.setAttribute('aria-label',d?'Dark theme on. Switch to light':'Light theme on. Switch to dark')})};
+$$('.tgl').forEach(b=>b.addEventListener('click',()=>{const t=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('ms-theme',t)}catch(e){}syncTgl()}));syncTgl();
+const menuBtn=$('.menu'),sheet=$('#sheet');menuBtn.addEventListener('click',()=>{const o=sheet.classList.toggle('open');menuBtn.setAttribute('aria-expanded',o)});
+
+/* copy */
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const t=$(b.dataset.copy).textContent.trim(),l=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(_){b.textContent='Select to copy'}setTimeout(()=>b.textContent=l,1600)});
+
+/* docs: clients */
+const EP=HOST+'/mcp/josef/web-design',q=s=>`<span class="s">"${s}"</span>`,k=s=>`<span class="k">"${s}"</span>`;
+const clients=[['Claude Code','project terminal',`claude mcp add --transport http moduskill \\\n  ${EP} \\\n  --header "Authorization: Bearer &lt;key&gt;"`],
+['Cursor','.cursor/mcp.json',`{ ${k('mcpServers')}: { ${k('moduskill')}: {\n    ${k('url')}: ${q(EP)},\n    ${k('headers')}: { ${k('Authorization')}: ${q('Bearer &lt;key&gt;')} } } } }`],
+['VS Code','.vscode/mcp.json',`{ ${k('servers')}: { ${k('moduskill')}: {\n    ${k('type')}: ${q('http')}, ${k('url')}: ${q(EP)} } } }`],
+['OpenCode','opencode.json',`{ ${k('mcp')}: { ${k('moduskill')}: {\n    ${k('type')}: ${q('remote')}, ${k('url')}: ${q(EP)} } } }`],
+['Claude app','Settings › Connectors › Add custom connector',EP],
+['Any model','OpenAI-style tools over HTTP',`curl ${HOST}/v1/tools/josef/web-design \\\n  -H "Authorization: Bearer &lt;key&gt;"`]];
+$('#cli').innerHTML=clients.map((c,i)=>`<details${i?'':' open'}><summary><b>${c[0]}</b><span>${c[1]}</span><i aria-hidden="true"></i></summary><div class="body"><pre id="c${i}">${c[2]}</pre><div class="row"><span class="small mono">${c[1]}</span><button class="btn sm copy" type="button" data-copy="#c${i}">Copy</button></div></div></details>`).join('');
+
+/* docs: routing slider (~1.1k tokens a skill, 57k for all 52) */
+const kr=$('#kr'),setK=()=>{const n=+kr.value,t=n*1100;$('#kn').textContent=n;$('#kt').textContent='~'+(t/1000).toFixed(1).replace('.0','')+'k tok';$('#kb').style.transform=`scaleX(${t/57000})`};kr.addEventListener('input',setK);setK();
+
+/* docs: rail fill + current */
+const spy=()=>{if(!$('[data-view=docs]').classList.contains('on'))return;const s=$$('.dsec'),y=innerHeight*.3;let cur=0;s.forEach((x,i)=>{if(x.getBoundingClientRect().top<y)cur=i});
+ $$('.rail a').forEach((a,i)=>a.classList.toggle('cur',i===cur));$('.rail').style.setProperty('--p',((cur+1)/s.length).toFixed(3))};
+
+/* blog */
+const posts=[['15 Dec 2026','Release','Phase 2: light mode, real pages, a calmer rack','Every page gets its own route and a sun and moon switch.','3 min'],
+['14 Dec 2026','Engineering','Why ModuSkill loads 6 skills, not 515','Routing keeps the context window for the work.','6 min','/blog/route-six'],
+['12 Dec 2026','Release','23 opt-in modules, none on by default','Keyless, your-own-key and strict-cap modules, added per branch.','4 min'],
+['10 Dec 2026','Engineering','Fixing "Already connected to a transport"','Why a shared browser MCP locked up, and the stateless way round it.','7 min'],
+['8 Dec 2026','Guide','Mixing branches for one task with ?mix=','Widen the routing pool without raising the count.','3 min'],
+['5 Dec 2026','Guide','Bring your own keys without a vault','X-BYOK headers are read per request and never stored.','4 min'],
+['2 Dec 2026','Release','Ten branches: data, workflow, mobile and docs join','52 official skills, each with its upstream source.','5 min']];
+$('#ledger').innerHTML=posts.map(p=>`<li data-t="${p[1]}"><a href="${p[5]||'/blog/route-six'}"><time>${p[0]}</time><span class="pill tag">${p[1]}</span><div><h3>${p[2]}</h3><p>${p[3]}</p></div><span class="rt">${p[4]}</span></a></li>`).join('');
+$$('.filters button').forEach(b=>b.addEventListener('click',()=>{$$('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));const l=$('#ledger'),f=b.dataset.f;
+ const apply=()=>{$$('#ledger li').forEach(li=>li.classList.toggle('hide',f!=='all'&&li.dataset.t!==f));l.classList.remove('fading')};
+ if(reduce)return apply();l.classList.add('fading');setTimeout(()=>{apply()},160)}));
+
+/* article: sidenotes + read meter */
+const meter=$('.readmeter');
+const placeNotes=()=>{const art=$('.art');if(!art||!art.offsetParent)return;const top=art.getBoundingClientRect().top;$$('.side .sn').forEach(n=>{const a=document.getElementById(n.dataset.for);n.style.top=(a.getBoundingClientRect().top-top)+'px'})};
+const readM=()=>{if(meter.hidden)return;const a=$('.art').getBoundingClientRect(),p=Math.min(1,Math.max(0,(innerHeight*.5-a.top)/a.height));meter.style.transform=`scaleX(${p})`};
+
+/* auth: typed endpoint */
+let typeT;const typeInto=(el,html,done)=>{clearTimeout(typeT);const plain=el.dataset;if(reduce){el.innerHTML=html;return}
+ const tmp=document.createElement('div');tmp.innerHTML=html;const parts=[...tmp.childNodes].map(n=>[n.nodeName==='#text'?null:n.nodeName.toLowerCase(),n.textContent]);let pi=0,ci=0;
+ const step=()=>{let out='';parts.forEach((p,i)=>{const t=i<pi?p[1]:i===pi?p[1].slice(0,ci):'';if(!t)return;out+=p[0]?`<${p[0]}>${t}</${p[0]}>`:t});el.innerHTML=out+'<span class="caret"></span>';
+  if(pi>=parts.length)return done&&done();ci++;if(ci>parts[pi][1].length){pi++;ci=0}typeT=setTimeout(step,ci===0?120:26)};step()};
+const epHTML=(h,ok=true)=>`${HOST}/mcp/<b>${h}</b>/<em>web-design</em>`;
+const RES=['admin','api','mcp','store','docs','blog','try','connect','how','dashboard','josef'];
+const hIn=$('#su-h'),hint=$('#su-hint');
+const checkH=()=>{const v=hIn.value.trim().toLowerCase();let ok=/^[a-z0-9-]{3,24}$/.test(v)&&!/^-|-$/.test(v);let msg='3 to 24 characters: a to z, 0 to 9, hyphen.',cls='';
+ if(v&&RES.includes(v)){ok=false;msg=`/mcp/${v} is taken.`;cls='bad'}else if(v&&!ok){msg='Use a to z, 0 to 9 and hyphens, 3 to 24 long.';cls=v.length<3?'':'bad'}else if(ok){msg=`/mcp/${v} is free.`;cls='ok'}
+ hint.textContent=msg;hint.className='hint '+cls;$('#su-line').innerHTML=epHTML(v||'your-handle')+(document.activeElement===hIn?'<span class="caret"></span>':'');return ok?v:null};
+hIn.addEventListener('input',checkH);hIn.addEventListener('blur',checkH);
+$$('form[data-go]').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();if(f.dataset.go==='signup'){const h=checkH();if(!h){hIn.focus();hint.className='hint bad';if(!hIn.value)hint.textContent='Pick a handle first.';return}
+ $('#w-h').textContent='@'+h;$('#w-url').textContent=`${HOST}/mcp/${h}/web-design`;go('/welcome')}else go('/welcome')}));
+$$('[data-view=signin] .oauth').forEach(b=>b.addEventListener('click',()=>go('/welcome')));
+
+/* legal (one layout, three documents) */
+const LEGAL={privacy:['Privacy',['We keep your email, handle, branch settings and the skills you add.','Vault keys are stored encrypted. X-BYOK headers are forwarded and never saved.','Tool calls are logged by name, status and timing, not their content.','No ads, and we do not sell data.'],
+ [['What we keep','Your sign-in email, your handle, the branches and skills in your workspace, routing counts and the modules you add. Nothing else is needed to run your endpoint.'],
+  ['Your keys','Keys you put in the vault are encrypted before they are stored and only used to call the module you attached them to. In stateless mode the key arrives in an <code>X-BYOK-*</code> header, is passed on for that request and is not written anywhere.'],
+  ['Request logs','To show health, cooldowns and errors we record which tool ran, whether it worked and how long it took. Arguments and results are not stored.'],
+  ['Where it runs','ModuSkill runs on Cloudflare Workers with data in Cloudflare D1. Modules you add send your requests to their own provider under that provider\'s policy.'],
+  ['Deleting your workspace','Delete it from the dashboard. Your handle, branches, vault keys and logs are removed; the handle becomes free again later.'],
+  ['Changes','If this policy changes in a way that matters, the dashboard shows a notice before it applies.']]],
+ security:['Security',['Outbound requests are checked and private or metadata addresses are blocked.','Modules are opt-in, per branch, and can be removed in one click.','Community skills are not reviewed by ModuSkill and are marked as such.','A module that hits its limit cools down instead of retrying.'],
+ [['Network guard','Every outbound fetch goes through one guard. Loopback, private ranges and cloud metadata addresses such as <code>127.0.0.1</code>, <code>10.0.0.0/8</code> and <code>169.254.169.254</code> are refused, including after redirects.'],
+  ['Secrets','Vault keys are encrypted at rest and never shown again after you save them. Stateless keys live only for the request that carries them.'],
+  ['Modules','No external MCP is attached to a new workspace. Each module you add lists its provider, auth type and free-tier cap before you confirm.'],
+  ['Community skills','Skills from other users carry a <b style="color:var(--am)">community</b> label and a warning to read them first. Official skills are reviewed and link to their upstream source.'],
+  ['Limits','Each module has a circuit breaker. After repeated limit errors it pauses and shows when it will try again, so one module cannot stall a session.'],
+  ['Reporting a problem','Found a weakness? Report it privately through the contact on this page rather than in public, and we will reply before anything is published.']]],
+ terms:['Terms',['ModuSkill is free to use as it is today.','Modules you add follow their provider\'s terms and limits.','Skills belong to their authors and keep their licences.','Don\'t use the service to attack, scrape against rules, or overload others.'],
+ [['Using ModuSkill','You can create a workspace and use its endpoint with any MCP client. Keep your key private; anyone with it can call your branches.'],
+  ['Modules and providers','When you add a module, your use of it is between you and its provider. Their terms, prices and limits apply.'],
+  ['Skills','Official skills link to their sources and keep their original licences. Community skills are published by their authors, who are responsible for them.'],
+  ['Fair use','Don\'t use ModuSkill to break the law, attack other systems, get around a provider\'s limits or overload the service.'],
+  ['No warranty','The service is provided as it is. It may change or pause, and we are not liable for losses from using it.'],
+  ['Ending','You can delete your workspace at any time. We may suspend a workspace that breaks these terms.']]]};
+const showLegal=d=>{const [t,s,c]=LEGAL[d];$('#lg-t').textContent=t;$('#lg-s').innerHTML=s.map(x=>`<li><span class="led"></span>${x}</li>`).join('');
+ $('#lg-c').innerHTML=c.map((x,i)=>`<div class="clause"><span>${String(i+1).padStart(2,'0')}</span><div><h3>${x[0]}</h3><p>${x[1]}</p></div></div>`).join('');
+ $$('.seg3 a').forEach(a=>a.pathname==='/'+d?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
+
+/* preview router: real paths in hrefs, views swapped here */
+const map={'/docs':'docs','/blog':'blog','/blog/route-six':'article','/signin':'signin','/signup':'signup','/welcome':'welcome','/u/josef':'profile','/privacy':'legal','/security':'legal','/terms':'legal'};
+const toast=document.createElement('div');toast.className='panel';toast.style.cssText='position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:40;padding:10px 16px;font-size:14px;display:none';document.body.append(toast);
+let profIO;
+function go(p,push=true){const v=map[p];if(!v)return;if(push)try{history.replaceState(null,'','#'+p.slice(1).replace(/\//g,'-'))}catch(_){}
+ $$('[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===v));
+ $$('.nav a,.sheet a,.pv a').forEach(a=>{const h=a.getAttribute('href');(h===p||(h==='/docs'&&v==='docs'&&a.closest('.nav,.sheet')))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+ sheet.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');scrollTo(0,0);
+ meter.hidden=v!=='article';
+ if(v==='legal')showLegal(p.slice(1));
+ if(v==='signin')typeInto($('#si-line'),epHTML('josef'));
+ if(v==='signup')checkH();
+ if(v==='welcome'){const w=$('.wel');w.classList.remove('lit');setTimeout(()=>w.classList.add('lit'),reduce?0:350)}
+ if(v==='profile'){const pr=$('.prof');pr.classList.remove('lit');profIO?.disconnect();profIO=new IntersectionObserver(e=>{if(e[0].isIntersecting){pr.classList.add('lit');profIO.disconnect()}},{threshold:.2});profIO.observe(pr)}
+ requestAnimationFrame(()=>{placeNotes();spy();readM()})}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="/"]');if(!a)return;e.preventDefault();const p=a.getAttribute('href');
+ if(map[p])return go(p);toast.textContent=`${p} is designed in another thread.`;toast.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>toast.style.display='none',1800)});
+addEventListener('scroll',()=>{spy();readM()},{passive:true});addEventListener('resize',placeNotes);document.fonts?.ready.then(placeNotes);
+const fromHash=()=>{const p='/'+location.hash.slice(1).replace(/^blog-/,'blog/').replace(/^u-/,'u/');return map[p]?p:'/docs'};
+addEventListener('hashchange',()=>go(fromHash(),false));
+go(fromHash());
+}
+</script>
+</body>
+</html>

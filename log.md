@@ -14,3 +14,13 @@
 - Connect drawer → 640px rack unit, 20px heading, cyan tab underline, 44px rows; client tabs no longer wrap on phones and the config snippet wraps instead of scrolling sideways.
 - Removed dead indicator code (branch-ind, ws-ind, Flip placement, resize listener).
 - Checked at 1440x900 and 390x844 with mocked API. Typecheck still not run here.
+
+## 2026-12-15 · Phase 2 code pass (branch phase2-design-connectors)
+- Upstream fixes: 10s discovery / 30s call timeouts (45s for slow tools, 5–60s clamp), schema normalisation and arg coercion, quota cooldown with an actionable message, SSRF guard on remote URLs, Playwright stale-transport retry, idempotent browser_close, test probes made metadata-only.
+- New built-in modules: Design Kit (fonts, contrast, palette, critique rubric) and Cloudflare Browser Run (BYOK account + key). 23 module templates; Admin > Modules tab adds one to the current branch.
+- Migration 0004: `connectors.cooldown_until`, `skills.tier`, 4 new branches (10 total), Design Kit on web-design + graphic-design, a1/21st unassigned.
+- Official catalogue: 53 skills in 10 `official-*` packs via `scripts/seed-official-catalog.mjs`; official packs resync from their GitHub source.
+- Phase 2 pages + light/dark switch on every page, 1120px frame, horizontal line background removed, landing nav points to real pages and gets a phone menu.
+- New routes: /api/public/{route,catalog,skill/:slug}, /v1/tools/:branch, /sitemap.xml, /robots.txt.
+- Defects fixed in review: landing had no navigation on phones; welcome card linked to a missing /dashboard; light-mode cyan on recessed panels was 4.4:1; console inputs lost their inset shadow (a CSS variable alias pointed at a colour).
+- Checked: tsc, `wrangler deploy --dry-run` (1.9 MB gzip), local D1 migrations + seed, `scripts/smoke-upgrade.mjs` 22/22 against `wrangler dev`. Not checked: real-browser screenshots, anything remote.

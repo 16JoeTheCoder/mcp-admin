@@ -1,11 +1,13 @@
 import { origin } from './auth';
 import { providerFor } from './connectors';
-import { isSuperBranch, recordQuotaCall, resolveBranchSlug, type ConnectorRow, type Env, type McpTool, type SkillRow } from './lib';
+import { McpTimeoutError } from './mcp-client';
+import { DISCOVERY_TIMEOUT_MS, clearCooldown, coerceArgs, cooldownUntil, isQuotaSignal, normalizeSchema, quotaMessage, resolveTimeout, timeoutMessage, tripCooldown } from './upstream';
+import { isSuperBranch, parseConfig, recordQuotaCall, resolveBranchSlug, type ConnectorRow, type Env, type McpTool, type SkillRow } from './lib';
 
 const SERVER_INFO = { name: 'mcp-hub', version: '2.0.0' };
 const SUPPORTED_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const SEP = '__';
-const LIST_TOOLS_TIMEOUT_MS = 6000;
+const LIST_TOOLS_TIMEOUT_MS = DISCOVERY_TIMEOUT_MS;
 const BRANCH_CACHE_TTL_MS = 30_000;
 
 let cachedBranches: { slugs: string[]; expiresAt: number } | null = null;
@@ -144,7 +146,7 @@ export async function aggregateTools(env: Env, ctx: ExecutionContext, branches: 
         const tools = await withTimeout(p.listTools(), LIST_TOOLS_TIMEOUT_MS, c.name);
         return tools.map((t): AggregatedTool => {
           const name = exposeToolName(c.name, t.name);
-          return { ...t, name, connector: c.name, enabled: ov.get(name) ?? true };
+          return { ...t, inputSchema: normalizeSchema(t.inputSchema), name, connector: c.name, enabled: ov.get(name) ?? true };
         });
       } catch (e: any) {
         const msg = String(e?.message || e);
@@ -159,7 +161,7 @@ export async function aggregateTools(env: Env, ctx: ExecutionContext, branches: 
   return { tools, errors };
 }
 
-const summarize = (md: string) => {
+export const summarize = (md: string) => {
   const fm = md.match(/^---[\s\S]*?\ndescription:\s*["']?(.+?)["']?\s*\n[\s\S]*?---/);
   if (fm) return fm[1].slice(0, 220);
   const body = md.replace(/^---[\s\S]*?---\s*/, '');
@@ -227,7 +229,7 @@ function countHits(haystack: string, needle: string, max = 5): number {
   return count;
 }
 
-function scoreSkills(skills: SkillRow[], task: string, primaryBranch: string, limit: number) {
+export function scoreSkills(skills: SkillRow[], task: string, primaryBranch: string, limit: number) {
   const qLower = task.toLowerCase().trim();
   const terms = [...new Set(tokenize(task))];
   if (!skills.length) return [];
@@ -405,15 +407,58 @@ async function callTool(
 
   if (ov.get(name) === false) throw new RpcFault(-32602, `Tool ${name} is disabled on branch ${branchLabel}`);
   if (!c) throw new RpcFault(-32602, `Connector ${cname} is not enabled on branch ${branchLabel}`);
+  return callConnector(env, ctx, c, tool, name, args, meta);
+}
+
+const errResult = (text: string) => ({ content: [{ type: 'text', text }], isError: true });
+
+/** One upstream call with cooldown, schema-aware arg coercion, per-tool timeout and quota breaker. Shared by /mcp and /v1/tools. */
+export async function callConnector(
+  env: Env,
+  ctx: ExecutionContext,
+  c: ConnectorRow,
+  tool: string,
+  exposed: string,
+  args: any,
+  meta: { origin: string; sessionId?: string },
+) {
+  const label = parseConfig(c).label || c.name;
+  if (cooldownUntil(c.id, c.cooldown_until) > Date.now()) return errResult(quotaMessage(label));
+  const cfg = parseConfig(c);
+  const ms = resolveTimeout(cfg, tool);
+  const tripQuota = () => {
+    const { until, transitioned } = tripCooldown(c.id);
+    if (transitioned)
+      ctx.waitUntil(
+        env.DB.prepare(`UPDATE connectors SET last_status = 'quota_limited', cooldown_until = ? WHERE id = ?`)
+          .bind(new Date(until).toISOString(), c.id)
+          .run()
+          .catch(() => {}),
+      );
+    return errResult(quotaMessage(label));
+  };
   try {
     const p = await providerFor(env, ctx, c, meta);
-    const result = await p.callTool(tool, args);
-    if (!result.isError) {
-      ctx.waitUntil(recordQuotaCall(env, c.id).catch(() => {}));
+    const schema = await p
+      .listTools()
+      .then((ts) => ts.find((t) => t.name === tool)?.inputSchema as Record<string, unknown> | undefined)
+      .catch(() => undefined);
+    const result = await p.callTool(tool, coerceArgs(schema, args), ms);
+    if (result.isError) {
+      const text = String((result.content?.[0] as any)?.text || '');
+      if (isQuotaSignal(undefined, text)) return tripQuota();
+      return result;
     }
+    clearCooldown(c.id);
+    if (c.last_status === 'quota_limited')
+      ctx.waitUntil(env.DB.prepare(`UPDATE connectors SET last_status = 'ok', cooldown_until = NULL WHERE id = ?`).bind(c.id).run().catch(() => {}));
+    ctx.waitUntil(recordQuotaCall(env, c.id).catch(() => {}));
     return result;
   } catch (e: any) {
-    return { content: [{ type: 'text', text: `${cname} error: ${e?.message || e}` }], isError: true };
+    if (e instanceof McpTimeoutError || e?.name === 'TimeoutError') return errResult(timeoutMessage(exposed, ms));
+    const msg = String(e?.message || e);
+    if (isQuotaSignal(e?.status, msg)) return tripQuota();
+    return errResult(`${c.name} error: ${msg}`);
   }
 }
 

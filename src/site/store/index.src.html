@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Store · ModuSkill</title>
+<meta name="claude:search" content="Design preview of the ModuSkill store: official skill packs across 10 branches, 23 opt-in MCP modules with quota badges, community skills behind a warning, search with a routed token counter, and a skill detail page. Light and dark themes.">
+<script>{let t;try{t=localStorage.getItem('ms-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t}</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/*@TOKENS*/
+/*@PAGE*/
+</style>
+</head>
+<body>
+/*@BAR*/
+<main>
+<div data-view="store">
+ <section class="shead">
+  <div class="bloom" aria-hidden="true"><i class="b1"></i><i class="b2"></i></div><div class="grain" aria-hidden="true"></div>
+  <div class="frame">
+   <div>
+    <p class="eyebrow"><span class="led"></span><span id="eb">Store</span></p>
+    <h1>Pick skills. Route only the ones that fit.</h1>
+    <p class="lede">Every branch holds as many skills as you like. Each call loads only the top few, so your agent's context stays small.</p>
+   </div>
+   <div class="plate ctr" aria-live="polite">
+    <p class="small" id="cq">If an agent loaded everything</p>
+    <p class="ln"><b id="cM">0</b> skills · <b id="cT">0</b> tokens</p>
+    <p class="wire"><i></i>routed<i></i></p>
+    <p class="ln rt">top <b id="cK">6</b> · <b id="cR">0</b> tokens</p>
+    <p class="save small" id="cS"></p>
+   </div>
+  </div>
+ </section>
+ <div class="strip">
+  <div class="frame">
+   <label class="srch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search skills and modules</span><input id="q" type="search" placeholder="Search skills and modules" autocomplete="off"><kbd>/</kbd></label>
+   <div class="k-ctl"><span>Route top</span><button type="button" data-d="-1" aria-label="Route fewer skills">−</button><output id="k">6</output><button type="button" data-d="1" aria-label="Route more skills">+</button></div>
+   <label class="tgt"><span>Add to</span><select id="tg"></select></label>
+   <span class="queued" id="qd" hidden></span>
+  </div>
+ </div>
+ <div class="frame">
+  <div class="selector">
+   <svg class="knob" viewBox="0 0 68 68" aria-hidden="true"><circle cx="34" cy="34" r="25" fill="var(--panel-2)" stroke="var(--line-hi)" stroke-width="1.5"/><circle cx="34" cy="34" r="18" fill="var(--recess)" stroke="var(--line)"/><circle class="dot" cx="10.4" cy="12.6" r="2.6"/><circle class="dot" cx="34" cy="3.6" r="2.6"/><circle class="dot" cx="57.6" cy="12.6" r="2.6"/><g class="ptr"><line x1="34" y1="34" x2="34" y2="15" stroke="var(--or)" stroke-width="3.2" stroke-linecap="round"/></g><circle cx="34" cy="34" r="4" fill="var(--line-hi)"/></svg>
+   <div class="pos" role="tablist" aria-label="Store sections">
+    <button role="tab" id="t-official" data-t="official" aria-controls="pv"><span class="lg">Official skills &amp; packs</span><span class="sh">Official</span><span class="ct" id="n-official"></span></button>
+    <button role="tab" id="t-modules" data-t="modules" aria-controls="pv"><span class="lg">Opt-in MCP modules</span><span class="sh">Modules</span><span class="ct" id="n-modules"></span></button>
+    <button role="tab" id="t-community" data-t="community" aria-controls="pv"><span class="lg">Community</span><span class="sh">Community</span><span class="ct" id="n-community"></span></button>
+   </div>
+  </div>
+  <div class="panel-v" id="pv" role="tabpanel"></div>
+ </div>
+</div>
+
+<div data-view="skill"><div class="frame" id="sk"></div></div>
+</main>
+<footer><div class="frame"><span class="mono">moduskill.josefyang.com</span><span class="row" style="gap:20px"><a href="/how">How it works</a><a href="/docs">Docs</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></span></div></footer>
+<div class="toast" id="toast" role="status"></div>
+<script>
+/*@DATA*/
+/*@APP*/
+</script>
+</body>
+</html>

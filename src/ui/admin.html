@@ -20,7 +20,7 @@
   --text-3: var(--ink-2);
   --signal: var(--cyan);
   --ok: var(--green);
-  --ok-ink: var(--recess);
+  --ok-ink: var(--on-orange);
   --warn: var(--amber);
   --bad: var(--red);
   --radius: var(--r);
@@ -29,9 +29,9 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--canvas); color: var(--text); }
-body { font: 15px/1.5 var(--sans); -webkit-font-smoothing: antialiased; caret-color: var(--signal); background-image: repeating-linear-gradient(0deg, transparent 0 47px, var(--rule) 47px 48px); }
+body { font: 15px/1.5 var(--sans); -webkit-font-smoothing: antialiased; caret-color: var(--signal); }
 h1, h2 { font-stretch: var(--wdth-head); }
-::selection { background: rgba(47, 211, 230, .32); color: #fff; }
+::selection { background: rgba(47, 211, 230, .32); color: var(--ink); }
 * { scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 10px; border: 3px solid var(--canvas); }
@@ -52,7 +52,7 @@ svg.i { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-widt
 .btn:active:not(:disabled) { transform: translateY(1px); }
 .btn:hover { background: var(--panel-hover); border-color: var(--line-hover); }
 .btn:disabled { opacity: .48; cursor: not-allowed; }
-.btn.primary { background: var(--orange); color: var(--recess); border-color: var(--orange); }
+.btn.primary { background: var(--orange); color: var(--on-orange); border-color: var(--orange); }
 .btn.primary:hover { background: var(--orange-hi); border-color: var(--orange-hi); }
 .btn.ghost { background: transparent; border-color: transparent; color: var(--text-2); box-shadow: none; }
 .btn.ghost:hover { color: var(--text); background: var(--raised); }
@@ -65,13 +65,13 @@ svg.i { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-widt
 
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field label { font-size: 13px; color: var(--text-2); }
-.input { height: 36px; width: 100%; padding: 0 10px; border-radius: var(--rc); box-shadow: var(--inset); border: 1px solid var(--line-2); background: var(--inset); color: var(--text); font-size: 13px; transition: border-color var(--t); }
+.input { height: 36px; width: 100%; padding: 0 10px; border-radius: var(--rc); box-shadow: inset 0 2px 4px var(--shade-soft); border: 1px solid var(--line-2); background: var(--inset); color: var(--text); font-size: 13px; transition: border-color var(--t); }
 .input::placeholder { color: var(--text-3); }
 .input:hover { border-color: var(--line-hover); }
 .input:focus { outline: none; border-color: var(--signal); box-shadow: 0 0 0 3px rgba(47, 211, 230, .18); }
 .input.mono { font-size: 13px; }
 
-.switch { position: relative; width: 32px; height: 18px; border-radius: 18px; background: var(--recess); border: 1px solid var(--line-2); box-shadow: var(--inset); cursor: pointer; flex: none; transition: background .2s; }
+.switch { position: relative; width: 32px; height: 18px; border-radius: 18px; background: var(--recess); border: 1px solid var(--line-2); box-shadow: inset 0 2px 4px var(--shade-soft); cursor: pointer; flex: none; transition: background .2s; }
 .switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--ink-2); transition: transform .22s var(--ease), background .2s; }
 .switch[aria-checked="true"] { background: var(--ok); border-color: var(--ok); }
 .switch[aria-checked="true"]::after { transform: translateX(14px); background: var(--ok-ink); }
@@ -92,7 +92,7 @@ svg.i { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-widt
 .brand svg { flex: none; }
 .brand b { font-weight: 800; font-size: 18px; font-stretch: var(--wdth-mark); }
 .brand small { font: 500 13px var(--f-mono); color: var(--ink-2); padding-left: 9px; border-left: 1px solid var(--line-2); }
-.endpoint-pill { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 4px 0 12px; border: 1px solid var(--line); border-radius: var(--rc); background: var(--recess); box-shadow: var(--inset); max-width: 420px; }
+.endpoint-pill { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 4px 0 12px; border: 1px solid var(--line); border-radius: var(--rc); background: var(--recess); box-shadow: inset 0 2px 4px var(--shade-soft); max-width: 420px; }
 .endpoint-pill code { font-size: 14px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .endpoint-pill code b { color: var(--cyan); font-weight: 500; }
 .top-row .spacer { flex: 1; }
@@ -115,7 +115,7 @@ svg.i { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-widt
 .ws-tabs { display: flex; align-items: center; gap: 2px; padding: 3px; background: var(--recess); border: 1px solid var(--line); border-radius: var(--rc); }
 .ws-tab { min-height: 38px; padding: 0 14px; border: 0; border-radius: 3px; background: none; color: var(--ink-2); cursor: pointer; font: 600 15px var(--sans); display: inline-flex; align-items: center; gap: 8px; transition: color var(--t), background-color var(--t); }
 .ws-tab:hover { color: var(--ink); }
-.ws-tab[aria-selected="true"] { color: var(--ink); background: var(--panel-2); box-shadow: inset 0 1px 0 #ffffff14, 0 2px 0 #000; }
+.ws-tab[aria-selected="true"] { color: var(--ink); background: var(--panel-2); box-shadow: inset 0 1px 0 #ffffff14, 0 2px 0 var(--shade); }
 .ws-tab .num { font-size: 13px; color: var(--text-3); padding: 1px 6px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); }
 .ws-tab[aria-selected="true"] .num { color: var(--text); border-color: var(--line-2); background: var(--raised); }
 
@@ -189,6 +189,17 @@ svg.i { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-widt
 .tool-row .tn em { font-style: normal; color: var(--text-3); }
 .tool-row .td { color: var(--text-2); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tool-row[data-enabled="false"] .tn, .tool-row[data-enabled="false"] .td { color: var(--text-3); text-decoration: line-through; text-decoration-color: var(--line-hi); }
+.mod-list { display: grid; gap: 22px; }
+.mod-group h3 { font-size: 13px; font-family: var(--mono); font-weight: 500; color: var(--text-3); margin: 0 0 8px; text-transform: uppercase; letter-spacing: .06em; }
+.mod { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
+.mod + .mod { margin-top: 8px; }
+.mod .nm { font-weight: 700; }
+.mod .sub { font-size: 13px; color: var(--text-2); }
+.mod .warn-t { font-size: 13px; color: var(--warn); }
+.mod form { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.mod form .input { flex: 1 1 200px; width: auto; height: 40px; }
+.mod form .err { font-size: 13px; color: var(--bad); flex-basis: 100%; }
+@media (max-width: 640px) { .mod { grid-template-columns: 1fr; } }
 .empty { padding: 36px 16px; color: var(--text-3); text-align: center; font-size: 13px; border: 1px dashed var(--line); border-radius: 10px; }
 
 /* ---------- slide-over drawer ---------- */
@@ -325,6 +336,7 @@ body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login
         <button class="ws-tab" role="tab" type="button" data-ws="connectors" aria-selected="true">Connectors <span class="num" id="tab-count-conn">0</span></button>
         <button class="ws-tab" role="tab" type="button" data-ws="skills" aria-selected="false">Skill Packs <span class="num" id="tab-count-skills">0 packs</span></button>
         <button class="ws-tab" role="tab" type="button" data-ws="tools" aria-selected="false">Tools <span class="num" id="tab-count-tools">…</span></button>
+        <button class="ws-tab" role="tab" type="button" data-ws="modules" aria-selected="false">Modules <span class="num" id="tab-count-mod">23</span></button>
       </div>
     </div>
 
@@ -357,6 +369,12 @@ body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login
         <span class="meta num" id="skills-meta"></span>
       </div>
       <div class="accordion" id="skill-accordion"></div>
+    </section>
+
+    <!-- TAB 4: MODULES (catalogue of keyless + BYOK connectors) -->
+    <section class="ws-panel" data-ws-panel="modules" role="tabpanel">
+      <div class="toolbar"><span class="meta" id="mod-meta">Add a module to the branch you are on. Keys are stored encrypted.</span></div>
+      <div id="mod-list" class="mod-list"></div>
     </section>
 
     <!-- TAB 3: TOOLS -->
@@ -513,11 +531,51 @@ body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login
       gsap.fromTo(activePanel, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .32, ease: 'expo.out' });
     }
     if (nextWs === 'tools' && S.toolsLoadedFor !== S.branch) loadTools();
+    if (nextWs === 'modules') loadModules();
   }
   $('#ws-tabs').addEventListener('click', (e) => {
     const t = e.target.closest('[data-ws]');
     if (!t || t.dataset.ws === S.ws) return;
     switchWs(t.dataset.ws, true);
+  });
+
+
+  // ---------------- Tab 4: Modules ----------------
+  const MOD_GROUPS = { keyless: 'Keyless', byok: 'Bring your own key', legacy: 'Legacy' };
+  async function loadModules() {
+    const box = $('#mod-list');
+    try {
+      const d = await api('/modules');
+      S.modules = d.modules;
+      $('#tab-count-mod').textContent = String(d.count);
+      box.innerHTML = Object.entries(MOD_GROUPS).map(([g, label]) => {
+        const ms = d.modules.filter((m) => m.group === g);
+        if (!ms.length) return '';
+        return `<div class="mod-group"><h3>${label} · ${ms.length}</h3>${ms.map(modRow).join('')}</div>`;
+      }).join('');
+    } catch (e) { box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+  }
+  function modRow(m) {
+    const on = m.branches.includes(S.branch);
+    const st = m.status === 'cooldown' ? '<span class="badge warn">quota cooldown</span>'
+      : on ? '<span class="badge ok">on this branch</span>'
+      : m.installed ? `<span class="badge mute">on ${esc(m.branches.join(', ') || 'no branch')}</span>` : '';
+    const f = [];
+    if (m.slug === 'custom-remote-mcp') f.push('<input class="input mono" name="name" placeholder="name (lowercase-dashes)" required aria-label="Connector name">', '<input class="input mono" name="endpoint_url" type="url" placeholder="https://…/mcp" required aria-label="MCP endpoint URL">');
+    if (m.auth === 'account+key') f.push('<input class="input mono" name="account_id" placeholder="Cloudflare account id" required pattern="[a-fA-F0-9]{32}" aria-label="Cloudflare account id">');
+    if (m.auth === 'key' || m.auth === 'optional-key' || m.auth === 'account+key') f.push(`<input class="input mono" name="token" type="password" autocomplete="off" placeholder="${m.auth === 'optional-key' ? 'API key (optional)' : 'API key'}" ${m.auth === 'optional-key' ? '' : 'required'} aria-label="API key">`);
+    return `<div class="mod" data-mod="${esc(m.slug)}"><div><div class="nm">${esc(m.name)} <span class="sub">· ${esc(m.category)}</span></div>
+      <div class="sub">${esc(m.summary)} · ${esc(m.free_tier)}</div>${m.warning ? `<div class="warn-t">${esc(m.warning)}</div>` : ''}</div>
+      <div>${st}</div>
+      ${on ? '' : `<form>${f.join('')}<button class="btn sm" type="submit">Add to ${esc(S.branch)}</button><span class="err" role="alert"></span></form>`}</div>`;
+  }
+  $('#mod-list').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target, slug = form.closest('[data-mod]').dataset.mod, btn = form.querySelector('button');
+    const body = Object.fromEntries(new FormData(form)); body.branch_slug = S.branch;
+    btn.disabled = true; form.querySelector('.err').textContent = '';
+    try { await api(`/modules/${encodeURIComponent(slug)}/add`, { method: 'POST', body }); toast('Module added'); await load(true); }
+    catch (err) { form.querySelector('.err').textContent = err.message; btn.disabled = false; }
   });
 
   // ---------------- Tab 1: Connectors ----------------

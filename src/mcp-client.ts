@@ -9,6 +9,12 @@ export class McpRpcError extends Error {
   }
 }
 
+export class McpTimeoutError extends McpRpcError {
+  constructor(public timeoutMs: number) {
+    super(`Timed out after ${timeoutMs}ms`);
+  }
+}
+
 /** Minimal Streamable HTTP MCP client (JSON or SSE responses). Works against remote servers and in-process DOs. */
 export class McpHttpClient {
   sessionId?: string;
@@ -19,7 +25,7 @@ export class McpHttpClient {
     private url: string,
     private headers: Record<string, string> = {},
     private fetcher: Fetcher = (r) => fetch(r),
-    private timeoutMs = 15000,
+    private timeoutMs = 10000,
   ) {}
 
   private buildHeaders() {
@@ -40,10 +46,10 @@ export class McpHttpClient {
     await res.body?.cancel();
   }
 
-  async request<T = any>(method: string, params?: unknown): Promise<T> {
+  async request<T = any>(method: string, params?: unknown, timeoutMs = this.timeoutMs): Promise<T> {
     const id = this.nextId++;
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), this.timeoutMs);
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
       const res = await this.fetcher(
         new Request(this.url, {
@@ -66,7 +72,7 @@ export class McpHttpClient {
       if (one.error) throw new McpRpcError(one.error.message || 'RPC error', one.error.code);
       return one.result as T;
     } catch (e: any) {
-      if (e?.name === 'AbortError') throw new McpRpcError(`Timed out after ${this.timeoutMs}ms`);
+      if (e?.name === 'AbortError' || e?.name === 'TimeoutError') throw new McpTimeoutError(timeoutMs);
       throw e;
     } finally {
       clearTimeout(timer);
@@ -96,8 +102,8 @@ export class McpHttpClient {
     return tools;
   }
 
-  callTool(name: string, args: unknown) {
-    return this.request('tools/call', { name, arguments: args ?? {} });
+  callTool(name: string, args: unknown, timeoutMs?: number) {
+    return this.request('tools/call', { name, arguments: args ?? {} }, timeoutMs);
   }
 }
 

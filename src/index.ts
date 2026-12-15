@@ -3,7 +3,8 @@ import { cors } from 'hono/cors';
 import { adminApi } from './admin-api';
 import { adminAuth, checkBearer, isAdmin, oauth, sessionCookie, unauthorized } from './auth';
 import { PlaywrightMCP } from './connectors';
-import { handleMcp, resolveBranches } from './gateway';
+import { handleMcp, resolveBranches, scoreSkills } from './gateway';
+import { catalog, pagesPage, publicPage, sitemap, stats, storePage } from './site/pages';
 import { adminPage, landingPage, tokensCss } from './admin-ui';
 import { upstreamOauth } from './upstream-oauth';
 import type { Env } from './lib';
@@ -36,6 +37,91 @@ app.get('/assets/tokens.css', (c) => {
   return c.body(tokensCss);
 });
 app.get('/healthz', (c) => c.json({ ok: true }));
+
+const PAGE_CSP =
+  "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://api.fontshare.com; font-src https://fonts.gstatic.com https://cdn.fontshare.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'";
+const pub = (c: any, html: string) => {
+  c.header('cache-control', 'public, max-age=300');
+  c.header('content-security-policy', PAGE_CSP);
+  return c.html(html);
+};
+const originOf = (c: any) => c.env.PUBLIC_ORIGIN || new URL(c.req.url).origin;
+
+// Phase 2 public site. Every menu item is its own page; data comes from D1 (official tier) and is cached in memory.
+for (const v of ['how', 'try', 'connect'] as const)
+  app.get(`/${v}`, async (c) => pub(c, pagesPage(v, originOf(c), stats(await catalog(c.env)))));
+app.get('/store', async (c) => pub(c, await storePage(c.env)));
+app.get('/store/skill/:slug', async (c) => pub(c, await storePage(c.env)));
+const PUBLIC_TITLES: Record<string, string> = { docs: 'Docs', blog: 'Blog', privacy: 'Privacy', security: 'Security', terms: 'Terms' };
+for (const [p, t] of Object.entries(PUBLIC_TITLES)) app.get(`/${p}`, async (c) => pub(c, publicPage(originOf(c), t, stats(await catalog(c.env)))));
+app.get('/blog/:slug', async (c) => pub(c, publicPage(originOf(c), 'Blog', stats(await catalog(c.env)))));
+app.get('/sitemap.xml', async (c) => {
+  const cat = await catalog(c.env);
+  c.header('cache-control', 'public, max-age=3600');
+  return c.body(sitemap(new URL(c.req.url).origin, cat.skills.map((s) => s.slug)), 200, { 'content-type': 'application/xml; charset=utf-8' });
+});
+app.get('/robots.txt', (c) => c.text(`User-agent: *\nDisallow: /admin\nDisallow: /api/\nSitemap: ${new URL(c.req.url).origin}/sitemap.xml\n`));
+
+// Public read-only API over the official catalogue (no auth, no writes).
+app.get('/api/public/route', async (c) => {
+  const task = (c.req.query('task') || '').slice(0, 300);
+  const limit = Math.min(10, Math.max(3, Number(c.req.query('limit')) || 6));
+  const cat = await catalog(c.env);
+  const bySlug = new Map(cat.skills.map((s) => [s.slug, s]));
+  const picks = task.trim() ? scoreSkills(cat.skills, task, '', limit) : [];
+  c.header('cache-control', 'public, max-age=60');
+  return c.json({
+    task,
+    limit,
+    picks: picks.map((p: any) => ({ name: p.name, branch: bySlug.get(p.name)?.branch, tokens: bySlug.get(p.name)?.tokens, score: p.score, summary: p.summary })),
+  });
+});
+app.get('/api/public/catalog', async (c) => {
+  const cat = await catalog(c.env);
+  c.header('cache-control', 'public, max-age=300');
+  return c.json({
+    branches: cat.branches,
+    skills: cat.skills.map(({ slug, branch, source, source_url, tokens, summary }) => ({ slug, branch, source, source_url, tokens, summary })),
+    total_skills: cat.total,
+  });
+});
+app.get('/api/public/skill/:slug', async (c) => {
+  const s = (await catalog(c.env)).skills.find((x) => x.slug === c.req.param('slug'));
+  if (!s) return c.json({ error: 'Not found' }, 404);
+  c.header('cache-control', 'public, max-age=300');
+  return c.json({ slug: s.slug, branch: s.branch, source: s.source, source_url: s.source_url, tokens: s.tokens, content_md: s.content_md });
+});
+
+// OpenAI-style tools over HTTP: GET lists functions, POST {name, arguments} calls one. Same bearer as /mcp.
+app.use('/v1/tools/*', cors({ origin: '*', allowMethods: ['GET', 'POST', 'OPTIONS'], allowHeaders: ['authorization', 'content-type'] }));
+app.all('/v1/tools/:branch', async (c) => {
+  const branch = c.req.param('branch');
+  if (!(await checkBearer(c.env, c.req.raw))) return c.json({ error: 'Unauthorized: send Authorization: Bearer <hub token>' }, 401);
+  const resolved = await resolveBranches(c.env, branch, c.req.query('mix'));
+  if (!resolved) return c.json({ error: `Unknown branch "${branch}"` }, 404);
+  const rpc = (body: object) =>
+    handleMcp(
+      new Request(c.req.url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, ...body }) }),
+      c.env,
+      c.executionCtx as ExecutionContext,
+      resolved,
+    ).then((r) => r.json<any>());
+  if (c.req.method === 'GET') {
+    const j = await rpc({ method: 'tools/list', params: {} });
+    if (j.error) return c.json({ error: j.error.message }, 502);
+    return c.json({
+      tools: (j.result?.tools || []).map((t: any) => ({ type: 'function', function: { name: t.name, description: t.description || '', parameters: t.inputSchema || { type: 'object', properties: {} } } })),
+    });
+  }
+  if (c.req.method !== 'POST') return c.json({ error: 'Use GET or POST' }, 405);
+  const body = await c.req.json<any>().catch(() => null);
+  if (!body || typeof body.name !== 'string') return c.json({ error: 'Body must be {"name": "...", "arguments": {...}}' }, 400);
+  let args = body.arguments ?? {};
+  if (typeof args === 'string') args = (() => { try { return JSON.parse(args); } catch { return {}; } })();
+  const j = await rpc({ method: 'tools/call', params: { name: body.name, arguments: args } });
+  if (j.error) return c.json({ error: j.error.message }, 400);
+  return c.json(j.result);
+});
 
 app.route('/', oauth);
 app.route('/', upstreamOauth);
