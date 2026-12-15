@@ -4,7 +4,7 @@ import { adminApi } from './admin-api';
 import { adminAuth, checkBearer, isAdmin, oauth, sessionCookie, unauthorized } from './auth';
 import { PlaywrightMCP } from './connectors';
 import { handleMcp, resolveBranches } from './gateway';
-import { adminPage } from './admin-ui';
+import { adminPage, landingPage, tokensCss } from './admin-ui';
 import { upstreamOauth } from './upstream-oauth';
 import type { Env } from './lib';
 
@@ -18,7 +18,23 @@ app.use('*', async (c, next) => {
   c.header('referrer-policy', 'no-referrer');
 });
 
-app.get('/', (c) => c.redirect('/admin'));
+// ModuSkill landing (moduskill.josefyang.com and mcp.josefyang.com). Links into /admin on PUBLIC_ORIGIN.
+app.get('/', async (c) => {
+  const row = await c.env.DB.prepare('SELECT COUNT(*) AS n FROM skills')
+    .first<{ n: number }>()
+    .catch(() => null);
+  c.header('cache-control', 'public, max-age=300');
+  c.header(
+    'content-security-policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'",
+  );
+  return c.html(landingPage(c.env.PUBLIC_ORIGIN || new URL(c.req.url).origin, Number(row?.n) || 515));
+});
+app.get('/assets/tokens.css', (c) => {
+  c.header('content-type', 'text/css; charset=utf-8');
+  c.header('cache-control', 'public, max-age=3600');
+  return c.body(tokensCss);
+});
 app.get('/healthz', (c) => c.json({ ok: true }));
 
 app.route('/', oauth);
