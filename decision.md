@@ -11,3 +11,8 @@
 
 ## 2026-12-15 · No Firebase in this repo
 - `grep` finds no Firebase SDK, `firebase.json` or `.firebaserc`. Nothing here deploys to Firebase. SETUP.md says so explicitly so a deploy agent does not invent a Firebase step.
+
+## 2026-12-15 · Console follows the dashboard and admin review designs
+- Reference: `moduskill/pages/dashboard/` (branch pills, endpoint readout, segmented control, rack-unit drawer, snippet) and `moduskill/pages/admin/` (56px panel top bar, outlined pills/badges).
+- Only screens the repo really has were restyled. Usage stats, routing log, first-run cable, studio editor and the review queue are designs for features this Worker doesn't have yet, so they were not added.
+- The sliding Flip indicators for branches and workspace tabs were removed; selection is shown by the pill/segment itself.
