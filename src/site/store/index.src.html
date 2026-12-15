@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Store · ModuSkill</title>
-<meta name="claude:search" content="Design preview of the ModuSkill store: official skill packs across 10 branches, 23 opt-in MCP modules with quota badges, community skills behind a warning, search with a routed token counter, and a skill detail page. Light and dark themes.">
+<meta name="claude:search" content="Design preview of the ModuSkill store: official skill packs across 10 branches, opt-in MCP modules with quota badges, community skills behind a warning, search with a routed token counter, and a skill detail page. Light and dark themes.">
 <script>{let t;try{t=localStorage.getItem('ms-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t}</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -12,13 +12,14 @@
 /*@TOKENS*/
 /*@PAGE*/
 </style>
+/*@FXHEAD*/
 </head>
 <body>
 /*@BAR*/
 <main>
 <div data-view="store">
- <section class="shead">
-  <div class="bloom" aria-hidden="true"><i class="b1"></i><i class="b2"></i></div><div class="grain" aria-hidden="true"></div>
+ <section class="shead amb-host">
+  {{AMB}}
   <div class="frame">
    <div>
     <p class="eyebrow"><span class="led"></span><span id="eb">Store</span></p>
@@ -63,5 +64,6 @@
 /*@DATA*/
 /*@APP*/
 </script>
+/*@FXTAIL*/
 </body>
 </html>

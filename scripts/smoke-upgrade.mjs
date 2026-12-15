@@ -7,11 +7,15 @@ let fail = 0;
 const ok = (name, cond, info = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${info ? `  (${info})` : ''}`); if (!cond) fail++; };
 const get = (p, h = {}) => fetch(BASE + p, { headers: h, redirect: 'manual' });
 
-for (const p of ['/', '/how', '/try', '/connect', '/store', '/store/skill/postgresql-table-design', '/docs', '/blog', '/blog/route-six', '/privacy', '/security', '/terms']) {
+for (const p of ['/', '/how', '/try', '/store', '/store/skill/postgresql-table-design', '/docs', '/blog', '/blog/route-six', '/privacy', '/security', '/terms']) {
   const r = await get(p);
   const t = await r.text();
   ok(`GET ${p}`, r.status === 200 && t.includes('ms-theme') && t.includes('class="tgl"'), `${r.status}`);
 }
+const cn = await get('/connect');
+ok('/connect redirects to /docs', cn.status === 301 && (cn.headers.get('location') || '').includes('/docs'), `${cn.status}`);
+const br = await (await get('/store?branch=databases-data')).text();
+ok('/store?branch= serves the store', br.includes('ms-theme'));
 const sm = await get('/sitemap.xml');
 ok('sitemap.xml', sm.status === 200 && (await sm.text()).includes('<urlset'), `${sm.status}`);
 const rt = await (await get('/api/public/route?task=tailwind+design+tokens&limit=6')).json();

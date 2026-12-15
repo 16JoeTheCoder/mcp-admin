@@ -1,0 +1,50 @@
+/* Phase 3 shared FX. Plain JS, no build step. Every effect stops under prefers-reduced-motion. */
+(()=>{
+const root=document.documentElement,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $$=s=>[...document.querySelectorAll(s)];
+/* code-glyph field: density from two drifting lobes, colours from --ga/--gb/--gd */
+const fields=[];
+function field(c){const x=c.getContext('2d'),ramp=' .:-=+x#',CW=12,CH=18;let w=0,h=0,cols=0,rows=0,ga,gb,gd,raf=0,vis=false,last=0;const t0=performance.now();
+ const colors=()=>{const s=getComputedStyle(root);ga=s.getPropertyValue('--ga').trim()||'255,90,55';gb=s.getPropertyValue('--gb').trim()||'47,211,230';gd=s.getPropertyValue('--gd').trim()||'236,232,223';draw(performance.now())};
+ const size=()=>{const d=Math.min(devicePixelRatio||1,2);w=c.clientWidth;h=c.clientHeight;if(!w||!h)return;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);cols=Math.ceil(w/CW);rows=Math.ceil(h/CH);x.font='500 12px "IBM Plex Mono",monospace';x.textBaseline='top';draw(performance.now())};
+ const lobe=(px,py,cx,cy,rx,ry)=>{const dx=(px-cx)/rx,dy=(py-cy)/ry;return Math.exp(-(dx*dx+dy*dy))};
+ function draw(now){if(!w||!ga)return;const t=(now-t0)/1000;x.clearRect(0,0,w,h);
+  const m=w<820,ax=(m?.3:.62)+.08*Math.sin(t*.13),ay=(m?.8:.26)+.05*Math.sin(t*.21),bx=(m?.75:.86)+.06*Math.cos(t*.11),by=(m?.86:.3)+.06*Math.cos(t*.17);
+  for(let j=0;j<rows;j++){const py=j/rows;for(let i=0;i<cols;i++){const px=i/cols;
+   const a=lobe(px,py,ax,ay,.28,.22)*(.75+.25*(.5+.5*Math.sin(px*9+t*.6+py*4))),b=lobe(px,py,bx,by,.24,.2)*(.75+.25*Math.sin(px*7-t*.5)),v=Math.min(1,a+b);
+   if(v<.08){if((i+j)%3===0){x.fillStyle=`rgba(${gd},.10)`;x.fillText('.',i*CW+4,j*CH)}continue}
+   const n=(Math.sin(i*12.9898+j*78.233+Math.floor(t*2))*43758.5)%1,k=Math.min(ramp.length-1,Math.max(1,Math.floor(v*ramp.length+Math.abs(n)*1.2)));
+   x.fillStyle=`rgba(${a>=b?ga:gb},${(.06+v*.45).toFixed(3)})`;x.fillText(ramp[k],i*CW,j*CH)}}}
+ const loop=now=>{raf=requestAnimationFrame(loop);if(now-last<45)return;last=now;draw(now)};
+ const start=()=>{if(reduce||raf||!vis||document.hidden)return;raf=requestAnimationFrame(loop)},stop=()=>{cancelAnimationFrame(raf);raf=0};
+ new ResizeObserver(size).observe(c);new IntersectionObserver(e=>{vis=e[0].isIntersecting;vis?start():stop()}).observe(c);
+ document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
+ colors();return{colors}}
+$$('.amb canvas').forEach(c=>fields.push(field(c)));
+new MutationObserver(()=>fields.forEach(f=>f.colors())).observe(root,{attributes:true,attributeFilter:['data-theme']});
+/* scroll meter */
+const meter=document.createElement('div');meter.className='fx-meter';meter.setAttribute('aria-hidden','true');document.body.appendChild(meter);
+const mv=()=>{const d=document.documentElement,max=d.scrollHeight-innerHeight;meter.style.transform=`scaleX(${max>0?Math.min(1,scrollY/max):0})`};
+addEventListener('scroll',mv,{passive:true});addEventListener('resize',mv);mv();
+/* spotlight */
+document.addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.closest('[data-spot]');if(!el)return;const r=el.getBoundingClientRect();el.style.setProperty('--mx2',(e.clientX-r.left)+'px');el.style.setProperty('--my2',(e.clientY-r.top)+'px')},{passive:true});
+/* scramble: plain-text headings resolve from glyphs, once, when seen */
+const G='.:-=+x#/\\<>01';
+$$('[data-scramble]').forEach(el=>{const fin=el.textContent;if(reduce)return;el.setAttribute('aria-label',fin);
+ const io=new IntersectionObserver(e=>{if(!e[0].isIntersecting)return;io.disconnect();let f=0;const n=fin.length,dur=34;
+  const tick=()=>{f++;el.textContent=[...fin].map((ch,i)=>ch===' '||i<(f/dur)*n?ch:G[(Math.random()*G.length)|0]).join('');if(f<dur)requestAnimationFrame(tick);else el.textContent=fin};tick()},{threshold:.4});io.observe(el)});
+/* number tickers */
+$$('[data-tick]').forEach(el=>{const to=+el.dataset.tick,fmt=v=>Math.round(v).toLocaleString('en-US');if(reduce||!to){el.textContent=fmt(to);return}el.textContent='0';
+ const io=new IntersectionObserver(e=>{if(!e[0].isIntersecting)return;io.disconnect();const t0=performance.now(),d=1400;const s=now=>{const p=Math.min(1,(now-t0)/d);el.textContent=fmt(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(s)};requestAnimationFrame(s)});io.observe(el)});
+/* flickering LED grid behind closing plates (idea: Magic UI flickering-grid) */
+$$('[data-flicker]').forEach(host=>{const c=document.createElement('canvas');c.className='flk';c.setAttribute('aria-hidden','true');host.prepend(c);
+ const x=c.getContext('2d'),S=14,D=3;let w=0,h=0,cells=[],on=false,last=0,col=['#ff4a24','#2fd3e6'];
+ const size=()=>{const r=host.getBoundingClientRect(),p=Math.min(2,devicePixelRatio||1);w=r.width;h=r.height;c.width=w*p;c.height=h*p;x.setTransform(p,0,0,p,0,0);cells=[];for(let i=0;i<w/S;i++)for(let j=0;j<h/S;j++)cells.push([i*S+5,j*S+5,Math.random()*.3,Math.random()<.12?1:0]);draw()};
+ const draw=()=>{x.clearRect(0,0,w,h);for(const k of cells){x.globalAlpha=k[2];x.fillStyle=col[k[3]];x.fillRect(k[0],k[1],D,D)}};
+ const loop=t=>{if(!on)return;if(t-last>90){last=t;for(let n=0;n<cells.length*.04;n++){const k=cells[(Math.random()*cells.length)|0];k[2]=Math.random()<.08?.85:Math.random()*.25}draw()}requestAnimationFrame(loop)};
+ new ResizeObserver(size).observe(host);
+ if(!reduce)new IntersectionObserver(e=>{on=e[0].isIntersecting&&!document.hidden;if(on)requestAnimationFrame(loop)}).observe(host)});
+/* smooth scroll, unless the page already started Lenis */
+if(!reduce&&window.Lenis&&!root.classList.contains('lenis')){const l=new Lenis({lerp:.1});window.__lenis=l;
+ if(window.gsap&&window.ScrollTrigger){l.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>l.raf(t*1000));gsap.ticker.lagSmoothing(0)}else{const r=t=>{l.raf(t);requestAnimationFrame(r)};requestAnimationFrame(r)}}
+})();

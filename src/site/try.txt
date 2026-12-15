@@ -1,0 +1,83 @@
+{
+const D=/*@D*/;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const G=!!(window.gsap&&window.ScrollTrigger)&&!reduce;if(G)gsap.registerPlugin(ScrollTrigger);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const kt=n=>n>=1000?(n/1000).toFixed(n<10000?1:0).replace(/\.0$/,'')+'k':String(n);
+const seen=(el,fn,t=.3)=>{const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){io.disconnect();fn()}},{threshold:t});io.observe(el)};
+const memo=new Map();
+const route=(task,limit=10)=>{const k=limit+'|'+task.trim().toLowerCase();if(!memo.has(k))memo.set(k,fetch('/api/public/route?limit='+limit+'&task='+encodeURIComponent(task)).then(r=>r.json()).then(j=>j.picks||[]).catch(()=>[]));return memo.get(k)};
+
+/* 1 console: split-flap results + odometer */
+let N=6,rid=0;const odo=$('#odo');
+const setOdo=v=>{const s=Number(v).toLocaleString('en-US').padStart(6,' ');odo.setAttribute('aria-label',s.trim()+' tokens');odo.innerHTML=[...s].map(ch=>ch===' '?'<span style="width:.6em"></span>':ch===','?'<b style="display:inline-block;width:.35em">,</b>':`<span style="transform:translateY(-${ch*1.4}em)">${[...'0123456789'].map(d=>`<i>${d}</i>`).join('')}</span>`).join('')};setOdo(0);
+async function run(){const id=++rid,q=$('#q').value;if(!q.trim()){$('#out').innerHTML='<li class="empty">Type a task to see its picks.</li>';setOdo(0);return}
+ const all=await route(q,10);if(id!==rid)return;const p=all.slice(0,N);
+ $('#out').innerHTML=p.length?p.map((x,i)=>`<li class="${reduce?'':'flip'}" style="--i:${i}"><span class="r">${String(i+1).padStart(2,'0')}</span><span class="s"><a href="/store/skill/${encodeURIComponent(x.name)}" style="text-decoration:none">${esc(x.name)}</a> <em>${esc(x.branch||'')}</em></span><span class="t">${kt(x.tokens||0)}</span></li>`).join(''):'<li class="empty">No official skill matches those words. Try describing the problem.</li>';
+ requestAnimationFrame(()=>setOdo(p.reduce((a,x)=>a+(x.tokens||0),0)));eqRender(all)}
+let qt;$('#q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(run,180)});
+$$('#chips .chip').forEach(b=>b.addEventListener('click',()=>{$('#q').value=b.textContent;run()}));
+$$('.step [data-d]').forEach(b=>b.addEventListener('click',()=>{N=Math.min(10,Math.max(3,N+ +b.dataset.d));$('#n').textContent=N;run()}));
+
+/* 2 use cases: persona tabs, picks cascade in */
+const P=[['Frontend','web-design','You ship interfaces. Skills cover layout, motion, accessibility and the browser quirks that eat afternoons.',['fix layout shift when the web font loads','accessible modal with a focus trap','scroll animation that respects reduced motion']],
+ ['Backend and edge','systems-backend','You run APIs at the edge. Skills cover Workers, Durable Objects, auth and the security mistakes worth avoiding.',['rate limit a cloudflare worker api','websocket rooms with durable objects','protect an api from ssrf']],
+ ['Data','databases-data','You own the tables. Skills cover Postgres, SQLite at the edge, migrations and query plans.',['slow joins under row-level security','zero downtime postgres migration','indexes for a multi-tenant table']],
+ ['Game dev','game-arch','You build games. Skills cover game loops, state machines, saves and engine structure.',['enemy ai with a state machine','fixed timestep game loop','save system for a godot game']],
+ ['3D and graphics','3d-forma','You make things in three dimensions. Skills cover modelling for the web, scenes and performance.',['optimize a three.js scene','low poly model for the web','lighting a product render']],
+ ['Mobile','mobile-crossplatform','You ship to phones. Skills cover cross-platform apps, offline data and store releases.',['offline sync in a react native app','deep links on ios and android','reduce app startup time']],
+ ['Design','graphic-design','You set the look. Skills cover type, colour, layout and making a page not look generic.',['type scale for a dense dashboard','colour palette with accessible contrast','landing page that does not look generic']],
+ ['Docs and writing','docs-writing','You explain things. Skills cover READMEs, API references, changelogs and plain language.',['a readme people finish reading','api reference from an openapi file','changelog entries users can scan']]];
+let pi=0;const tabs=$('#ptabs');
+tabs.innerHTML=P.map((p,i)=>{const b=D.branches.find(x=>x[0]===p[1]);return `<button role="tab" type="button" id="pt${i}" aria-selected="${i===0}" tabindex="${i===0?0:-1}">${p[0]}<small>${b?b[2]+' skills':''}</small></button>`}).join('');
+async function ucRun(task){$$('#uct .chip').forEach(c=>c.setAttribute('aria-pressed',c.textContent===task));const l=$('#ucl');const p=(await route(task,10)).slice(0,5);
+ l.innerHTML=p.length?p.map((x,i)=>`<li style="--i:${i}"><span class="led" style="--c:${i?'var(--cy)':'var(--or)'}"></span><span>${esc(x.name)} <em>${esc(x.branch||'')}</em></span><span class="t">${kt(x.tokens||0)}</span><p>${esc(x.summary||'')}</p></li>`).join(''):'<li style="--i:0">No match yet for this task.</li>'}
+function pick(i){pi=i;$$('#ptabs [role=tab]').forEach((t,j)=>{t.setAttribute('aria-selected',j===i);t.tabIndex=j===i?0:-1});const p=P[i];$('#ucd').textContent=p[2];
+ $('#uct').innerHTML=p[3].map(t=>`<button class="chip" type="button">${esc(t)}</button>`).join('');$$('#uct .chip').forEach(c=>c.addEventListener('click',()=>ucRun(c.textContent)));ucRun(p[3][0])}
+$$('#ptabs [role=tab]').forEach((t,i)=>{t.addEventListener('click',()=>pick(i));t.addEventListener('keydown',e=>{const d=/Down|Right/.test(e.key)?1:/Up|Left/.test(e.key)?-1:0;if(!d)return;e.preventDefault();const n=(pi+d+P.length)%P.length;pick(n);$('#pt'+n).focus()})});
+seen($('#ucp'),()=>pick(0),.1);
+
+/* 3 the count: equalizer columns at 3, 6 and 10 */
+const eq=$('#eq'),SEG=14;let eqMax=1;
+eq.innerHTML=[3,6,10].map(k=>`<div class="panel col${k===6?' mid':''}" data-k="${k}"><header><b>${k}</b><span>~0 tok</span></header><div class="meter">${'<i></i>'.repeat(SEG)}</div><ul></ul></div>`).join('');
+let eqP=[],eqShown=false;
+function eqRender(all){eqP=all;const tot=k=>all.slice(0,k).reduce((a,x)=>a+(x.tokens||0),0);eqMax=Math.max(1,tot(10));
+ $$('#eq .col').forEach(c=>{const k=+c.dataset.k,t=tot(k);c.querySelector('header span').textContent='~'+kt(t)+' tok';
+  c.querySelector('ul').innerHTML=all.slice(k===3?0:k===6?3:6,k).map(x=>`<li>+ ${esc(x.name)}</li>`).join('')||'<li>no more matches</li>';c.dataset.lv=Math.round(t/eqMax*SEG)});
+ if(eqShown||!G)eqFill(1)}
+function eqFill(p){$$('#eq .col').forEach(c=>{const lv=+c.dataset.lv||0;[...c.querySelectorAll('.meter i')].forEach((s,i)=>{s.classList.toggle('on',i<lv*p);s.classList.toggle('hot',i>=SEG-3)})})}
+if(G)ScrollTrigger.create({trigger:eq,start:'top 80%',end:'center 55%',scrub:true,onUpdate:s=>{eqShown=s.progress>.98;eqFill(s.progress)}});
+
+/* 4 agent view: words light up as the section scrolls past */
+(()=>{const task='Our signup page jumps when the web font loads. Fix it.';
+ const words=t=>t.split(' ').map(w=>`<span class="w">${esc(w)}</span>`).join(' ');
+ route('fix layout shift when the web font loads',3).then(p=>{const names=p.map(x=>x.name);
+  $('#chat').innerHTML=`<div class="msg u">${words(task)}</div>
+  <div class="call"><b>route_skills</b>({ task: "layout shift when the web font loads", limit: 3 })<br>→ ${names.length?names.map(esc).join(', '):'the top three skills for the task'}</div>
+  <div class="call"><b>load_skill</b>({ name: "${esc(names[0]||'…')}" })<br>→ ~${kt(p[0]?p[0].tokens:0)} tokens of rules, read into context</div>
+  <div class="msg a">${words('The jump is a layout shift from the font swap. I set size-adjust on a matched fallback face, preload the one weight the hero uses, and reserve the line height so nothing moves. That is three changes in your CSS and one link tag. Want me to apply them?')}</div>`;
+  const ws=$$('#chat .w');if(!G){ws.forEach(w=>w.classList.add('lit'));return}
+  ScrollTrigger.create({trigger:'#agent',start:'top 70%',end:'bottom 70%',scrub:true,onUpdate:s=>{const n=Math.round(s.progress*ws.length*1.15);ws.forEach((w,i)=>w.classList.toggle('lit',i<n))}});ScrollTrigger.refresh()})})();
+
+/* 5 mix builder */
+(()=>{const sel=new Set(['web-design','systems-backend']);$('#bsel').innerHTML=D.branches.map(b=>`<label><input type="checkbox" value="${esc(b[0])}"${sel.has(b[0])?' checked':''}><span>${esc(b[0])}</span></label>`).join('');
+ const order=[];D.branches.forEach(b=>sel.has(b[0])&&order.push(b[0]));
+ const draw=()=>{const u=$('#murl');u.innerHTML=order.length?`${esc(D.origin)}/mcp/<b>${esc(order[0])}</b>${order.length>1?`?mix=<i>${order.slice(1).map(esc).join(',')}</i>`:''}`:`${esc(D.origin)}/mcp/<b>all</b>`};
+ $$('#bsel input').forEach(i=>i.addEventListener('change',()=>{const v=i.value,k=order.indexOf(v);i.checked?k<0&&order.push(v):k>=0&&order.splice(k,1);draw()}));draw();
+ $('#mcopy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText($('#murl').textContent);b.textContent='Copied'}catch(_){b.textContent='Select to copy'}setTimeout(()=>b.textContent='Copy',1600)})})();
+
+/* 6 clients */
+(()=>{const C=[['Claude Code','claude mcp add --transport http'],['Claude app','Settings › Connectors › custom'],['Cursor','.cursor/mcp.json'],['VS Code','.vscode/mcp.json'],['Windsurf','mcp_config.json, serverUrl'],['OpenCode','opencode.json, type remote'],['Cline','MCP servers › remote'],['Any model','POST /v1/tools, OpenAI-style']];
+ const el=$('#ides');el.innerHTML=C.map((c,i)=>`<div class="panel ide" data-spot style="--i:${i}"><h3><span class="led"></span>${esc(c[0])}</h3><p>${esc(c[1])}</p></div>`).join('');seen(el,()=>el.classList.add('on'))})();
+
+/* 7 phrasing: vague vs specific, live scores */
+(()=>{const PR=[['postgres','slow joins under row-level security on postgres'],['animation','scroll animation that respects reduced motion'],['worker','rate limit a cloudflare worker api'],['readme','a readme people finish reading']];
+ $('#pairs').innerHTML=PR.map((p,i)=>`<button class="chip" type="button" aria-pressed="${i===0}">${esc(p[0])}</button>`).join('');
+ const bars=(el,p,max,c)=>{el.innerHTML=p.slice(0,4).map(x=>`<div><span>${esc(x.name)}</span><em>${Math.round(x.score)}</em><i style="--w:${Math.max(4,x.score/max*100).toFixed(1)}%;--c:${c}"></i></div>`).join('')||'<div><span>no match</span></div>'};
+ const show=async i=>{$$('#pairs .chip').forEach((c,j)=>c.setAttribute('aria-pressed',j===i));const [w,g]=PR[i];$('#pw').textContent=w;$('#pg').textContent=g;
+  const [a,b]=await Promise.all([route(w,4),route(g,4)]);const max=Math.max(1,...a.map(x=>x.score),...b.map(x=>x.score));bars($('#sw'),a,max,'var(--am)');bars($('#sg'),b,max,'var(--cy)')};
+ $$('#pairs .chip').forEach((c,i)=>c.addEventListener('click',()=>show(i)));seen($('#ph'),()=>{show(0);$('#ph').classList.add('on')},.2)})();
+
+run();addEventListener('load',()=>G&&ScrollTrigger.refresh());
+}

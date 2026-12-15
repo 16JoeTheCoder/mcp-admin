@@ -1,5 +1,15 @@
 # Decisions
 
+## 2026-12-15 · Phase 3: longer pages, shared FX, no /connect
+- `/connect` is gone as a page: it 301s to `/docs#d-cli`. Connecting a client belongs after sign-up; docs, landing and /try still list the clients (Claude Code, Cursor, VS Code, Windsurf, Claude app, any HTTP client).
+- Public CTAs say "Get started" and go to `/docs`. "Sign in" still goes to `/admin`.
+- One shared FX layer (`src/site/fx.css`, `src/site/fx.txt`, wired by `src/site/shell.ts`): code-glyph field + blooms + grain behind every hero, scroll meter, spotlight cards, border beam, heading scramble, number tickers, LED flicker grid on CTA plates, Lenis. All of it stops under `prefers-reduced-motion`; canvases pause off-screen.
+- /how and /try are new templates (`src/site/how.*`, `src/site/try.*`) on that shell instead of the old single `pages.html`. Each section type and animation is used once across the site.
+- Store skills are cards: one hue per branch, one of four band patterns per family of branches, so similar skills share a design in different colours. Filters: branch chips, size segment, sort. `?branch=<slug>` deep-links a branch (used by /how and the docs branch table).
+- Counts on /how and /docs come from D1 and `MODULE_TEMPLATES` (22 entries: 9 keyless, 12 BYOK, 1 legacy), never hard-coded. `publicPage` now takes the catalogue for that.
+- Source link: `REPO_URL` in `src/site/shell.ts` points at github.com/16JoeTheCoder/mcp-admin. The brief named a public `mcp-engine` repo, which was not found; change that one line if it moves.
+- DESIGN notes for this phase: `docs/design/PHASE3.md` (35 lines).
+
 ## 2026-12-15 · Phase 2 code pass (design v2 + connectors + official catalogue)
 The mission assumed a multi-tenant SaaS (workspaces, accounts, store submissions, studio, review queue). This Worker is single-tenant, so:
 - Pages served: /how /try /connect /store /store/skill/:slug /docs /blog /blog/:slug /privacy /security /terms, ported from `moduskill/phase2/pages/*` with live D1 data. Not served (need accounts): sign-in/up/welcome, profile /u/:handle, dashboard first-run, studio, admin review queue. "Sign in" links go to /admin; "Sign up" to /connect.

@@ -1,0 +1,191 @@
+<style>
+section{padding:88px 0;position:relative}
+.kick{font:500 13px var(--f-mono);color:var(--ink-2);display:flex;gap:10px;align-items:center}
+.kick b{color:var(--or-ink);font-weight:500}
+.sub{color:var(--ink-2);max-width:58ch;margin-top:14px}
+/* 1 console */
+.hero{min-height:calc(100svh - var(--bar));display:flex;align-items:center;padding:56px 0}
+.hero h1{font-size:clamp(36px,5vw,62px);max-width:16ch;margin-top:14px}
+.cmd{margin-top:32px;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px}
+.in{display:flex;align-items:center;gap:10px;padding:0 14px;background:color-mix(in srgb,var(--recess) 88%,transparent)}
+.in span{font:500 18px var(--f-mono);color:var(--or-ink)}
+.in input{flex:1;border:0;background:none;color:var(--ink);font:400 16px var(--f-mono);min-height:54px;outline:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{font:500 13px var(--f-mono);color:var(--ink-2);background:color-mix(in srgb,var(--bg) 70%,transparent);border:1px solid var(--line);border-radius:99px;padding:0 12px;min-height:44px;cursor:pointer;transition:color var(--d),border-color var(--d)}
+.chip:hover,.chip[aria-pressed=true]{color:var(--ink);border-color:var(--line-hi)}
+.step{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;margin-top:12px;background:color-mix(in srgb,var(--recess) 88%,transparent)}
+.step .ctl{display:flex;align-items:center;gap:6px}
+.step button{width:40px;height:40px;border-radius:6px;border:1px solid var(--line-hi);background:var(--panel-2);color:var(--ink);font:500 18px var(--f-mono);cursor:pointer}
+.step output{font:500 20px var(--f-mono);width:2ch;text-align:center}
+.res{padding:8px 0;background:color-mix(in srgb,var(--panel) 90%,transparent);backdrop-filter:blur(6px)}
+.res ol{list-style:none;margin:0;padding:0;min-height:200px}
+.res li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 16px;border-bottom:1px solid var(--line);font:400 14px var(--f-mono);transform-origin:50% 0}
+.res li .r{color:var(--ink-2)}.res li .s{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.res li .s em{font-style:normal;color:var(--ink-2)}.res li .t{color:var(--ink-2)}
+.res li:first-child .r{color:var(--or-ink)}
+.res li.flip{animation:flap .42s var(--ease) both;animation-delay:calc(var(--i)*55ms)}
+@keyframes flap{0%{transform:perspective(400px) rotateX(-90deg);opacity:0}60%{transform:perspective(400px) rotateX(12deg);opacity:1}100%{transform:none}}
+.res .empty{padding:14px 16px;color:var(--ink-2);font-size:15px}
+.tot{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;font:500 14px var(--f-mono);color:var(--ink-2)}
+.odo{display:inline-flex;height:1.4em;overflow:hidden;color:var(--cy);font:500 22px/1.4 var(--f-mono)}
+.odo span{display:flex;flex-direction:column;transition:transform .6s var(--ease)}.odo i{font-style:normal}
+@media(max-width:860px){.cmd{grid-template-columns:minmax(0,1fr)}.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.chip{flex:none}.res ol{min-height:0}.res li{padding:7px 14px}}
+/* 2 use cases */
+.uc{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:40px;margin-top:30px;align-items:start}
+.ptabs{display:grid;gap:4px;position:relative}
+.ptabs button{appearance:none;cursor:pointer;text-align:left;background:none;border:1px solid transparent;border-radius:8px;padding:12px 14px;color:var(--ink-2);font:600 16px var(--f-ui);font-stretch:106%;display:flex;justify-content:space-between;align-items:center;transition:color var(--d),background-color var(--d),border-color var(--d)}
+.ptabs button small{font:500 12px var(--f-mono)}
+.ptabs button[aria-selected=true]{color:var(--ink);background:var(--panel);border-color:var(--line)}
+.ptabs button[aria-selected=true] small{color:var(--or-ink)}
+.ucp{padding:22px;display:grid;gap:16px}
+.ucp>p{color:var(--ink-2)}
+.tasks{display:flex;flex-wrap:wrap;gap:8px}.tasks .chip{white-space:normal;text-align:left;max-width:100%}
+.cascade{list-style:none;margin:0;padding:0;display:grid;gap:8px;min-height:236px;align-content:start}
+.cascade li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;border-radius:8px;background:var(--recess);border:1px solid var(--line);font:400 14px var(--f-mono);animation:drop .45s var(--ease) both;animation-delay:calc(var(--i)*90ms)}
+.cascade li em{font-style:normal;color:var(--ink-2)}.cascade li .t{color:var(--ink-2)}
+.cascade li p{grid-column:2/-1;font:400 13px var(--f-ui);color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes drop{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+@media(max-width:860px){.uc{grid-template-columns:minmax(0,1fr);gap:14px}.ptabs{display:flex;overflow-x:auto;gap:6px;padding-bottom:4px}.ptabs button{flex:none;border-color:var(--line);border-radius:99px;padding:0 14px;min-height:44px}.ptabs button small{display:none}.ucp{padding:16px}.cascade{min-height:0}.cascade li p{display:none}}
+/* 3 dial compare */
+.eq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:30px}
+.col{padding:18px;display:grid;grid-template-rows:auto 220px auto;gap:14px}
+.col header{display:flex;justify-content:space-between;align-items:baseline}
+.col header b{font:500 28px var(--f-mono)}
+.col header span{font:500 13px var(--f-mono);color:var(--ink-2)}
+.meter{position:relative;border-radius:6px;background:var(--recess);border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column-reverse;gap:3px;padding:6px}
+.meter i{display:block;height:14px;border-radius:2px;background:var(--line);transition:background-color .2s}
+.meter i.on{background:var(--cy)}.meter i.on.hot{background:var(--or)}
+.col ul{list-style:none;margin:0;padding:0;font:400 13px var(--f-mono);color:var(--ink-2);display:grid;gap:4px}
+.col ul li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.col.mid{border-color:var(--line-hi)}
+@media(max-width:860px){.eq{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.col{padding:10px;grid-template-rows:auto 160px auto}.col header{display:grid}.col header b{font-size:20px}.col ul{display:none}.meter i{height:9px}}
+/* 4 agent view */
+.chat{max-width:760px;margin-top:30px;display:grid;gap:12px}
+.msg{padding:14px 18px;border-radius:10px;font-size:17px;line-height:1.6}
+.msg.u{justify-self:end;background:var(--panel-2);border:1px solid var(--line);max-width:80%}
+.msg.a{border:1px solid var(--line);background:var(--panel)}
+.msg .w{opacity:.18;transition:opacity .2s}
+.msg .w.lit{opacity:1}
+.call{font:400 13.5px/1.7 var(--f-mono);padding:12px 16px;border-left:3px solid var(--cy);background:var(--recess);border-radius:0 6px 6px 0;color:var(--ink-2)}
+.call b{color:var(--cy);font-weight:500}
+/* 5 mix */
+.mix{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px;align-items:center;margin-top:30px}
+.bsel{display:flex;flex-wrap:wrap;gap:8px}
+.bsel label{cursor:pointer}
+.bsel input{position:absolute;opacity:0;pointer-events:none}
+.bsel span{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:99px;font:500 14px var(--f-mono);color:var(--ink-2);transition:color var(--d),border-color var(--d),background-color var(--d)}
+.bsel span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--line-hi)}
+.bsel input:checked+span{color:var(--ink);border-color:var(--cy);background:color-mix(in srgb,var(--cy) 10%,transparent)}
+.bsel input:checked+span::before{background:var(--cy);box-shadow:0 0 8px var(--cy)}
+.bsel input:focus-visible+span{outline:2px solid var(--cy);outline-offset:3px}
+.url{padding:18px;display:grid;gap:12px}
+.url code{font:500 15px/1.6 var(--f-mono);overflow-wrap:anywhere}
+.url code b{color:var(--cy);font-weight:500}.url code i{font-style:normal;color:var(--or-ink)}
+@media(max-width:860px){.mix{grid-template-columns:minmax(0,1fr);gap:18px}}
+/* 6 ides */
+.ides{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:30px}
+.ide{padding:18px 16px 16px;display:grid;gap:6px;align-content:start;min-height:120px;position:relative;overflow:visible}
+.ide::before{content:"";position:absolute;left:24px;top:-20px;width:2px;height:20px;background:var(--cy);transform-origin:50% 0;transform:scaleY(0);transition:transform .5s var(--ease);transition-delay:calc(var(--i)*70ms)}
+.ides.on .ide::before{transform:none}
+.ide h3{font-size:17px;display:flex;align-items:center;gap:8px}
+.ide p{font:400 13px var(--f-mono);color:var(--ink-2);overflow-wrap:anywhere}
+@media(max-width:860px){.ides{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ide{min-height:0;padding:12px}.ide::before{display:none}}
+/* 7 phrasing */
+.ph{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:26px}
+.side{padding:20px;display:grid;gap:12px;align-content:start;clip-path:inset(0 100% 0 0);transition:clip-path .9s var(--ease)}
+.ph.on .side{clip-path:inset(0 0 0 0)}.ph.on .side+.side{transition-delay:.25s}
+.side .q{font:500 15px var(--f-mono);padding:10px 12px;border-radius:6px;background:var(--recess);border:1px solid var(--line)}
+.side.weak .lab{color:var(--am)}.side.good .lab{color:var(--cy)}
+.lab{font:500 12px var(--f-mono)}
+.sc{display:grid;gap:8px}
+.sc div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font:400 13px var(--f-mono)}
+.sc div span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc div em{font-style:normal;color:var(--ink-2)}
+.sc div i{grid-column:1/-1;height:6px;border-radius:3px;background:var(--recess);overflow:hidden}
+.sc div i::after{content:"";display:block;height:100%;width:var(--w);background:var(--c);transition:width .6s var(--ease)}
+.pairs{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+@media(max-width:860px){.ph{grid-template-columns:minmax(0,1fr);gap:10px}.side{padding:14px}}
+.band{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px;padding:36px}
+.band>*{position:relative}
+@media(prefers-reduced-motion:reduce){.res li.flip,.cascade li{animation:none}.side{clip-path:none}.msg .w{opacity:1}.ide::before{transform:none}}
+</style>
+<main>
+<section class="hero amb-host">
+ {{AMB}}
+ <div class="frame">
+  <p class="kick"><span class="led"></span>Try it <b>/ live router, no sign-in</b></p>
+  <h1>Type a task. See which skills it loads.</h1>
+  <p class="lede">This box calls the same scorer your agent uses, against the {{N}} official skills. Change the count to see what more skills would cost.</p>
+  <div class="cmd">
+   <div>
+    <label class="recess in"><span aria-hidden="true">›</span><input id="q" value="add row-level security to postgres" aria-label="Task" autocomplete="off"></label>
+    <div class="chips" id="chips"><button class="chip" type="button">fix layout shift when fonts load</button><button class="chip" type="button">cloudflare worker with d1</button><button class="chip" type="button">enemy ai state machine</button><button class="chip" type="button">landing page that doesn't look generic</button></div>
+    <div class="recess step"><span class="small" style="font-size:15px">Skills to load</span><div class="ctl"><button type="button" data-d="-1" aria-label="Fewer">−</button><output id="n">6</output><button type="button" data-d="1" aria-label="More">+</button></div></div>
+   </div>
+   <div class="panel res" aria-live="polite"><ol id="out"></ol><div class="tot"><span>tokens loaded</span><span class="odo" id="odo"></span></div></div>
+  </div>
+ </div>
+</section>
+
+<section>
+ <div class="frame">
+  <p class="kick">01 <b>/ use cases</b></p>
+  <h2>Same endpoint, very different days.</h2>
+  <p class="sub">Pick the kind of work you do. Each task below runs through the live router.</p>
+  <div class="uc">
+   <div class="ptabs" role="tablist" aria-label="Kinds of work" id="ptabs"></div>
+   <div class="panel ucp" role="tabpanel" id="ucp"><p id="ucd"></p><div class="tasks" id="uct"></div><ol class="cascade" id="ucl" aria-live="polite"></ol></div>
+  </div>
+ </div>
+</section>
+
+<section>
+ <div class="frame">
+  <p class="kick">02 <b>/ the count</b></p>
+  <h2>Three, six or ten skills for the same task.</h2>
+  <p class="sub">Uses the task in the box at the top. Six is the default; most tasks don't need more than eight.</p>
+  <div class="eq" id="eq"></div>
+ </div>
+</section>
+
+<section id="agent">
+ <div class="frame">
+  <p class="kick">03 <b>/ in your client</b></p>
+  <h2>What your agent actually does.</h2>
+  <div class="chat" id="chat"></div>
+ </div>
+</section>
+
+<section>
+ <div class="frame">
+  <p class="kick">04 <b>/ mix branches</b></p>
+  <h2>Widen the pool for one connection.</h2>
+  <div class="mix">
+   <div><p class="sub" style="margin-top:0">A task that spans two areas can draw from both. Pick branches; the first is the endpoint, the rest go in <code>?mix=</code>. Pick none for <code>/mcp/all</code>.</p><div class="bsel" id="bsel" style="margin-top:18px"></div></div>
+   <div class="panel url"><span class="small mono">endpoint</span><code id="murl"></code><div class="row"><button class="btn sm" type="button" id="mcopy">Copy</button><span class="small">You get your key after you sign in.</span></div></div>
+  </div>
+ </div>
+</section>
+
+<section>
+ <div class="frame">
+  <p class="kick">05 <b>/ clients</b></p>
+  <h2>Works where you already code.</h2>
+  <p class="sub">Any client that speaks MCP over Streamable HTTP takes the same URL. You get your endpoint after you sign up; the docs have the exact config for each.</p>
+  <div class="ides" id="ides"></div>
+ </div>
+</section>
+
+<section>
+ <div class="frame">
+  <p class="kick">06 <b>/ phrasing</b></p>
+  <h2>Describe the problem, not the tool.</h2>
+  <p class="sub">The scorer rewards rare, specific words. One word matches everything a little; a sentence matches the right skill a lot.</p>
+  <div class="pairs" id="pairs"></div>
+  <div class="ph" id="ph"><div class="panel side weak"><span class="lab">vague</span><span class="q" id="pw"></span><div class="sc" id="sw"></div></div><div class="panel side good"><span class="lab">specific</span><span class="q" id="pg"></span><div class="sc" id="sg"></div></div></div>
+ </div>
+</section>
+
+<section style="padding-top:24px">
+ <div class="frame"><div class="plate band" data-flicker><span class="grain"></span><h2>Like the picks? Plug it into your client.</h2><div class="row"><a class="btn go beam" href="/docs">Get started</a><a class="btn" href="/store">Browse the store</a></div></div></div>
+</section>
+</main>

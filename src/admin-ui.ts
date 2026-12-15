@@ -1,6 +1,7 @@
 import htmlRaw from './ui/admin.html';
 import landingRaw from './ui/landing.html';
 import tokensRaw from './ui/tokens.css';
+import { AMB, FX_HEAD, FX_TAIL, REPO_URL } from './site/shell';
 
 const html = htmlRaw.replace(/\r\n/g, '\n');
 const landingHtml = landingRaw.replace(/\r\n/g, '\n');
@@ -21,13 +22,18 @@ const themed = (h: string, before: string) =>
     .replace(before, THEME_TOGGLE + before)
     .replace('</body>', `${THEME_SCRIPT}</body>`);
 const adminThemed = themed(html, '<button class="btn primary sm" id="open-connect"');
-const landingThemed = themed(landingHtml, '<a class="btn go sm" href="/connect">');
+// Landing also gets the shared Phase 3 FX: code-glyph hero layer, scroll meter, spotlight, border beam.
+const landingThemed = themed(landingHtml, '<a class="btn go sm" href="/docs">')
+  .replace('</head>', `${FX_HEAD}</head>`)
+  .replace('{{AMB}}', AMB)
+  .replace('</body>', `${FX_TAIL}</body>`);
 
 // Landing for / (ModuSkill). Placeholders are filled per request; skill count comes from D1.
 export const landingPage = (origin: string, skills: number) => {
   const host = origin.replace(/^https?:\/\//, '');
   return landingThemed
     .replaceAll('{{ORIGIN}}', origin)
+    .replaceAll('{{REPO}}', REPO_URL)
     .replaceAll('{{HOST}}', host)
     .replaceAll('{{SKILLS_N}}', String(skills))
     .replaceAll('{{SKILLS}}', skills.toLocaleString('en-US'));

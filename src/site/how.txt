@@ -1,0 +1,82 @@
+{
+const D=/*@D*/;D.picks=[];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const G=!!(window.gsap&&window.ScrollTrigger)&&!reduce;if(G)gsap.registerPlugin(ScrollTrigger);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const kt=n=>n>=1000?(n/1000).toFixed(n<10000?1:0).replace(/\.0$/,'')+'k':String(n);
+const seen=(el,fn,t=.35)=>{const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){io.disconnect();fn()}},{threshold:t});io.observe(el)};
+
+/* architecture: built for the width, wires draw on scroll, packets run while visible */
+(()=>{const svg=$('#arch');let mode='',pk=[],raf=0,vis=false;
+ const C=['Claude Code','Cursor','VS Code','Claude app','Any HTTP client'];
+ const R=[['D1','skills, branches, modules','cy'],['KV','OAuth tokens, login limits','cy'],['Durable Object','browser session state','cy'],['Browser Rendering','headless Chrome, your account','am'],['MCP modules',D.nm+' opt-in servers','am']];
+ const box=(b,cls='')=>`<g class="nd ${cls}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="6"/><text x="${b.x+12}" y="${b.y+(b.s?22:b.h/2+5)}">${esc(b.t)}</text>${b.s?`<text class="s" x="${b.x+12}" y="${b.y+40}">${esc(b.s)}</text>`:''}</g>`;
+ function build(){const v=svg.parentElement.clientWidth<720?'v':'h';if(v===mode)return;mode=v;let W,H,cl,rt,wk,P=[];
+  if(v==='h'){W=1000;H=452;cl=C.map((t,i)=>({x:8,y:20+i*86,w:180,h:52,t}));rt=R.map((r,i)=>({x:770,y:20+i*86,w:222,h:56,t:r[0],s:r[1],c:r[2]}));wk={x:330,y:14,w:330,h:424};
+   cl.forEach(b=>P.push([`M${b.x+b.w} ${b.y+26} C ${b.x+b.w+80} ${b.y+26}, ${wk.x-80} ${wk.y+wk.h/2}, ${wk.x} ${wk.y+wk.h/2}`,'or']));
+   rt.forEach(b=>P.push([`M${wk.x+wk.w} ${wk.y+wk.h/2} C ${wk.x+wk.w+60} ${wk.y+wk.h/2}, ${b.x-60} ${b.y+28}, ${b.x} ${b.y+28}`,b.c]))}
+  else{W=400;H=700;cl=C.map((t,i)=>({x:i<3?4+i*132:70+(i-3)*132,y:i<3?4:62,w:126,h:46,t:t==='Any HTTP client'?'HTTP client':t}));wk={x:24,y:180,w:352,h:300};
+   rt=R.map((r,i)=>({x:i<3?4+i*132:70+(i-3)*132,y:i<3?584:644,w:126,h:46,t:r[0]==='Browser Rendering'?'Browser':r[0]==='Durable Object'?'Durable Obj.':r[0],c:r[2]}));
+   cl.forEach(b=>P.push([`M${b.x+b.w/2} ${b.y+b.h} C ${b.x+b.w/2} ${b.y+b.h+50}, ${W/2} ${wk.y-50}, ${W/2} ${wk.y}`,'or']));
+   rt.forEach(b=>P.push([`M${W/2} ${wk.y+wk.h} C ${W/2} ${wk.y+wk.h+50}, ${b.x+b.w/2} ${b.y-50}, ${b.x+b.w/2} ${b.y}`,b.c]))}
+  const L=[['auth','bearer token, OAuth 2.1 + PKCE'],['gateway','initialize, tools/list, tools/call'],['router','route_skills, list_skills, load_skill'],['upstream','network guard, timeouts, cooldown']];
+  const lh=(wk.h-70)/L.length;
+  let g=`<g>${P.map(p=>`<path class="wire" d="${p[0]}"/>`).join('')}</g><g>${P.map(p=>`<path class="lit" d="${p[0]}" stroke="var(--${p[1]==='or'?'or':p[1]==='am'?'am':'cy'})"/>`).join('')}</g><g id="pk"></g>`;
+  g+=`<g class="nd w"><rect x="${wk.x}" y="${wk.y}" width="${wk.w}" height="${wk.h}" rx="10"/></g><text x="${wk.x+16}" y="${wk.y+30}" style="font-weight:500">ModuSkill Worker</text><text class="s" x="${wk.x+wk.w-16}" y="${wk.y+30}" text-anchor="end">Hono · TypeScript</text>`;
+  L.forEach((l,i)=>{const y=wk.y+50+i*lh;g+=`<g class="nd"><rect x="${wk.x+14}" y="${y}" width="${wk.w-28}" height="${lh-10}" rx="5"/><text x="${wk.x+28}" y="${y+(lh-10)/2-3}">${l[0]}</text><text class="s" x="${wk.x+28}" y="${y+(lh-10)/2+15}">${l[1]}</text></g>`});
+  g+=cl.map(b=>box(b)).join('')+rt.map(b=>box(b)).join('');
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+  const lits=[...svg.querySelectorAll('.lit')];lits.forEach(p=>{const l=p.getTotalLength();p.style.strokeDasharray=l;p.style.strokeDashoffset=G?l:0});
+  pk=lits.map((p,i)=>{const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r','4');c.setAttribute('fill',p.getAttribute('stroke'));svg.querySelector('#pk').appendChild(c);return{p,c,l:p.getTotalLength(),o:i*.17}});
+  if(G){ScrollTrigger.getById('arch')?.kill();gsap.to(lits,{strokeDashoffset:0,stagger:.06,ease:'none',scrollTrigger:{id:'arch',trigger:svg,start:'top 80%',end:'center 50%',scrub:1}})}}
+ const loop=now=>{raf=requestAnimationFrame(loop);const t=now/2600;pk.forEach(k=>{const f=(t+k.o)%1;const q=k.p.getPointAtLength(f*k.l);k.c.setAttribute('cx',q.x);k.c.setAttribute('cy',q.y);k.c.style.opacity=Math.min(1,Math.sin(f*Math.PI)*2)*(parseFloat(getComputedStyle(k.p).strokeDashoffset)<1?1:0)})};
+ build();new ResizeObserver(build).observe(svg.parentElement);
+ if(!reduce)new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis&&!raf)raf=requestAnimationFrame(loop);if(!vis){cancelAnimationFrame(raf);raf=0}}).observe(svg)})();
+
+/* lifecycle: four JSON-RPC exchanges, typed as the section scrolls; step 3 and 4 use the live router */
+(()=>{const tx=$('#tx'),lis=$$('#steps li'),task='add row-level security to my postgres tables';let cur=-1,tt=0;
+ const S=(c,t)=>[c,t],nl='\n';
+ const steps=[
+  ()=>[S('c','// client → hub'),S('',nl),S('ar','→ '),S('','{"method":'),S('s','"initialize"'),S('',', "params": {"protocolVersion": '),S('s','"2025-11-25"'),S('','}}'+nl+nl),S('c','// hub → client'),S('',nl),S('ar','← '),S('','{"serverInfo": {"name": '),S('s','"mcp-hub"'),S('',', "version": '),S('s','"2.0.0"'),S('','},'+nl+'   "capabilities": {"tools": {}}}')],
+  ()=>[S('ar','→ '),S('','{"method": '),S('s','"tools/list"'),S('','}'+nl+nl),S('ar','← '),S('','"tools": ['+nl),S('k','   route_skills'),S('c','   rank this branch for a task, limit 1 to 10'+nl),S('k','   list_skills'),S('c','    browse by name or pack'+nl),S('k','   load_skill'),S('c','     read one skill in full'+nl),S('','   …'),S('c',' plus module__tool for each module you added'+nl),S('',']')],
+  ()=>{const p=D.picks;return [S('ar','→ '),S('','{"method": '),S('s','"tools/call"'),S('',', "name": '),S('s','"route_skills"'),S('',','+nl+'   "arguments": {"task": '),S('s',JSON.stringify(task)),S('',', "limit": 6}}'+nl+nl),S('ar','← '),S('','picks'+nl),...(p.length?p.flatMap((x,i)=>[S('c','   '+String(i+1).padStart(2,'0')+'  '),S('k',x.name),S('c','  '+x.branch+' · ~'+kt(x.tokens)+' tokens'+nl)]):[S('c','   loading the live router…')])]},
+  ()=>{const p=D.picks[0];return [S('ar','→ '),S('','{"method": '),S('s','"tools/call"'),S('',', "name": '),S('s','"load_skill"'),S('',','+nl+'   "arguments": {"name": '),S('s',JSON.stringify(p?p.name:'…')),S('','}}'+nl+nl),S('ar','← '),S('','content'+nl),S('c',(D.head||'   reading the skill…'))]}];
+ const paint=(seg,upto)=>{let n=0,o='';for(const [c,t] of seg){if(n>=upto)break;const part=t.slice(0,upto-n);n+=t.length;o+=c?`<span class="${c}">${esc(part)}</span>`:esc(part)}return o};
+ function show(i,type=true){if(i===cur&&type)return;cur=i;lis.forEach((l,j)=>l.classList.toggle('on',j===i));clearTimeout(tt);const seg=steps[i](),len=seg.reduce((a,s)=>a+s[1].length,0);
+  if(!type||reduce){tx.innerHTML=paint(seg,len);return}let k=0;const st=()=>{k=Math.min(len,k+3);tx.innerHTML=paint(seg,k)+'<span class="caret"></span>';if(k<len)tt=setTimeout(st,14)};st()}
+ lis.forEach((l,j)=>{l.style.cursor='pointer';l.addEventListener('click',()=>show(j))});
+ fetch('/api/public/route?limit=6&task='+encodeURIComponent(task)).then(r=>r.json()).then(j=>{D.picks=j.picks||[];const f=D.picks[0];if(cur===2)show(2,false);
+  return f&&fetch('/api/public/skill/'+encodeURIComponent(f.name)).then(r=>r.json()).then(s=>{D.head=String(s.content_md||'').split('\n').filter(x=>x.trim()&&!/^---$/.test(x.trim())).slice(0,7).map(x=>'   '+x.slice(0,70)).join('\n')+'\n   …';if(cur===3)show(3,false)})}).catch(()=>{});
+ if(reduce){tx.innerHTML=[0,1,2,3].map(i=>{const s=steps[i]();return paint(s,1e9)}).join('\n\n');lis.forEach(l=>l.classList.add('on'));return}
+ if(G)ScrollTrigger.create({trigger:'#life',pin:true,start:'top top',end:'+=240%',onUpdate:s=>show(Math.min(3,Math.floor(s.progress*4)))});
+ seen($('#life'),()=>{show(0);if(!G){let i=0;setInterval(()=>show(i=(i+1)%4),6000)}})})();
+
+/* scorer bars grow with scroll */
+if(G)gsap.fromTo('#wts .wt',{'--g':0},{'--g':1,stagger:.12,ease:'none',scrollTrigger:{trigger:'#wts',start:'top 85%',end:'bottom 65%',scrub:1}});
+
+/* context budget dial */
+(()=>{const s=$('#dial');let g='';for(let i=0;i<=20;i++){const a=(-60+i*6)*Math.PI/180,r1=150,r2=i%5?162:172;g+=`<line x1="${200+r1*Math.sin(a)}" y1="${200-r1*Math.cos(a)}" x2="${200+r2*Math.sin(a)}" y2="${200-r2*Math.cos(a)}" stroke="${i>14?'var(--red)':'currentColor'}" stroke-opacity="${i>14?1:.6}" stroke-width="${i%5?1.5:3}" stroke-linecap="round"/>`}
+ g+=`<text x="70" y="216" font-family="IBM Plex Mono" font-size="13" fill="currentColor">light</text><text x="300" y="216" font-family="IBM Plex Mono" font-size="13" fill="var(--red)">full</text><g class="needle"><line x1="200" y1="200" x2="200" y2="58" stroke="var(--or)" stroke-width="3" stroke-linecap="round"/></g><circle cx="200" cy="200" r="10" fill="var(--panel-2)" stroke="var(--line-hi)" stroke-width="2"/>`;s.innerHTML=g;
+ seen($('#vu'),()=>$('#vu').classList.add('on'),.5)})();
+
+/* branches: live, LEDs boot in sequence */
+$('#racks').innerHTML=D.branches.map((b,i)=>`<a class="panel br" data-spot href="/store?branch=${encodeURIComponent(b[0])}" style="--i:${i}"><span class="top"><span>${String(i+1).padStart(2,'0')}</span><span class="led"></span></span><h3>${esc(b[0])}</h3><p>${esc(b[1])}</p><span class="small mono">${b[2]} official · ~${kt(b[3])} tok</span></a>`).join('');
+seen($('#racks'),()=>$('#racks').classList.add('on'));
+
+/* module marquee (list repeated so the loop is seamless) */
+(()=>{const tag=m=>`<span class="tag"><span class="led" style="--c:${m[2]===0?'var(--cy)':m[2]===1?'var(--or)':'var(--am)'}"></span>${esc(m[0])}<small>${esc(m[1])}</small></span>`;
+ const h=Math.ceil(D.mods.length/2),a=D.mods.slice(0,h),b=D.mods.slice(h);
+ $('#mq1').innerHTML=(a.map(tag).join('')).repeat(2);$('#mq2').innerHTML=(b.map(tag).join('')).repeat(2);$('#mq2').style.setProperty('--dur','56s')})();
+
+/* security: six plates start stacked and fan out while the section is pinned */
+if(G){const wrap=$('#layers'),c=()=>{const r=wrap.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+ const d=(el,k)=>{const r=el.getBoundingClientRect(),m=c();return k?m[1]-(r.top+r.height/2):m[0]-(r.left+r.width/2)};
+ gsap.timeline({scrollTrigger:{trigger:'#sec',pin:true,start:'top top',end:'+=110%',scrub:1,invalidateOnRefresh:true}})
+  .from('.ly',{x:(i,el)=>d(el,0)+(i-2.5)*6,y:(i,el)=>d(el,1)+(i-2.5)*4,rotation:i=>(i-2.5)*4,ease:'power2.out',stagger:.03})}
+
+/* source tree */
+(()=>{const T=[[0,'src/','',1],[1,'index.ts','Routes, security headers, the public read-only API'],[1,'gateway.ts','MCP JSON-RPC, tools/list, tools/call and the route_skills scorer'],[1,'auth.ts','Bearer check, OAuth 2.1 with PKCE, console sign-in'],[1,'upstream.ts','Calls to module servers: network guard, timeouts, cooldown'],[1,'connectors.ts','Module registry and tool renaming to module__tool'],[1,'catalog/module-templates.ts',`The ${D.nm} opt-in modules`],[1,'site/','These pages, the store and the docs',1],[1,'ui/','Landing page and admin console',1],[0,'migrations/','D1 schema and the branch list',1],[0,'scripts/seed-official-catalog.mjs','Builds the official catalogue as SQL'],[0,'wrangler.jsonc','Bindings: D1, KV, Browser, Durable Object'],[0,'SETUP.md','Deploy, seed and roll back']];
+ const t=$('#tree');t.innerHTML=T.map((r,i)=>`<div class="${r[3]?'dir':''}" style="--i:${i};--d:${r[0]}"><span>${esc(r[1])}</span><em>${esc(r[2])}</em></div>`).join('');seen(t,()=>t.classList.add('on'),.2)})();
+addEventListener('load',()=>G&&ScrollTrigger.refresh());
+}
