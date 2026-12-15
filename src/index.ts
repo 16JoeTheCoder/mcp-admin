@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { adminApi } from './admin-api';
-import { adminAuth, checkBearer, isAdmin, oauth, sessionCookie, unauthorized } from './auth';
+import { adminAuth, checkBearer, origin, isAdmin, oauth, sessionCookie, unauthorized } from './auth';
 import { PlaywrightMCP } from './connectors';
 import { handleMcp, resolveBranches, scoreSkills } from './gateway';
 import { catalog, pagesPage, publicPage, sitemap, stats, storePage } from './site/pages';
@@ -19,6 +19,16 @@ app.use('*', async (c, next) => {
   c.header('referrer-policy', 'no-referrer');
 });
 
+// Humans on the legacy host go to the primary site. Agent/API surfaces and the admin console stay served here
+// (POST bodies and OAuth issuers must not move; /admin stays until Access covers moduskill.josefyang.com).
+const LEGACY_KEEP = /^\/(mcp|v1|oauth|authorize|token|register|\.well-known|admin|api|assets|healthz|llms\.txt|robots\.txt)(\/|$)/;
+app.use('*', async (c, next) => {
+  const u = new URL(c.req.url);
+  if (u.hostname === 'mcp.josefyang.com' && (c.req.method === 'GET' || c.req.method === 'HEAD') && !LEGACY_KEEP.test(u.pathname))
+    return c.redirect(`https://moduskill.josefyang.com${u.pathname}${u.search}`, 302);
+  await next();
+});
+
 // ModuSkill landing (moduskill.josefyang.com and mcp.josefyang.com). Links into /admin on PUBLIC_ORIGIN.
 app.get('/', async (c) => {
   const row = await c.env.DB.prepare('SELECT COUNT(*) AS n FROM skills')
@@ -29,7 +39,7 @@ app.get('/', async (c) => {
     'content-security-policy',
     "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'",
   );
-  return c.html(landingPage(c.env.PUBLIC_ORIGIN || new URL(c.req.url).origin, Number(row?.n) || 515));
+  return c.html(landingPage(origin(c.env, c.req.raw), Number(row?.n) || 515));
 });
 app.get('/assets/tokens.css', (c) => {
   c.header('content-type', 'text/css; charset=utf-8');
@@ -37,6 +47,11 @@ app.get('/assets/tokens.css', (c) => {
   return c.body(tokensCss);
 });
 app.get('/healthz', (c) => c.json({ ok: true }));
+app.get('/llms.txt', (c) => {
+  const o = origin(c.env, c.req.raw);
+  c.header('cache-control', 'public, max-age=3600');
+  return c.text(`# ModuSkill\n\n> Remote MCP hub: route a task to the best skills (route_skills, load_skill) plus connected tools, per branch.\n\n- MCP endpoint (all branches): ${o}/mcp/all\n- MCP endpoint (one branch): ${o}/mcp/<branch>\n- Auth: Authorization: Bearer <token>, or OAuth 2.1 (discovery: ${o}/.well-known/oauth-authorization-server)\n- OpenAI-style tools: ${o}/v1/tools\n- Docs: ${o}/docs\n- Setup: ${o}/connect\n- Skill catalogue: ${o}/store\n`);
+});
 
 const PAGE_CSP =
   "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://api.fontshare.com; font-src https://fonts.gstatic.com https://cdn.fontshare.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'";
@@ -45,7 +60,7 @@ const pub = (c: any, html: string) => {
   c.header('content-security-policy', PAGE_CSP);
   return c.html(html);
 };
-const originOf = (c: any) => c.env.PUBLIC_ORIGIN || new URL(c.req.url).origin;
+const originOf = (c: any) => origin(c.env, c.req.raw);
 
 // Phase 2 public site. Every menu item is its own page; data comes from D1 (official tier) and is cached in memory.
 for (const v of ['how', 'try', 'connect'] as const)

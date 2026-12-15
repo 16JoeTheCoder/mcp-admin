@@ -9,7 +9,13 @@ const SESSION_COOKIE = 'hub_session';
 const SESSION_TTL = 60 * 60 * 12;
 const DEFAULT_ADMINS = 'josefyang.official@gmail.com,josef@josefyang.com';
 
-export const origin = (env: Env, req: Request) => env.PUBLIC_ORIGIN || new URL(req.url).origin;
+// Both hostnames serve the full hub (site, /mcp/*, OAuth, admin). Metadata/links follow the host the client used;
+// anything else (workers.dev, previews) falls back to PUBLIC_ORIGIN (moduskill, the primary).
+export const HUB_HOSTS = ['moduskill.josefyang.com', 'mcp.josefyang.com'];
+export const origin = (env: Env, req: Request) => {
+  const u = new URL(req.url);
+  return HUB_HOSTS.includes(u.hostname) ? u.origin : env.PUBLIC_ORIGIN || u.origin;
+};
 
 // ---------- MCP bearer ----------
 export async function checkBearer(env: Env, req: Request, allowQueryToken = false): Promise<boolean> {

@@ -25,7 +25,7 @@
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PlaywrightMCP"] }],
   "vars": {
-    "PUBLIC_ORIGIN": "https://mcp.josefyang.com",
+    "PUBLIC_ORIGIN": "https://moduskill.josefyang.com",
     "ACCESS_TEAM_DOMAIN": "builtbyjosef.cloudflareaccess.com",
     "ACCESS_AUD": "4ee2c3b6999dc7a692a12432d9fb78f08c6b5cce5050d71768aa2cab658c31a7",
     "ADMIN_EMAILS": "josefyang.official@gmail.com,josef@josefyang.com"
