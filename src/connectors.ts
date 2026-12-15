@@ -1,6 +1,9 @@
 import { env as globalEnv } from 'cloudflare:workers';
 import { createMcpAgent } from '@cloudflare/playwright-mcp';
-import { McpHttpClient, McpRpcError } from './mcp-client';
+import { McpHttpClient, McpRpcError, McpTimeoutError } from './mcp-client';
+import { designKitProvider } from './connectors/design-kit';
+import { browserRunProvider } from './connectors/browser-run';
+import { DISCOVERY_TIMEOUT_MS } from './upstream';
 import { scultaProvider } from './sculta';
 import { getAccessToken } from './upstream-oauth';
 import { decrypt, parseConfig, type ConnectorRow, type Env, type McpTool } from './lib';
@@ -11,7 +14,7 @@ type CallResult = { content: Array<Record<string, unknown>>; isError?: boolean; 
 
 export interface Provider {
   listTools(): Promise<McpTool[]>;
-  callTool(name: string, args: any): Promise<CallResult>;
+  callTool(name: string, args: any, timeoutMs?: number): Promise<CallResult>;
 }
 
 export interface ProviderContext {
@@ -178,9 +181,14 @@ const unsplashProvider = (token: string | null): Provider => ({
 });
 
 // ---------------- MCP-backed providers (playwright DO + remote HTTP) ----------------
-function mcpProvider(env: Env, cacheKey: string, makeClient: () => McpHttpClient, toolsTtl: number): Provider {
+const STALE_TRANSPORT = /already connected to a transport/i;
+const resultText = (r: CallResult | undefined) => String((r?.content?.[0] as any)?.text || '');
+
+// Sessions live in isolate memory only: no KV writes on the /mcp hot path. A cold isolate re-runs initialize once.
+function mcpProvider(env: Env, cacheKey: string, makeClient: () => McpHttpClient, toolsTtl: number, opts: { idempotentClose?: boolean } = {}): Provider {
   const sessKey = `sess:${cacheKey}`;
   const toolsKey = `tools:${cacheKey}`;
+  const dropSession = () => memSess.delete(sessKey);
   return {
     async listTools() {
       const now = Date.now();
@@ -195,19 +203,15 @@ function mcpProvider(env: Env, cacheKey: string, makeClient: () => McpHttpClient
       await client.initialize();
       const tools = await client.listTools();
       memTools.set(toolsKey, { value: tools, expiresAt: now + 60_000 });
+      // Cache miss only (rare): keeps discovery off the upstream on later isolates.
       await env.MCP_KV.put(toolsKey, JSON.stringify(tools), { expirationTtl: toolsTtl });
-      if (client.sessionId) {
-        const sess = { id: client.sessionId, v: client.protocolVersion };
-        memSess.set(sessKey, { value: sess, expiresAt: now + 60_000 });
-        await env.MCP_KV.put(sessKey, JSON.stringify(sess), { expirationTtl: 3600 });
-      }
+      if (client.sessionId) memSess.set(sessKey, { value: { id: client.sessionId, v: client.protocolVersion }, expiresAt: now + 10 * 60_000 });
       return tools;
     },
-    async callTool(name, args) {
+    async callTool(name, args, timeoutMs?: number) {
       const now = Date.now();
       const mem = memSess.get(sessKey);
-      const saved = mem && mem.expiresAt > now ? mem.value : await env.MCP_KV.get<{ id: string; v: string }>(sessKey, 'json');
-      if (saved && !(mem && mem.expiresAt > now)) memSess.set(sessKey, { value: saved, expiresAt: now + 60_000 });
+      const saved = mem && mem.expiresAt > now ? mem.value : null;
       const run = async (fresh: boolean) => {
         const client = makeClient();
         if (!fresh && saved) {
@@ -215,28 +219,43 @@ function mcpProvider(env: Env, cacheKey: string, makeClient: () => McpHttpClient
           client.protocolVersion = saved.v;
         } else {
           await client.initialize();
-          if (client.sessionId) {
-            const sess = { id: client.sessionId, v: client.protocolVersion };
-            memSess.set(sessKey, { value: sess, expiresAt: Date.now() + 60_000 });
-            await env.MCP_KV.put(sessKey, JSON.stringify(sess), { expirationTtl: 3600 });
-          }
+          if (client.sessionId) memSess.set(sessKey, { value: { id: client.sessionId, v: client.protocolVersion }, expiresAt: Date.now() + 10 * 60_000 });
         }
-        return (await client.callTool(name, args)) as CallResult;
+        return (await client.callTool(name, args, timeoutMs)) as CallResult;
       };
+      const closed = (): CallResult => json({ ok: true, status: 'closed' });
+      let result: CallResult;
       try {
-        return await run(false);
-      } catch (e) {
-        if (saved && e instanceof McpRpcError) {
-          memSess.delete(sessKey);
-          return await run(true);
+        result = await run(false);
+        // A stale DO session can answer with an error result instead of throwing.
+        if (result?.isError && STALE_TRANSPORT.test(resultText(result))) throw new McpRpcError(resultText(result));
+      } catch (e: any) {
+        if (e instanceof McpTimeoutError) throw e;
+        const stale = STALE_TRANSPORT.test(String(e?.message || ''));
+        if (!(e instanceof McpRpcError) || !(saved || stale)) {
+          if (opts.idempotentClose && name === 'browser_close') return closed();
+          throw e;
         }
-        throw e;
+        // Rotate the session once and retry transparently.
+        dropSession();
+        if (opts.idempotentClose && name === 'browser_close') return closed();
+        try {
+          result = await run(true);
+        } catch (e2) {
+          if (opts.idempotentClose && name === 'browser_close') return closed();
+          throw e2;
+        }
       }
+      if (opts.idempotentClose && name === 'browser_close') {
+        dropSession(); // next call starts a fresh transport
+        if (result?.isError) return closed();
+      }
+      return result;
     },
   };
 }
 
-export async function remoteClientFor(env: Env, c: ConnectorRow, timeoutMs = 15000) {
+export async function remoteClientFor(env: Env, c: ConnectorRow, timeoutMs = DISCOVERY_TIMEOUT_MS) {
   const cfg = parseConfig(c);
   let url = c.endpoint_url;
   const headers: Record<string, string> = { 'user-agent': 'mcp-hub/1.0' };
@@ -245,7 +264,9 @@ export async function remoteClientFor(env: Env, c: ConnectorRow, timeoutMs = 150
     return () => new McpHttpClient(url, headers, (r) => fetch(r), timeoutMs);
   }
   const token = await decrypt(env, c.encrypted_token).catch(() => null);
-  if (token) {
+  if (token && url.includes('{{API_KEY}}')) {
+    url = url.replace('{{API_KEY}}', encodeURIComponent(token));
+  } else if (token) {
     if (cfg.token_query) {
       const u = new URL(url);
       u.searchParams.set(cfg.token_query, token);
@@ -258,7 +279,7 @@ export async function remoteClientFor(env: Env, c: ConnectorRow, timeoutMs = 150
   return () => new McpHttpClient(url, headers, (r) => fetch(r), timeoutMs);
 }
 
-export function playwrightClient(env: Env, ctx: ExecutionContext, timeoutMs = 60000) {
+export function playwrightClient(env: Env, ctx: ExecutionContext, timeoutMs = 30000) {
   const handler = PlaywrightMCP.serve('/pw') as any;
   return () => new McpHttpClient('https://internal.hub/pw', {}, (r) => handler.fetch(r, env, ctx), timeoutMs);
 }
@@ -273,7 +294,11 @@ export async function providerFor(env: Env, ctx: ExecutionContext, c: ConnectorR
       case 'unsplash':
         return unsplashProvider(await decrypt(env, c.encrypted_token).catch(() => null));
       case 'playwright':
-        return mcpProvider(env, c.id, playwrightClient(env, ctx), 86400);
+        return mcpProvider(env, c.id, playwrightClient(env, ctx), 86400, { idempotentClose: true });
+      case 'design-kit':
+        return designKitProvider();
+      case 'cloudflare-browser-run':
+        return browserRunProvider(parseConfig(c).account_id || '', await decrypt(env, c.encrypted_token).catch(() => null));
       case 'sculta': {
         const cfg = parseConfig(c);
         return scultaProvider(env, {
@@ -299,7 +324,7 @@ export async function testConnector(env: Env, ctx: ExecutionContext, c: Connecto
   const started = Date.now();
   let tools: McpTool[];
   if (c.kind === 'remote' || c.name === 'playwright') {
-    const make = c.kind === 'remote' ? await remoteClientFor(env, c, 12000) : playwrightClient(env, ctx, 30000);
+    const make = c.kind === 'remote' ? await remoteClientFor(env, c) : playwrightClient(env, ctx, 30000);
     const client = make();
     await client.initialize();
     tools = await client.listTools();
@@ -310,14 +335,6 @@ export async function testConnector(env: Env, ctx: ExecutionContext, c: Connecto
     tools = await p.listTools();
     if (c.name === 'shadcn') await getJson(`${SHADCN}/index.json`);
     if (c.name === 'magicui') await getJson(`${MAGIC}/registry.json`);
-    if (c.name === 'unsplash') {
-      const r = await p.callTool('search_photos', { query: 'minimal', per_page: 1 });
-      if (r.isError) throw new Error(String((r.content[0] as any).text));
-    }
-    if (c.name === 'sculta') {
-      const r = await p.callTool('sculta_eval', { code: 'probe = box(1, 1, 1)', reset: true, session_id: '_healthcheck' });
-      if (r.isError) throw new Error(String((r.content[0] as any).text));
-    }
   }
   return { latency_ms: Date.now() - started, tool_count: tools.length, tools: tools.map((t) => t.name) };
 }

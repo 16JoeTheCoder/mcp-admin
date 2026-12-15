@@ -32,6 +32,7 @@ export interface ConnectorRow {
   config_json: string;
   last_status: string | null;
   last_checked_at: string | null;
+  cooldown_until?: string | null;
   enabled?: number;
 }
 
@@ -55,6 +56,9 @@ export interface ConnectorConfig {
   auth?: 'oauth';
   oauth_blob?: string;
   fallback_url?: string;
+  timeout_ms?: number;
+  account_id?: string;
+  module?: string;
 }
 
 export interface McpTool {

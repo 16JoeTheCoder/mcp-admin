@@ -1,3 +1,4 @@
+import { THEME_HEAD, THEME_SCRIPT, THEME_TOGGLE } from './admin-ui';
 import { Hono } from 'hono';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
@@ -144,17 +145,17 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '
 const consentPage = (params: URLSearchParams, client: string, error = '') => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Authorize · ModuSkill</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/tokens.css"><style>
-:root{color-scheme:dark}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--rack);color:var(--ink);font:15px/1.5 var(--f-ui)}
-form{width:min(400px,92vw);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:28px;box-shadow:inset 0 1px 0 #ffffff0d,0 1px 0 #000}
+<link rel="stylesheet" href="/assets/tokens.css">${THEME_HEAD}<style>
+.tgl{position:fixed;top:12px;right:16px}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--rack);color:var(--ink);font:15px/1.5 var(--f-ui)}
+form{width:min(400px,92vw);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:28px;box-shadow:var(--bevel)}
 h1{font-size:22px;font-weight:800;font-stretch:112%;margin:0 0 6px}p{color:var(--ink-2);margin:0 0 20px}label{display:block;font-size:13px;color:var(--ink-2);margin-bottom:6px}
 input{width:100%;box-sizing:border-box;min-height:44px;background:var(--recess);border:1px solid var(--line);border-radius:var(--rc);color:var(--ink);padding:0 12px;font:inherit}
-input:focus{outline:2px solid var(--cyan);outline-offset:1px}button{margin-top:16px;width:100%;min-height:44px;background:var(--orange);color:var(--recess);border:0;border-radius:var(--rc);font:600 16px var(--f-ui);cursor:pointer}
+input:focus{outline:2px solid var(--cyan);outline-offset:1px}button{margin-top:16px;width:100%;min-height:44px;background:var(--orange);color:var(--on-orange);border:0;border-radius:var(--rc);font:600 16px var(--f-ui);cursor:pointer}
 .err{color:var(--red);font-size:13px;margin-top:10px}</style></head><body>
 <form method="post"><h1>Connect ${esc(client)}</h1><p>Grant this client access to ModuSkill. Enter the admin password or the hub token.</p>
 ${[...params].map(([k, v]) => `<input type="hidden" name="${esc(k)}" value="${esc(v)}">`).join('')}
 <label for="secret">Password or token</label><input id="secret" name="secret" type="password" autocomplete="current-password" required autofocus>
-<button type="submit">Authorize</button>${error ? `<div class="err" role="alert">${esc(error)}</div>` : ''}</form></body></html>`;
+<button type="submit">Authorize</button>${error ? `<div class="err" role="alert">${esc(error)}</div>` : ''}</form>${THEME_TOGGLE}${THEME_SCRIPT}</body></html>`;
 
 async function loadClient(env: Env, id: string | null) {
   if (!id) return null;
