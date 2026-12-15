@@ -1,29 +1,83 @@
-// Usage: node scripts/verify.mjs [branch]  — reads .secrets.local
-import { readFileSync } from 'node:fs';
-const S = JSON.parse(readFileSync(new URL('../.secrets.local', import.meta.url)));
+// End-to-end verification across all 6 branches, /mcp/design alias, ?mix=, route_skills, and Sculta 3D.
+// Usage: HUB_BEARER_TOKEN=... node scripts/verify.mjs   (or reads .secrets.local)
+import { readFileSync, existsSync } from 'node:fs';
+
+const secretsPath = new URL('../.secrets.local', import.meta.url);
+const S = existsSync(secretsPath) ? JSON.parse(readFileSync(secretsPath, 'utf8')) : {};
 const ORIGIN = process.env.HUB_ORIGIN || 'https://mcp.josefyang.com';
-const U = `${ORIGIN}/mcp/${process.argv.slice(2).find((a) => !a.startsWith('--')) || 'design'}`;
-const rpc = async (method, params, auth = true) => {
-  const r = await fetch(U, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', ...(auth ? { authorization: `Bearer ${S.HUB_BEARER_TOKEN}` } : {}) }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
+const TOKEN = process.env.HUB_BEARER_TOKEN || S.HUB_BEARER_TOKEN;
+if (!TOKEN) throw new Error('Set HUB_BEARER_TOKEN or create .secrets.local');
+
+async function rpc(path, method, params = {}, auth = true, sid) {
+  const r = await fetch(`${ORIGIN}${path}`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      accept: 'application/json, text/event-stream',
+      ...(auth ? { authorization: `Bearer ${TOKEN}` } : {}),
+      ...(sid ? { 'mcp-session-id': sid } : {}),
+    },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+  });
   return { status: r.status, body: await r.json().catch(() => null) };
-};
-console.log('noauth →', (await rpc('tools/list', {}, false)).status);
-const init = await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'verify', version: '1' } });
-console.log('initialize →', init.status, init.body?.result?.serverInfo);
-let t = Date.now();
-const tl = await rpc('tools/list', {});
-const tools = tl.body?.result?.tools || [];
-const by = tools.reduce((m, x) => ((m[x.name.split('__')[0]] = (m[x.name.split('__')[0]] || 0) + 1), m), {});
-console.log(`tools/list → ${tl.status} ${tools.length} tools in ${Date.now() - t}ms`, by, tl.body?.error || '');
-for (const m of ['prompts/list', 'resources/list']) { const r = await rpc(m, {}); console.log(m, '→', (r.body?.result?.prompts || r.body?.result?.resources || []).length, r.body?.error || ''); }
-const ls = await rpc('tools/call', { name: 'list_skills', arguments: {} });
-console.log('list_skills →', JSON.parse(ls.body?.result?.content?.[0]?.text || '{}').count);
-const sh = await rpc('tools/call', { name: 'shadcn__get_component', arguments: { name: 'button' } });
-console.log('shadcn__get_component(button) →', sh.body?.result?.isError ? 'ERR' : 'ok', (sh.body?.result?.content?.[0]?.text || '').length, 'chars');
-const mg = await rpc('tools/call', { name: 'magicui__search_components', arguments: { query: 'marquee' } });
-console.log('magicui__search_components →', (mg.body?.result?.content?.[0]?.text || '').slice(0, 80).replace(/\s+/g, ' '));
-if (process.argv.includes('--pw')) {
-  t = Date.now();
-  const nav = await rpc('tools/call', { name: 'playwright__browser_navigate', arguments: { url: 'https://example.com' } });
-  console.log('playwright__browser_navigate →', Date.now() - t, 'ms', JSON.stringify(nav.body).slice(0, 300));
 }
+
+const BRANCH_TASKS = [
+  ['web-design', 'build an animated shadcn hero section with GSAP'],
+  ['design', 'accessible typography and motion craft'],
+  ['graphic-design', 'logo identity system and diagram layout'],
+  ['web-perf', 'improve largest contentful paint and react rendering'],
+  ['game-arch', 'threejs shaders and godot physics architecture'],
+  ['3d-forma', 'sculta pipe grammar for parametric flange'],
+  ['systems-backend', 'cloudflare durable objects and nodejs api patterns'],
+];
+
+console.log('=== Unauthenticated check ===');
+console.log('noauth /mcp/web-design →', (await rpc('/mcp/web-design', 'tools/list', {}, false)).status);
+
+for (const [branch, task] of BRANCH_TASKS) {
+  const t0 = Date.now();
+  const init = await rpc(`/mcp/${branch}`, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'verify', version: '2' } });
+  const tl = await rpc(`/mcp/${branch}`, 'tools/list', {});
+  const tools = tl.body?.result?.tools || [];
+  const by = tools.reduce((m, x) => {
+    const k = x.name.includes('__') ? x.name.split('__')[0] : x.name.startsWith('sculta_') ? 'sculta' : 'hub';
+    m[k] = (m[k] || 0) + 1;
+    return m;
+  }, {});
+  const rs = await rpc(`/mcp/${branch}`, 'tools/call', { name: 'route_skills', arguments: { task } });
+  const routed = JSON.parse(rs.body?.result?.content?.[0]?.text || '{}');
+  console.log(
+    `/mcp/${branch} → ${tl.status} (${Date.now() - t0}ms) title="${init.body?.result?.serverInfo?.title}" tools=${tools.length}`,
+    by,
+    '| skills:', routed.total_branch_skills,
+    '| top3:', (routed.top_matches || []).map((m) => m.name),
+  );
+}
+
+console.log('\n=== ?mix= check (/mcp/web-design?mix=web-perf) ===');
+const mixInit = await rpc('/mcp/web-design?mix=web-perf', 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'verify', version: '2' } });
+const mixRoute = await rpc('/mcp/web-design?mix=web-perf', 'tools/call', { name: 'route_skills', arguments: { task: 'core web vitals lcp and gsap' } });
+console.log('mix title →', mixInit.body?.result?.serverInfo?.title, '| top3:', JSON.parse(mixRoute.body?.result?.content?.[0]?.text || '{}').top_matches?.map((m) => m.name));
+
+console.log('\n=== Super MCP check (/mcp/all, /mcp/super, /mcp) ===');
+for (const path of ['/mcp/all', '/mcp/super', '/mcp']) {
+  const t0 = Date.now();
+  const sInit = await rpc(path, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'verify', version: '2' } });
+  const sTools = await rpc(path, 'tools/list', {});
+  console.log(`${path} → ${sTools.status} (${Date.now() - t0}ms) title="${sInit.body?.result?.serverInfo?.title}" tools=${sTools.body?.result?.tools?.length || 0}`);
+}
+
+console.log('\n=== Sculta 3D end-to-end ===');
+const sid = 'verify-sculta';
+const ev = await rpc('/mcp/3d-forma', 'tools/call', { name: 'sculta_eval', arguments: { code: 'part = cylinder(1.5, 0.5, 24) | bevel("all", 0.05)', reset: true } }, true, sid);
+console.log('sculta_eval →', !ev.body?.result?.isError, JSON.parse(ev.body?.result?.content?.[0]?.text || '{}').parts?.part?.tris, 'tris');
+const ex = await rpc('/mcp/3d-forma', 'tools/call', { name: 'sculta_export', arguments: { format: 'glb', part: 'part' } }, true, sid);
+const exMeta = JSON.parse(ex.body?.result?.content?.[0]?.text || '{}');
+const dlNoAuth = await fetch(exMeta.download_url);
+const dlAuth = await fetch(exMeta.download_url, { headers: { authorization: `Bearer ${TOKEN}` } });
+console.log('sculta_export(glb) →', exMeta.bytes, 'bytes | /export/:id noAuth:', dlNoAuth.status, 'withAuth:', dlAuth.status);
+
+console.log('\n=== /admin check ===');
+const adm = await fetch(`${ORIGIN}/admin`);
+console.log('GET /admin →', adm.status, (await adm.text()).length, 'bytes');

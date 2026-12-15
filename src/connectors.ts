@@ -1,6 +1,8 @@
 import { env as globalEnv } from 'cloudflare:workers';
 import { createMcpAgent } from '@cloudflare/playwright-mcp';
 import { McpHttpClient, McpRpcError } from './mcp-client';
+import { scultaProvider } from './sculta';
+import { getAccessToken } from './upstream-oauth';
 import { decrypt, parseConfig, type ConnectorRow, type Env, type McpTool } from './lib';
 
 export const PlaywrightMCP = createMcpAgent((globalEnv as unknown as Env).BROWSER as any);
@@ -12,6 +14,15 @@ export interface Provider {
   callTool(name: string, args: any): Promise<CallResult>;
 }
 
+export interface ProviderContext {
+  origin?: string;
+  sessionId?: string;
+}
+
+const memTools = new Map<string, { value: McpTool[]; expiresAt: number }>();
+const memSess = new Map<string, { value: { id: string; v: string }; expiresAt: number }>();
+const memJson = new Map<string, { value: any; expiresAt: number }>();
+
 const text = (t: string, isError = false): CallResult => ({ content: [{ type: 'text', text: t }], ...(isError ? { isError } : {}) });
 const json = (v: unknown) => text(JSON.stringify(v, null, 2));
 
@@ -21,9 +32,25 @@ async function getJson(url: string, init?: RequestInit) {
   return r.json<any>();
 }
 
+async function getCachedJson(env: Env, url: string, ttlSeconds = 3600) {
+  const now = Date.now();
+  const hit = memJson.get(url);
+  if (hit && hit.expiresAt > now) return hit.value;
+  const kvKey = `json:${url}`;
+  const kvHit = await env.MCP_KV.get<any>(kvKey, 'json');
+  if (kvHit) {
+    memJson.set(url, { value: kvHit, expiresAt: now + Math.min(ttlSeconds, 300) * 1000 });
+    return kvHit;
+  }
+  const fresh = await getJson(url);
+  memJson.set(url, { value: fresh, expiresAt: now + Math.min(ttlSeconds, 300) * 1000 });
+  await env.MCP_KV.put(kvKey, JSON.stringify(fresh), { expirationTtl: ttlSeconds });
+  return fresh;
+}
+
 // ---------------- built-in adapters ----------------
 const SHADCN = 'https://ui.shadcn.com/r';
-const shadcnProvider = (): Provider => ({
+const shadcnProvider = (env: Env): Provider => ({
   async listTools() {
     return [
       {
@@ -53,7 +80,7 @@ const shadcnProvider = (): Provider => ({
   },
   async callTool(name, args) {
     if (name === 'list_components') {
-      const idx: any[] = await getJson(`${SHADCN}/index.json`);
+      const idx: any[] = await getCachedJson(env, `${SHADCN}/index.json`, 3600);
       const q = String(args?.query || '').toLowerCase();
       const items = idx
         .filter((i) => (!q || i.name.includes(q)) && (!args?.type || i.type === args.type))
@@ -62,7 +89,7 @@ const shadcnProvider = (): Provider => ({
     }
     if (name === 'get_component') {
       const style = args?.style || 'new-york-v4';
-      const item = await getJson(`${SHADCN}/styles/${encodeURIComponent(style)}/${encodeURIComponent(String(args.name))}.json`);
+      const item = await getCachedJson(env, `${SHADCN}/styles/${encodeURIComponent(style)}/${encodeURIComponent(String(args.name))}.json`, 3600);
       return json(item);
     }
     return text(`Unknown tool ${name}`, true);
@@ -70,7 +97,7 @@ const shadcnProvider = (): Provider => ({
 });
 
 const MAGIC = 'https://magicui.design/r';
-const magicProvider = (): Provider => ({
+const magicProvider = (env: Env): Provider => ({
   async listTools() {
     return [
       {
@@ -87,7 +114,7 @@ const magicProvider = (): Provider => ({
   },
   async callTool(name, args) {
     if (name === 'search_components') {
-      const reg = await getJson(`${MAGIC}/registry.json`);
+      const reg = await getCachedJson(env, `${MAGIC}/registry.json`, 3600);
       const q = String(args?.query || '').toLowerCase();
       const items = (reg.items || [])
         .filter((i: any) => !q || [i.name, i.title, i.description].some((f) => String(f || '').toLowerCase().includes(q)))
@@ -96,7 +123,7 @@ const magicProvider = (): Provider => ({
       return json({ count: items.length, items });
     }
     if (name === 'get_component') {
-      return json(await getJson(`${MAGIC}/${encodeURIComponent(String(args.name))}.json`));
+      return json(await getCachedJson(env, `${MAGIC}/${encodeURIComponent(String(args.name))}.json`, 3600));
     }
     return text(`Unknown tool ${name}`, true);
   },
@@ -151,26 +178,36 @@ const unsplashProvider = (token: string | null): Provider => ({
 });
 
 // ---------------- MCP-backed providers (playwright DO + remote HTTP) ----------------
-function mcpProvider(
-  env: Env,
-  cacheKey: string,
-  makeClient: () => McpHttpClient,
-  toolsTtl: number,
-): Provider {
+function mcpProvider(env: Env, cacheKey: string, makeClient: () => McpHttpClient, toolsTtl: number): Provider {
   const sessKey = `sess:${cacheKey}`;
+  const toolsKey = `tools:${cacheKey}`;
   return {
     async listTools() {
-      const cached = await env.MCP_KV.get<McpTool[]>(`tools:${cacheKey}`, 'json');
-      if (cached) return cached;
+      const now = Date.now();
+      const mem = memTools.get(toolsKey);
+      if (mem && mem.expiresAt > now) return mem.value;
+      const cached = await env.MCP_KV.get<McpTool[]>(toolsKey, 'json');
+      if (cached) {
+        memTools.set(toolsKey, { value: cached, expiresAt: now + 60_000 });
+        return cached;
+      }
       const client = makeClient();
       await client.initialize();
       const tools = await client.listTools();
-      await env.MCP_KV.put(`tools:${cacheKey}`, JSON.stringify(tools), { expirationTtl: toolsTtl });
-      if (client.sessionId) await env.MCP_KV.put(sessKey, JSON.stringify({ id: client.sessionId, v: client.protocolVersion }), { expirationTtl: 3600 });
+      memTools.set(toolsKey, { value: tools, expiresAt: now + 60_000 });
+      await env.MCP_KV.put(toolsKey, JSON.stringify(tools), { expirationTtl: toolsTtl });
+      if (client.sessionId) {
+        const sess = { id: client.sessionId, v: client.protocolVersion };
+        memSess.set(sessKey, { value: sess, expiresAt: now + 60_000 });
+        await env.MCP_KV.put(sessKey, JSON.stringify(sess), { expirationTtl: 3600 });
+      }
       return tools;
     },
     async callTool(name, args) {
-      const saved = await env.MCP_KV.get<{ id: string; v: string }>(sessKey, 'json');
+      const now = Date.now();
+      const mem = memSess.get(sessKey);
+      const saved = mem && mem.expiresAt > now ? mem.value : await env.MCP_KV.get<{ id: string; v: string }>(sessKey, 'json');
+      if (saved && !(mem && mem.expiresAt > now)) memSess.set(sessKey, { value: saved, expiresAt: now + 60_000 });
       const run = async (fresh: boolean) => {
         const client = makeClient();
         if (!fresh && saved) {
@@ -178,14 +215,21 @@ function mcpProvider(
           client.protocolVersion = saved.v;
         } else {
           await client.initialize();
-          if (client.sessionId) await env.MCP_KV.put(sessKey, JSON.stringify({ id: client.sessionId, v: client.protocolVersion }), { expirationTtl: 3600 });
+          if (client.sessionId) {
+            const sess = { id: client.sessionId, v: client.protocolVersion };
+            memSess.set(sessKey, { value: sess, expiresAt: Date.now() + 60_000 });
+            await env.MCP_KV.put(sessKey, JSON.stringify(sess), { expirationTtl: 3600 });
+          }
         }
         return (await client.callTool(name, args)) as CallResult;
       };
       try {
         return await run(false);
       } catch (e) {
-        if (saved && e instanceof McpRpcError) return await run(true);
+        if (saved && e instanceof McpRpcError) {
+          memSess.delete(sessKey);
+          return await run(true);
+        }
         throw e;
       }
     },
@@ -194,9 +238,13 @@ function mcpProvider(
 
 export async function remoteClientFor(env: Env, c: ConnectorRow, timeoutMs = 15000) {
   const cfg = parseConfig(c);
-  const token = await decrypt(env, c.encrypted_token).catch(() => null);
   let url = c.endpoint_url;
   const headers: Record<string, string> = { 'user-agent': 'mcp-hub/1.0' };
+  if (cfg.auth === 'oauth') {
+    headers[c.auth_header || 'Authorization'] = `Bearer ${await getAccessToken(env, c.id)}`;
+    return () => new McpHttpClient(url, headers, (r) => fetch(r), timeoutMs);
+  }
+  const token = await decrypt(env, c.encrypted_token).catch(() => null);
   if (token) {
     if (cfg.token_query) {
       const u = new URL(url);
@@ -215,17 +263,25 @@ export function playwrightClient(env: Env, ctx: ExecutionContext, timeoutMs = 60
   return () => new McpHttpClient('https://internal.hub/pw', {}, (r) => handler.fetch(r, env, ctx), timeoutMs);
 }
 
-export async function providerFor(env: Env, ctx: ExecutionContext, c: ConnectorRow): Promise<Provider> {
+export async function providerFor(env: Env, ctx: ExecutionContext, c: ConnectorRow, pctx: ProviderContext = {}): Promise<Provider> {
   if (c.kind === 'builtin') {
     switch (c.name) {
       case 'shadcn':
-        return shadcnProvider();
+        return shadcnProvider(env);
       case 'magicui':
-        return magicProvider();
+        return magicProvider(env);
       case 'unsplash':
         return unsplashProvider(await decrypt(env, c.encrypted_token).catch(() => null));
       case 'playwright':
         return mcpProvider(env, c.id, playwrightClient(env, ctx), 86400);
+      case 'sculta': {
+        const cfg = parseConfig(c);
+        return scultaProvider(env, {
+          origin: pctx.origin || env.PUBLIC_ORIGIN || 'https://mcp.josefyang.com',
+          sessionId: pctx.sessionId,
+          fallbackUrl: cfg.fallback_url || (/^https:\/\//i.test(c.endpoint_url) ? c.endpoint_url : undefined),
+        });
+      }
     }
     throw new Error(`Unknown built-in ${c.name}`);
   }
@@ -233,6 +289,8 @@ export async function providerFor(env: Env, ctx: ExecutionContext, c: ConnectorR
 }
 
 export async function invalidateConnector(env: Env, id: string) {
+  memTools.delete(`tools:${id}`);
+  memSess.delete(`sess:${id}`);
   await Promise.all([env.MCP_KV.delete(`tools:${id}`), env.MCP_KV.delete(`sess:${id}`)]);
 }
 
@@ -245,15 +303,19 @@ export async function testConnector(env: Env, ctx: ExecutionContext, c: Connecto
     const client = make();
     await client.initialize();
     tools = await client.listTools();
+    memTools.set(`tools:${c.id}`, { value: tools, expiresAt: Date.now() + 60_000 });
     await env.MCP_KV.put(`tools:${c.id}`, JSON.stringify(tools), { expirationTtl: c.kind === 'remote' ? 600 : 86400 });
   } else {
     const p = await providerFor(env, ctx, c);
     tools = await p.listTools();
-    // exercise the upstream so the test is real
     if (c.name === 'shadcn') await getJson(`${SHADCN}/index.json`);
     if (c.name === 'magicui') await getJson(`${MAGIC}/registry.json`);
     if (c.name === 'unsplash') {
       const r = await p.callTool('search_photos', { query: 'minimal', per_page: 1 });
+      if (r.isError) throw new Error(String((r.content[0] as any).text));
+    }
+    if (c.name === 'sculta') {
+      const r = await p.callTool('sculta_eval', { code: 'probe = box(1, 1, 1)', reset: true, session_id: '_healthcheck' });
       if (r.isError) throw new Error(String((r.content[0] as any).text));
     }
   }

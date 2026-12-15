@@ -10,18 +10,18 @@
 <style>
 :root {
   color-scheme: dark;
-  --canvas: #0B0D10;
-  --panel: #12161C;
-  --raised: #171C23;
-  --inset: #0E1115;
-  --line: #20262E;
-  --line-2: #2B333D;
-  --text: #E6EAF0;
-  --text-2: #A7B0BC;
-  --text-3: #808A98;
-  --signal: #6AA8FF;
+  --canvas: #0A0C10;
+  --panel: #11151B;
+  --raised: #171C24;
+  --inset: #0D1015;
+  --line: #1E252F;
+  --line-2: #2A3340;
+  --text: #E7ECF2;
+  --text-2: #A5B0BE;
+  --text-3: #7A8596;
+  --signal: #68A6FF;
   --ok: #3DD68C;
-  --ok-ink: #0B2A1B;
+  --ok-ink: #072617;
   --warn: #F2B84B;
   --bad: #FF7A72;
   --radius: 8px;
@@ -32,7 +32,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--canvas); color: var(--text); }
 body { font: 14px/1.5 var(--sans); -webkit-font-smoothing: antialiased; caret-color: var(--signal); }
-::selection { background: rgba(106, 168, 255, .32); color: #fff; }
+::selection { background: rgba(104, 166, 255, .32); color: #fff; }
 * { scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 10px; border: 3px solid var(--canvas); }
@@ -41,127 +41,155 @@ body { font: 14px/1.5 var(--sans); -webkit-font-smoothing: antialiased; caret-co
 button, input, select { font: inherit; color: inherit; }
 .mono, code, pre { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-svg.i { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+svg.i { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
-/* ---------- buttons & inputs ---------- */
-.btn { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--raised); color: var(--text); cursor: pointer; font-size: 13px; font-weight: 500; white-space: nowrap; transition: background .15s, border-color .15s, color .15s; }
-.btn:hover { background: #1E242C; border-color: #38424E; }
-.btn:disabled { opacity: .5; cursor: not-allowed; }
+/* ---------- controls ---------- */
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--raised); color: var(--text); cursor: pointer; font-size: 13px; font-weight: 500; white-space: nowrap; transition: background .15s, border-color .15s, color .15s; }
+.btn:hover { background: #1F2630; border-color: #394454; }
+.btn:disabled { opacity: .48; cursor: not-allowed; }
 .btn.primary { background: var(--text); color: var(--canvas); border-color: var(--text); }
 .btn.primary:hover { background: #fff; }
 .btn.ghost { background: transparent; border-color: transparent; color: var(--text-2); }
 .btn.ghost:hover { color: var(--text); background: var(--raised); }
-.btn.sm { height: 28px; padding: 0 10px; font-size: 12.5px; }
-.btn.icon { width: 32px; padding: 0; justify-content: center; }
+.btn.sm { height: 27px; padding: 0 9px; font-size: 12px; }
+.btn.xs { height: 24px; padding: 0 8px; font-size: 11.5px; }
+.btn.icon { width: 30px; padding: 0; justify-content: center; }
+.btn.sm.icon { width: 27px; }
 .btn[aria-busy="true"] .i { animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field label { font-size: 12px; color: var(--text-2); }
 .input { height: 32px; width: 100%; padding: 0 10px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--inset); color: var(--text); font-size: 13px; transition: border-color .15s; }
 .input::placeholder { color: var(--text-3); }
-.input:hover { border-color: #38424E; }
-.input:focus { outline: none; border-color: var(--signal); box-shadow: 0 0 0 3px rgba(106,168,255,.18); }
+.input:hover { border-color: #394454; }
+.input:focus { outline: none; border-color: var(--signal); box-shadow: 0 0 0 3px rgba(104, 166, 255, .18); }
 .input.mono { font-size: 12.5px; }
-.switch { position: relative; width: 30px; height: 18px; border-radius: 18px; background: #2A313B; border: 0; cursor: pointer; flex: none; transition: background .2s; }
-.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: #C9D1DB; transition: transform .25s var(--ease), background .2s; }
+
+.switch { position: relative; width: 30px; height: 18px; border-radius: 18px; background: #2A323D; border: 0; cursor: pointer; flex: none; transition: background .2s; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: #C9D2DD; transition: transform .22s var(--ease), background .2s; }
 .switch[aria-checked="true"] { background: var(--ok); }
 .switch[aria-checked="true"]::after { transform: translateX(12px); background: var(--ok-ink); }
 
-/* ---------- shell ---------- */
-.top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 20px; height: 56px; padding: 0 24px; background: rgba(11,13,16,.92); border-bottom: 1px solid var(--line); backdrop-filter: saturate(140%) blur(8px); }
-.brand { display: flex; align-items: baseline; gap: 10px; }
-.brand b { font-weight: 600; font-size: 15px; letter-spacing: -.01em; }
-.brand span { font-family: var(--mono); font-size: 12px; color: var(--text-3); }
-.branches { position: relative; display: flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
-.branch-tab { position: relative; z-index: 1; height: 26px; padding: 0 12px; border: 0; background: none; color: var(--text-2); border-radius: 5px; cursor: pointer; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; }
+.badge { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 11px; font-family: var(--mono); font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.badge.ok { background: rgba(61, 214, 140, .14); color: var(--ok); }
+.badge.warn { background: rgba(242, 184, 75, .15); color: var(--warn); }
+.badge.bad { background: rgba(255, 122, 114, .14); color: var(--bad); }
+.badge.mute { background: var(--raised); color: var(--text-2); }
+.badge.signal { background: rgba(104, 166, 255, .14); color: var(--signal); }
+
+/* ---------- top bar ---------- */
+.top { position: sticky; top: 0; z-index: 25; background: rgba(10, 12, 16, .92); border-bottom: 1px solid var(--line); backdrop-filter: saturate(140%) blur(10px); }
+.top-inner { max-width: 1320px; margin: 0 auto; padding: 10px 24px; display: flex; flex-direction: column; gap: 10px; }
+.top-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 9px; margin-right: 4px; }
+.brand-mark { width: 22px; height: 22px; border-radius: 6px; background: var(--text); color: var(--canvas); display: grid; place-items: center; font-family: var(--mono); font-size: 11px; font-weight: 600; }
+.brand b { font-weight: 600; font-size: 14.5px; letter-spacing: -.015em; }
+.endpoint-pill { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 4px 0 11px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--panel); max-width: 380px; }
+.endpoint-pill code { font-size: 12px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.endpoint-pill code b { color: var(--text); font-weight: 500; }
+.top-row .spacer { flex: 1; }
+
+.branch-bar { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 1px; }
+.branches { position: relative; display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.branch-tab { position: relative; z-index: 1; height: 28px; padding: 0 11px; border: 0; background: none; color: var(--text-2); border-radius: 5px; cursor: pointer; font-size: 12.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: color .15s; }
 .branch-tab:hover { color: var(--text); }
 .branch-tab[aria-selected="true"] { color: var(--text); }
-.branch-tab .num { font-size: 11px; color: var(--text-3); }
 .branch-ind { position: absolute; z-index: 0; border-radius: 5px; background: var(--raised); border: 1px solid var(--line-2); pointer-events: none; }
-.top .spacer { flex: 1; }
-main { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; padding: 20px 24px 48px; max-width: 1560px; margin: 0 auto; }
-.col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
-.panel-h { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
-.panel-h h2 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: -.005em; }
-.panel-h .meta { color: var(--text-3); font-size: 12.5px; }
-.panel-h .grow { flex: 1; }
-.panel-b { padding: 16px; }
 
-/* ---------- connectors ---------- */
-.conn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
-.conn { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--inset); transition: border-color .2s; }
+/* ---------- workspace shell & 3 tabs ---------- */
+.shell { max-width: 1320px; margin: 0 auto; padding: 20px 24px 64px; display: flex; flex-direction: column; gap: 18px; }
+.branch-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.branch-title h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
+.branch-title p { margin: 3px 0 0; font-size: 13px; color: var(--text-2); max-width: 68ch; }
+
+.ws-tabs-wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); }
+.ws-tabs { position: relative; display: flex; align-items: center; gap: 4px; }
+.ws-tab { position: relative; height: 38px; padding: 0 14px; border: 0; background: none; color: var(--text-2); cursor: pointer; font-size: 13.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 7px; transition: color .15s; }
+.ws-tab:hover { color: var(--text); }
+.ws-tab[aria-selected="true"] { color: var(--text); }
+.ws-tab .num { font-size: 11.5px; color: var(--text-3); padding: 1px 6px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); }
+.ws-tab[aria-selected="true"] .num { color: var(--text); border-color: var(--line-2); background: var(--raised); }
+.ws-ind { position: absolute; bottom: -1px; height: 2px; background: var(--text); border-radius: 2px 2px 0 0; pointer-events: none; }
+
+.ws-panel { display: none; }
+.ws-panel.is-active { display: block; }
+
+/* ---------- tab 1: connectors (2-col grid) ---------- */
+.toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.toolbar .meta { font-size: 12.5px; color: var(--text-3); }
+.toolbar .grow { flex: 1; }
+
+.conn-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.conn { display: flex; flex-direction: column; gap: 11px; padding: 15px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); transition: border-color .2s; }
 .conn:hover { border-color: var(--line-2); }
-.conn[data-enabled="false"] { opacity: .62; }
+.conn[data-enabled="false"] { opacity: .58; }
 .conn-top { display: flex; align-items: flex-start; gap: 10px; }
-.conn-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
-.conn-name b { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-.conn-name .ep { font-family: var(--mono); font-size: 11.5px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tag { font-family: var(--mono); font-size: 10.5px; font-weight: 500; text-transform: uppercase; letter-spacing: .04em; color: var(--text-2); border: 1px solid var(--line-2); border-radius: 4px; padding: 0 5px; line-height: 17px; }
-.conn-desc { color: var(--text-2); font-size: 12.5px; margin: 0; }
-.dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #4A5360; flex: none; margin-top: 7px; }
-.dot.ok { background: var(--ok); }
-.dot.bad { background: var(--bad); }
-.dot.busy { background: var(--warn); }
+.dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #4A5462; flex: none; margin-top: 7px; }
+.dot.ok { background: var(--ok); color: var(--ok); }
+.dot.bad { background: var(--bad); color: var(--bad); }
+.dot.busy { background: var(--warn); color: var(--warn); }
 .dot .ring { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid currentColor; opacity: 0; }
-.dot.ok { color: var(--ok); }
-.dot.bad { color: var(--bad); }
-.dot.busy { color: var(--warn); }
-.key-row { display: flex; gap: 8px; }
+.conn-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.conn-name b { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.conn-name .ep { font-family: var(--mono); font-size: 11.5px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tag { font-family: var(--mono); font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: .04em; color: var(--text-2); border: 1px solid var(--line-2); border-radius: 4px; padding: 0 5px; line-height: 17px; }
+.conn-desc { color: var(--text-2); font-size: 12.5px; margin: 0; }
+.key-row, .oauth-row { display: flex; align-items: center; gap: 8px; }
 .key-row .input { flex: 1; }
-.conn-foot { display: flex; align-items: center; gap: 10px; min-height: 28px; }
+.conn-foot { display: flex; align-items: center; gap: 8px; min-height: 27px; flex-wrap: wrap; padding-top: 2px; }
 .conn-foot .grow { flex: 1; }
-.badge { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 11px; font-family: var(--mono); font-size: 11.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
-.badge.ok { background: rgba(61,214,140,.14); color: var(--ok); }
-.badge.bad { background: rgba(255,122,114,.12); color: var(--bad); }
-.badge.mute { background: var(--raised); color: var(--text-2); }
-.lat { font-family: var(--mono); font-size: 11.5px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.lat { font-family: var(--mono); font-size: 11.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .err-line { color: var(--bad); font-size: 12px; font-family: var(--mono); word-break: break-word; margin: 0; }
 .hint { color: var(--text-3); font-size: 12px; margin: 0; }
-.add-remote { display: grid; grid-template-columns: 160px 1fr auto; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
 
-/* ---------- tools ---------- */
-.tools-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
-.tools-bar .input { max-width: 280px; }
-.chip { height: 26px; padding: 0 10px; border-radius: 13px; border: 1px solid var(--line-2); background: transparent; color: var(--text-2); font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-.chip .num { font-size: 11px; color: var(--text-3); }
-.chip:hover { color: var(--text); }
-.chip[aria-pressed="true"] { background: var(--text); color: var(--canvas); border-color: var(--text); }
-.chip[aria-pressed="true"] .num { color: #4A5360; }
-.tool-list { max-height: 560px; overflow: auto; }
-.tool-row { display: grid; grid-template-columns: minmax(180px, 280px) 1fr auto; gap: 16px; align-items: center; padding: 9px 16px; border-bottom: 1px solid var(--line); }
-.tool-row:last-child { border-bottom: 0; }
-.tool-row.is-hidden { display: none; }
-.tool-row .tn { font-family: var(--mono); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tool-row .tn em { font-style: normal; color: var(--text-3); }
-.tool-row .td { color: var(--text-2); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tool-row[data-enabled="false"] .tn, .tool-row[data-enabled="false"] .td { color: var(--text-3); text-decoration: line-through; text-decoration-color: #4A5360; }
-.empty { padding: 28px 16px; color: var(--text-3); text-align: center; font-size: 13px; }
-.warn-list { padding: 10px 16px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
-.warn-list p { margin: 0; font-size: 12px; color: var(--text-2); }
-.warn-list b { color: var(--warn); font-weight: 500; font-family: var(--mono); }
-
-/* ---------- skills ---------- */
-.import { display: flex; flex-direction: column; gap: 10px; }
-.import .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+/* ---------- tab 2: skill packs (importer + accordion) ---------- */
+.importer-card { padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); margin-bottom: 16px; display: flex; flex-direction: column; gap: 10px; }
+.importer-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.importer-head b { font-size: 13px; font-weight: 600; }
+.importer-row { display: grid; grid-template-columns: 1fr 190px auto; gap: 8px; }
 .import-result { font-size: 12.5px; color: var(--text-2); margin: 0; }
 .import-result.ok b { color: var(--ok); }
 .import-result.bad { color: var(--bad); }
-.skill-group { border-top: 1px solid var(--line); }
-.skill-group h3 { margin: 0; padding: 12px 16px 6px; font-size: 12px; font-weight: 500; color: var(--text-2); display: flex; justify-content: space-between; }
-.skill { display: flex; align-items: center; gap: 10px; padding: 6px 16px; }
-.skill button.sn { flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; font-family: var(--mono); font-size: 12.5px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.skill button.sn:hover { color: var(--signal); }
-.skill .num { font-size: 11px; color: var(--text-3); }
-.skills-scroll { max-height: 520px; overflow: auto; padding-bottom: 8px; }
 
-/* ---------- drawer ---------- */
-.scrim { position: fixed; inset: 0; background: rgba(5,6,8,.6); z-index: 40; visibility: hidden; opacity: 0; }
-.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100vw); z-index: 41; background: var(--panel); border-left: 1px solid var(--line-2); box-shadow: -24px 0 48px -12px rgba(0,0,0,.5); display: flex; flex-direction: column; visibility: hidden; transform: translateX(100%); }
-.drawer-h { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.accordion { display: flex; flex-direction: column; gap: 8px; }
+.acc-item { border: 1px solid var(--line); border-radius: 9px; background: var(--panel); overflow: hidden; transition: border-color .15s; }
+.acc-item:hover { border-color: var(--line-2); }
+.acc-head { display: flex; align-items: center; gap: 10px; padding: 11px 14px; background: var(--panel); }
+.acc-toggle { display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.acc-toggle .chev { color: var(--text-3); transition: transform .2s var(--ease); }
+.acc-item[data-open="true"] .acc-toggle .chev { transform: rotate(90deg); color: var(--text); }
+.acc-title { font-weight: 600; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acc-sub { font-family: var(--mono); font-size: 11.5px; color: var(--text-3); white-space: nowrap; }
+.acc-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.acc-body { display: none; border-top: 1px solid var(--line); background: var(--inset); }
+.acc-item[data-open="true"] .acc-body { display: block; }
+
+.skill-row { display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 36px; border-bottom: 1px solid var(--line); }
+.skill-row:last-child { border-bottom: 0; }
+.skill-row button.sn { flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; font-family: var(--mono); font-size: 12.5px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.skill-row button.sn:hover { color: var(--signal); }
+.skill-row .num { font-size: 11px; color: var(--text-3); }
+
+/* ---------- tab 3: tools (search + connector accordion) ---------- */
+.warn-list { padding: 10px 14px; border: 1px solid rgba(242, 184, 75, .28); border-radius: 8px; background: rgba(242, 184, 75, .06); margin-bottom: 14px; display: flex; flex-direction: column; gap: 4px; }
+.warn-list p { margin: 0; font-size: 12px; color: var(--text-2); }
+.warn-list b { color: var(--warn); font-family: var(--mono); font-weight: 500; }
+
+.tool-row { display: grid; grid-template-columns: minmax(190px, 290px) 1fr auto; gap: 14px; align-items: center; padding: 8px 14px 8px 36px; border-bottom: 1px solid var(--line); }
+.tool-row:last-child { border-bottom: 0; }
+.tool-row .tn { font-family: var(--mono); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tool-row .tn em { font-style: normal; color: var(--text-3); }
+.tool-row .td { color: var(--text-2); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tool-row[data-enabled="false"] .tn, .tool-row[data-enabled="false"] .td { color: var(--text-3); text-decoration: line-through; text-decoration-color: #4A5462; }
+.empty { padding: 36px 16px; color: var(--text-3); text-align: center; font-size: 13px; border: 1px dashed var(--line); border-radius: 10px; }
+
+/* ---------- slide-over drawer ---------- */
+.scrim { position: fixed; inset: 0; background: rgba(4, 6, 9, .65); z-index: 40; visibility: hidden; opacity: 0; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100vw); z-index: 41; background: var(--panel); border-left: 1px solid var(--line-2); box-shadow: -24px 0 48px -12px rgba(0, 0, 0, .55); display: flex; flex-direction: column; visibility: hidden; transform: translateX(100%); }
+.drawer-h { display: flex; align-items: center; gap: 12px; padding: 15px 20px; border-bottom: 1px solid var(--line); }
 .drawer-h h2 { margin: 0; font-size: 15px; font-weight: 600; flex: 1; }
-.drawer-b { padding: 20px; overflow: auto; display: flex; flex-direction: column; gap: 22px; }
+.drawer-b { padding: 20px; overflow: auto; display: flex; flex-direction: column; gap: 20px; }
 .kv { display: flex; flex-direction: column; gap: 6px; }
 .kv > span { font-size: 12px; color: var(--text-2); }
 .copy-row { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 4px 0 12px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--inset); }
@@ -176,27 +204,33 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; pa
 .steps { margin: 0; padding-left: 18px; color: var(--text-2); font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
 .steps b { color: var(--text); font-weight: 500; }
 .md-view { margin: 0; white-space: pre-wrap; font-family: var(--mono); font-size: 12.5px; line-height: 1.65; color: #D3DAE3; max-width: 76ch; }
+.assign-list { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.assign-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--inset); border-bottom: 1px solid var(--line); }
+.assign-row:last-child { border-bottom: 0; }
+.assign-row .info { flex: 1; min-width: 0; }
+.assign-row .info b { display: block; font-size: 13px; }
+.assign-row .info span { display: block; font-size: 11.5px; color: var(--text-3); font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* ---------- login ---------- */
+/* ---------- login & toast ---------- */
 .login { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
-.login form { width: min(380px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 28px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 24px 48px -16px rgba(0,0,0,.55); }
+.login form { width: min(380px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 28px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 24px 48px -16px rgba(0, 0, 0, .55); }
 .login h1 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
 .login p { margin: -8px 0 0; color: var(--text-2); font-size: 13px; }
-.login .err-line { min-height: 18px; }
-.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 60; padding: 8px 14px; border-radius: 6px; background: var(--text); color: var(--canvas); font-size: 13px; font-weight: 500; visibility: hidden; box-shadow: 0 8px 24px -6px rgba(0,0,0,.5); }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 60; padding: 8px 14px; border-radius: 6px; background: var(--text); color: var(--canvas); font-size: 13px; font-weight: 500; visibility: hidden; box-shadow: 0 8px 24px -6px rgba(0, 0, 0, .5); }
 
 [data-view] { display: none; }
 body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login"] { display: block; }
 
-@media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
-@media (max-width: 640px) {
-  .top { padding: 0 14px; gap: 10px; height: auto; min-height: 56px; flex-wrap: wrap; padding-block: 8px; }
-  .brand span { display: none; }
-  main { padding: 14px; }
+@media (max-width: 900px) {
   .conn-grid { grid-template-columns: 1fr; }
-  .tool-row { grid-template-columns: 1fr auto; }
+  .importer-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .top-inner, .shell { padding-inline: 14px; }
+  .endpoint-pill { max-width: 100%; }
+  .tool-row { grid-template-columns: 1fr auto; padding-left: 16px; }
   .tool-row .td { display: none; }
-  .add-remote { grid-template-columns: 1fr; }
+  .skill-row { padding-left: 16px; }
 }
 </style>
 </head>
@@ -213,9 +247,11 @@ body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
-  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol>
   <symbol id="i-out" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5L20 16M20 20v-4h-4"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 5h5v5M10 14L19 5M19 13v6H5V5h6"/></symbol>
 </svg>
 
 <!-- ================= LOGIN ================= -->
@@ -237,69 +273,87 @@ body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login
 <!-- ================= APP ================= -->
 <div data-view="app">
   <header class="top">
-    <div class="brand"><b>MCP Hub</b><span id="host">mcp.josefyang.com</span></div>
-    <nav class="branches" id="branches" role="tablist" aria-label="Branches"></nav>
-    <button class="btn ghost sm" id="new-branch" type="button"><svg class="i"><use href="#i-plus"/></svg>Branch</button>
-    <div class="spacer"></div>
-    <button class="btn primary" id="open-connect" type="button"><svg class="i"><use href="#i-plug"/></svg>Instant connect</button>
-    <button class="btn ghost icon" id="logout" type="button" aria-label="Sign out" title="Sign out"><svg class="i"><use href="#i-out"/></svg></button>
+    <div class="top-inner">
+      <div class="top-row">
+        <div class="brand">
+          <span class="brand-mark">M</span>
+          <b>MCP Hub</b>
+        </div>
+        <div class="endpoint-pill" title="Active branch MCP endpoint">
+          <code id="top-endpoint">https://mcp.josefyang.com/mcp/<b>web-design</b></code>
+          <button class="btn ghost xs icon" id="copy-endpoint" type="button" aria-label="Copy branch endpoint"><svg class="i"><use href="#i-copy"/></svg></button>
+        </div>
+        <div class="spacer"></div>
+        <button class="btn primary sm" id="open-connect" type="button"><svg class="i"><use href="#i-plug"/></svg>Connect Client</button>
+        <button class="btn ghost sm icon" id="logout" type="button" aria-label="Sign out" title="Sign out"><svg class="i"><use href="#i-out"/></svg></button>
+      </div>
+
+      <div class="branch-bar">
+        <nav class="branches" id="branches" role="tablist" aria-label="Branches"></nav>
+        <button class="btn ghost sm" id="new-branch" type="button"><svg class="i"><use href="#i-plus"/></svg>Branch</button>
+      </div>
+    </div>
   </header>
 
-  <main>
-    <div class="col">
-      <section class="panel" data-anim>
-        <div class="panel-h">
-          <h2>Connectors</h2><span class="meta" id="conn-meta"></span><span class="grow"></span>
-          <button class="btn sm" id="test-all" type="button"><svg class="i"><use href="#i-pulse"/></svg>Test all</button>
-        </div>
-        <div class="panel-b">
-          <div class="conn-grid" id="conn-grid"></div>
-          <form class="add-remote" id="add-remote">
-            <input class="input mono" name="name" placeholder="name" pattern="[a-z0-9][a-z0-9-]*" required aria-label="Connector name">
-            <input class="input mono" name="endpoint_url" type="url" placeholder="https://example.com/mcp" required aria-label="Remote MCP URL">
-            <button class="btn" type="submit"><svg class="i"><use href="#i-plus"/></svg>Add remote MCP</button>
-          </form>
-        </div>
-      </section>
-
-      <section class="panel" data-anim>
-        <div class="panel-h">
-          <h2>Tools</h2><span class="meta num" id="tools-meta"></span><span class="grow"></span>
-          <button class="btn sm ghost" id="reload-tools" type="button"><svg class="i"><use href="#i-refresh"/></svg>Reload</button>
-        </div>
-        <div class="tools-bar">
-          <input class="input" id="tool-filter" type="search" placeholder="Filter tools" aria-label="Filter tools">
-          <div id="tool-chips" style="display:flex;flex-wrap:wrap;gap:6px"></div>
-        </div>
-        <div id="tool-warnings"></div>
-        <div class="tool-list" id="tool-list"><div class="empty">Loading tools…</div></div>
-      </section>
+  <main class="shell">
+    <div class="branch-head">
+      <div class="branch-title">
+        <h1 id="branch-heading">Web Design</h1>
+        <p id="branch-desc"></p>
+      </div>
     </div>
 
-    <div class="col">
-      <section class="panel" data-anim>
-        <div class="panel-h"><h2>Skills</h2><span class="meta num" id="skills-meta"></span></div>
-        <div class="panel-b">
-          <form class="import" id="import-form">
-            <div class="field">
-              <label for="imp-url">Import from GitHub repo or folder</label>
-              <input class="input mono" id="imp-url" name="url" placeholder="https://github.com/owner/repo/tree/main/skills/x" required>
-            </div>
-            <div class="row2">
-              <input class="input" name="category" placeholder="Category (optional)" aria-label="Category">
-              <input class="input mono" name="name_prefix" placeholder="Name prefix (optional)" aria-label="Name prefix">
-            </div>
-            <div style="display:flex;gap:8px;align-items:center">
-              <select class="input" name="branch_slug" id="imp-branch" aria-label="Target branch" style="width:auto"></select>
-              <button class="btn" type="submit" id="imp-btn"><svg class="i"><use href="#i-download"/></svg>Fetch .md files</button>
-            </div>
-            <p class="hint">Reads Markdown only. Nothing from the repo is executed.</p>
-            <p class="import-result" id="imp-result" aria-live="polite"></p>
-          </form>
-        </div>
-        <div class="skills-scroll" id="skill-list"></div>
-      </section>
+    <div class="ws-tabs-wrap">
+      <div class="ws-tabs" id="ws-tabs" role="tablist" aria-label="Workspace views">
+        <span class="ws-ind" id="ws-ind"></span>
+        <button class="ws-tab" role="tab" type="button" data-ws="connectors" aria-selected="true">Connectors <span class="num" id="tab-count-conn">0</span></button>
+        <button class="ws-tab" role="tab" type="button" data-ws="skills" aria-selected="false">Skill Packs <span class="num" id="tab-count-skills">0 packs</span></button>
+        <button class="ws-tab" role="tab" type="button" data-ws="tools" aria-selected="false">Tools <span class="num" id="tab-count-tools">…</span></button>
+      </div>
     </div>
+
+    <!-- TAB 1: CONNECTORS -->
+    <section class="ws-panel is-active" data-ws-panel="connectors" role="tabpanel">
+      <div class="toolbar">
+        <span class="meta" id="conn-meta"></span>
+        <span class="grow"></span>
+        <button class="btn sm" id="test-all" type="button"><svg class="i"><use href="#i-pulse"/></svg>Test all</button>
+        <button class="btn primary sm" id="open-assign" type="button"><svg class="i"><use href="#i-plus"/></svg>Assign / Add Plugin</button>
+      </div>
+      <div class="conn-grid" id="conn-grid"></div>
+    </section>
+
+    <!-- TAB 2: SKILL PACKS -->
+    <section class="ws-panel" data-ws-panel="skills" role="tabpanel">
+      <form class="importer-card" id="import-form">
+        <div class="importer-head">
+          <b>Import GitHub Skill Pack</b>
+          <span class="badge signal"><svg class="i"><use href="#i-shield"/></svg>Markdown-only filter (.md · .txt · .gbnf)</span>
+        </div>
+        <div class="importer-row">
+          <input class="input mono" id="imp-url" name="url" placeholder="https://github.com/owner/repo/tree/main/skills/..." required aria-label="GitHub repository or folder URL">
+          <input class="input mono" name="pack_name" placeholder="Pack name (optional)" aria-label="Pack name">
+          <button class="btn primary" type="submit" id="imp-btn"><svg class="i"><use href="#i-download"/></svg>Import</button>
+        </div>
+        <p class="import-result" id="imp-result" aria-live="polite"></p>
+      </form>
+      <div class="toolbar">
+        <span class="meta num" id="skills-meta"></span>
+      </div>
+      <div class="accordion" id="skill-accordion"></div>
+    </section>
+
+    <!-- TAB 3: TOOLS -->
+    <section class="ws-panel" data-ws-panel="tools" role="tabpanel">
+      <div class="toolbar">
+        <input class="input" id="tool-filter" type="search" placeholder="Filter tools by name, connector or description…" aria-label="Filter tools" style="max-width:340px">
+        <span class="meta num" id="tools-meta"></span>
+        <span class="grow"></span>
+        <button class="btn sm" id="reload-tools" type="button"><svg class="i"><use href="#i-refresh"/></svg>Reload</button>
+      </div>
+      <div id="tool-warnings"></div>
+      <div class="accordion" id="tool-accordion"><div class="empty">Loading tools…</div></div>
+    </section>
   </main>
 
   <div class="scrim" id="scrim"></div>
@@ -338,21 +392,36 @@ body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login
   function toast(msg) {
     const t = $('#toast');
     t.textContent = msg;
-    if (!hasGsap) { t.style.visibility = 'visible'; setTimeout(() => (t.style.visibility = 'hidden'), 1800); return; }
+    if (!hasGsap) { t.style.visibility = 'visible'; setTimeout(() => (t.style.visibility = 'hidden'), 2000); return; }
     gsap.killTweensOf(t);
     gsap.timeline()
-      .fromTo(t, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: motion ? .3 : 0, ease: 'expo.out' })
-      .to(t, { autoAlpha: 0, duration: motion ? .25 : 0, delay: 1.6 });
+      .fromTo(t, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: motion ? .28 : 0, ease: 'expo.out' })
+      .to(t, { autoAlpha: 0, duration: motion ? .22 : 0, delay: 1.8 });
   }
 
   async function copy(text, btn) {
     await navigator.clipboard.writeText(text);
-    toast('Copied');
+    toast('Copied to clipboard');
     if (btn) { const old = btn.innerHTML; btn.innerHTML = icon('check'); setTimeout(() => (btn.innerHTML = old), 1200); }
   }
 
   // ---------------- state ----------------
-  const S = { branch: localStorage.getItem('hub.branch') || 'design', data: null, tools: [], toolErrors: {}, filter: '', chip: 'all', connect: null, reveal: false, tab: 'claude' };
+  const S = {
+    branch: localStorage.getItem('hub.branch') || 'web-design',
+    ws: localStorage.getItem('hub.ws') || 'connectors',
+    data: null,
+    tools: [],
+    toolErrors: {},
+    toolsLoadedFor: null,
+    filter: '',
+    openPacks: new Set(),
+    openToolGroups: new Set(['hub', 'sculta']),
+    connect: null,
+    reveal: false,
+    clientTab: 'claude',
+    mixBranch: '',
+  };
+  if (S.branch === 'design') S.branch = 'web-design';
 
   // ---------------- login ----------------
   $('#login-form').addEventListener('submit', async (e) => {
@@ -369,293 +438,523 @@ body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login
     document.body.dataset.authed = '0';
   });
 
-  // ---------------- branches ----------------
+  // ---------------- top bar & branch switcher ----------------
+  function activeEndpoint() {
+    const origin = S.data?.origin || window.location.origin;
+    return `${origin}/mcp/${S.branch}`;
+  }
+  function renderTopEndpoint() {
+    const origin = S.data?.origin || window.location.origin;
+    $('#top-endpoint').innerHTML = `${esc(origin)}/mcp/<b>${esc(S.branch)}</b>`;
+  }
+  $('#copy-endpoint').addEventListener('click', (e) => copy(activeEndpoint(), e.currentTarget));
+
   function renderBranches() {
     const nav = $('#branches');
     nav.innerHTML = '<span class="branch-ind" id="branch-ind"></span>' + S.data.branches.map((b) =>
-      `<button class="branch-tab" role="tab" type="button" data-branch="${esc(b.slug)}" aria-selected="${b.slug === S.branch}">${esc(b.name)}<span class="num">${b.connectors ?? 0}·${b.skills ?? 0}</span></button>`).join('');
-    placeIndicator(false);
-    $('#imp-branch').innerHTML = S.data.branches.map((b) => `<option value="${esc(b.slug)}" ${b.slug === S.branch ? 'selected' : ''}>${esc(b.slug)}</option>`).join('');
+      `<button class="branch-tab" role="tab" type="button" data-branch="${esc(b.slug)}" aria-selected="${b.slug === S.branch}">${esc(b.name)}</button>`
+    ).join('');
+    placeBranchInd(false);
+    const cur = S.data.branches.find((b) => b.slug === S.branch);
+    $('#branch-heading').textContent = cur?.name || S.branch;
+    $('#branch-desc').textContent = cur?.description || '';
+    renderTopEndpoint();
   }
-  function placeIndicator(animate) {
-    const ind = $('#branch-ind'), tab = $(`.branch-tab[aria-selected="true"]`);
+  function placeBranchInd(animate) {
+    const ind = $('#branch-ind'), tab = $('.branch-tab[aria-selected="true"]');
     if (!ind || !tab) return;
     const state = animate && motion && window.Flip ? Flip.getState(ind) : null;
     Object.assign(ind.style, { left: tab.offsetLeft + 'px', top: tab.offsetTop + 'px', width: tab.offsetWidth + 'px', height: tab.offsetHeight + 'px' });
-    if (state) Flip.from(state, { duration: .45, ease: 'expo.out' });
+    if (state) Flip.from(state, { duration: .42, ease: 'expo.out' });
   }
   $('#branches').addEventListener('click', async (e) => {
     const t = e.target.closest('[data-branch]');
     if (!t || t.dataset.branch === S.branch) return;
-    $$('.branch-tab').forEach((b) => b.setAttribute('aria-selected', b === t));
-    placeIndicator(true);
-    S.branch = t.dataset.branch; localStorage.setItem('hub.branch', S.branch);
-    S.chip = 'all';
+    $$('.branch-tab').forEach((b) => b.setAttribute('aria-selected', String(b === t)));
+    placeBranchInd(true);
+    S.branch = t.dataset.branch;
+    localStorage.setItem('hub.branch', S.branch);
+    S.toolsLoadedFor = null;
     await load(true);
   });
+
   $('#new-branch').addEventListener('click', () => {
-    openDrawer('New branch', `
+    openDrawer('New Branch', `
       <form id="branch-form" style="display:flex;flex-direction:column;gap:14px">
         <div class="field"><label for="b-slug">Slug (used in /mcp/&lt;slug&gt;)</label><input class="input mono" id="b-slug" name="slug" pattern="[a-z0-9][a-z0-9-]*" required></div>
-        <div class="field"><label for="b-name">Display name</label><input class="input" id="b-name" name="name"></div>
+        <div class="field"><label for="b-name">Display name</label><input class="input" id="b-name" name="name" required></div>
         <div class="field"><label for="b-desc">Description</label><input class="input" id="b-desc" name="description"></div>
-        <div class="field"><label for="b-clone">Copy connectors and skills from</label>
-          <select class="input" id="b-clone" name="clone_from"><option value="">Start empty</option>${S.data.branches.map((b) => `<option value="${esc(b.slug)}">${esc(b.slug)}</option>`).join('')}</select></div>
+        <div class="field"><label for="b-clone">Clone assignments from</label>
+          <select class="input" id="b-clone" name="clone_from"><option value="">Start empty</option>${S.data.branches.map((b) => `<option value="${esc(b.slug)}">${esc(b.name)} (${esc(b.slug)})</option>`).join('')}</select></div>
         <div><button class="btn primary" type="submit">Create branch</button></div>
         <p class="err-line" id="b-err"></p>
       </form>`);
     $('#branch-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const f = Object.fromEntries(new FormData(e.target));
-      try { await api('/branches', { method: 'POST', body: f }); S.branch = f.slug; closeDrawer(); await load(true); toast('Branch created'); }
+      try { await api('/branches', { method: 'POST', body: f }); S.branch = f.slug; localStorage.setItem('hub.branch', S.branch); closeDrawer(); await load(true); toast('Branch created'); }
       catch (err) { $('#b-err').textContent = err.message; }
     });
   });
 
-  // ---------------- connectors ----------------
+  // ---------------- 3 workspace tabs (GSAP Flip) ----------------
+  function placeWsInd(animate) {
+    const ind = $('#ws-ind'), tab = $(`.ws-tab[data-ws="${S.ws}"]`);
+    if (!ind || !tab) return;
+    const state = animate && motion && window.Flip ? Flip.getState(ind) : null;
+    Object.assign(ind.style, { left: tab.offsetLeft + 'px', width: tab.offsetWidth + 'px' });
+    if (state) Flip.from(state, { duration: .38, ease: 'expo.out' });
+  }
+  function switchWs(nextWs, animate) {
+    S.ws = nextWs;
+    localStorage.setItem('hub.ws', nextWs);
+    $$('.ws-tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.ws === nextWs)));
+    $$('.ws-panel').forEach((p) => p.classList.toggle('is-active', p.dataset.wsPanel === nextWs));
+    placeWsInd(animate);
+    const activePanel = $(`.ws-panel[data-ws-panel="${nextWs}"]`);
+    if (animate && motion && activePanel) {
+      gsap.fromTo(activePanel, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: .32, ease: 'expo.out' });
+    }
+    if (nextWs === 'tools' && S.toolsLoadedFor !== S.branch) loadTools();
+  }
+  $('#ws-tabs').addEventListener('click', (e) => {
+    const t = e.target.closest('[data-ws]');
+    if (!t || t.dataset.ws === S.ws) return;
+    switchWs(t.dataset.ws, true);
+  });
+
+  // ---------------- Tab 1: Connectors ----------------
   function statusOf(c) {
     if (c._busy) return { cls: 'busy', label: 'Testing' };
     if (!c.last_status) return { cls: '', label: 'Untested' };
     return c.last_status.ok ? { cls: 'ok', label: 'Connected' } : { cls: 'bad', label: 'Failed' };
   }
+  function quotaBadge(q) {
+    if (!q) return '';
+    const ratio = q.limit ? q.remaining / q.limit : 1;
+    const cls = q.remaining === 0 ? 'bad' : ratio <= 0.4 ? 'warn' : 'ok';
+    return `<span class="badge ${cls}" title="Used ${q.used}/${q.limit} in ${esc(q.period_key)}">${q.remaining}/${q.limit} left · ${esc(q.label)}</span>`;
+  }
   function connCard(c) {
     const st = statusOf(c), s = c.last_status || {};
-    const needsToken = c.kind === 'remote' || c.config.requires_token;
+    const isOauth = c.config?.auth === 'oauth';
+    const needsToken = !isOauth && (c.config?.requires_token || c.kind === 'remote');
     const keyRow = needsToken ? `
       <div class="key-row">
         <input class="input mono" type="password" autocomplete="off" spellcheck="false" data-key-input="${esc(c.id)}"
-          placeholder="${c.has_token ? esc(c.token_hint) + '  (saved)' : 'Paste API key'}" aria-label="${esc(c.name)} API key">
-        <button class="btn sm" type="button" data-act="save-key" data-id="${esc(c.id)}">${icon('lock')}Save &amp; Encrypt</button>
+          placeholder="${c.has_token ? esc(c.token_hint) + '  (encrypted)' : 'Paste API key'}" aria-label="${esc(c.name)} API key">
+        <button class="btn sm" type="button" data-act="save-key" data-id="${esc(c.id)}">${icon('lock')}Save</button>
       </div>` : '';
-    const result = c._busy ? `<span class="lat">initialize → tools/list…</span>` :
+    const oauthRow = isOauth ? `
+      <div class="oauth-row">
+        <span class="badge ${c.oauth?.authorized ? 'ok' : 'warn'}">${c.oauth?.authorized ? icon('check') + 'OAuth authorized' : 'Authorization required'}</span>
+        <span style="flex:1"></span>
+        <button class="btn sm" type="button" data-act="oauth-start" data-id="${esc(c.id)}">${icon('ext')}${c.oauth?.authorized ? 'Reauthorize' : 'Authorize'}</button>
+        ${c.oauth?.authorized ? `<button class="btn ghost sm" type="button" data-act="oauth-clear" data-id="${esc(c.id)}">Disconnect</button>` : ''}
+      </div>` : '';
+    const result = c._busy ? `<span class="lat">testing…</span>` :
       s.ok ? `<span class="badge ok">${icon('check')}${s.tool_count} tools</span><span class="lat">${s.latency_ms} ms</span>` :
-      s.error ? `<span class="badge bad">error</span>` : `<span class="badge mute">not tested</span>`;
+      s.error ? `<span class="badge bad">error</span>` : `<span class="badge mute">untested</span>`;
     return `
     <article class="conn" data-id="${esc(c.id)}" data-enabled="${c.enabled}">
       <div class="conn-top">
         <span class="dot ${st.cls}" title="${st.label}"><span class="ring"></span></span>
         <div class="conn-name">
-          <b>${esc(c.config.label || c.name)} <span class="tag">${c.kind === 'builtin' ? 'built-in' : 'remote'}</span></b>
-          <span class="ep" title="${esc(c.endpoint_url)}">${esc(c.name)}__* · ${esc(c.endpoint_url.replace(/^https?:\/\//, ''))}</span>
+          <b>${esc(c.config?.label || c.name)} <span class="tag">${c.kind === 'builtin' ? 'built-in' : 'remote'}</span>${quotaBadge(c.quota)}</b>
+          <span class="ep" title="${esc(c.endpoint_url)}">${c.name === 'sculta' ? 'sculta_*' : esc(c.name) + '__*'} · ${esc(c.endpoint_url.replace(/^https?:\/\//, ''))}</span>
         </div>
-        <button class="switch" role="switch" type="button" aria-checked="${c.enabled}" aria-label="Enable ${esc(c.name)}" data-act="toggle-conn" data-id="${esc(c.id)}"></button>
+        <button class="switch" role="switch" type="button" aria-checked="${c.enabled}" aria-label="Enable ${esc(c.name)} on ${esc(S.branch)}" data-act="toggle-conn" data-id="${esc(c.id)}"></button>
       </div>
-      ${c.config.description ? `<p class="conn-desc">${esc(c.config.description)}</p>` : ''}
-      ${keyRow}
+      ${c.config?.description ? `<p class="conn-desc">${esc(c.config.description)}</p>` : ''}
+      ${keyRow}${oauthRow}
       <div class="conn-foot">
         ${result}<span class="grow"></span>
-        ${c.kind === 'remote' && !String(c.id).match(/^[a-z0-9-]+-(inspo|a1|21st|brightdata)$/) ? `<button class="btn ghost sm icon" type="button" data-act="del-conn" data-id="${esc(c.id)}" aria-label="Remove ${esc(c.name)}">${icon('trash')}</button>` : ''}
-        <button class="btn sm" type="button" data-act="test" data-id="${esc(c.id)}" ${c._busy ? 'aria-busy="true" disabled' : ''}>${icon('pulse')}Test connection</button>
+        <button class="btn ghost sm icon" type="button" data-act="unassign-conn" data-id="${esc(c.id)}" title="Unassign from ${esc(S.branch)}" aria-label="Unassign ${esc(c.name)}">${icon('x')}</button>
+        <button class="btn sm" type="button" data-act="test" data-id="${esc(c.id)}" ${c._busy ? 'aria-busy="true" disabled' : ''}>${icon('pulse')}Test</button>
       </div>
       ${s.ok === false && !c._busy ? `<p class="err-line">${esc(s.error)}</p>` : ''}
     </article>`;
   }
+
   function renderConnectors() {
     const list = S.data.connectors;
-    $('#conn-grid').innerHTML = list.length ? list.map(connCard).join('') : '<div class="empty">No connectors on this branch yet. Add a remote MCP below.</div>';
-    const ok = list.filter((c) => c.last_status?.ok).length;
-    $('#conn-meta').textContent = `${list.length} on ${S.branch} · ${ok} connected`;
+    const enabledCount = list.filter((c) => c.enabled).length;
+    $('#tab-count-conn').textContent = String(list.length);
+    $('#conn-meta').textContent = `${enabledCount} of ${list.length} active on ${S.branch} · credentials are shared globally`;
+    $('#conn-grid').innerHTML = list.length
+      ? list.map(connCard).join('')
+      : '<div class="empty">No connectors assigned to this branch yet. Click "Assign / Add Plugin" above.</div>';
     pulse();
   }
+
   function pulse() {
     if (!hasGsap) return;
     gsap.killTweensOf('.dot .ring');
     if (!motion) return;
     $$('.dot.ok .ring, .dot.busy .ring').forEach((r, i) => {
-      gsap.fromTo(r, { scale: 1, opacity: .7 }, { scale: 2.6, opacity: 0, duration: 1.8, ease: 'expo.out', repeat: -1, delay: (i % 5) * .25, repeatDelay: .6 });
+      gsap.fromTo(r, { scale: 1, opacity: .65 }, { scale: 2.5, opacity: 0, duration: 1.8, ease: 'expo.out', repeat: -1, delay: (i % 5) * .25, repeatDelay: .7 });
     });
   }
+
   const findConn = (id) => S.data.connectors.find((c) => c.id === id);
   async function testConn(id) {
-    const c = findConn(id); c._busy = true; renderConnectors();
+    const c = findConn(id); if (!c) return;
+    c._busy = true; renderConnectors();
     try { const r = await api(`/connectors/${encodeURIComponent(id)}/test`, { method: 'POST' }); c.last_status = r; }
     catch (e) { c.last_status = { ok: false, error: e.message }; }
     c._busy = false; renderConnectors();
-    const card = $(`.conn[data-id="${CSS.escape(id)}"] .conn-foot`);
-    if (card && motion) gsap.from(card.children, { autoAlpha: 0, x: -6, stagger: .05, duration: .4, ease: 'expo.out' });
+    S.toolsLoadedFor = null;
   }
+
   $('#conn-grid').addEventListener('click', async (e) => {
     const b = e.target.closest('[data-act]'); if (!b) return;
     const id = b.dataset.id, c = findConn(id);
     if (b.dataset.act === 'test') return testConn(id);
     if (b.dataset.act === 'toggle-conn') {
       const enabled = b.getAttribute('aria-checked') !== 'true';
-      await api(`/connectors/${encodeURIComponent(id)}/enabled`, { method: 'POST', body: { enabled } });
-      c.enabled = enabled; renderConnectors(); loadTools(); return;
+      await api(`/connectors/${encodeURIComponent(id)}/enabled`, { method: 'POST', body: { branch_slug: S.branch, enabled } });
+      c.enabled = enabled; S.toolsLoadedFor = null; renderConnectors(); return;
+    }
+    if (b.dataset.act === 'unassign-conn') {
+      await api(`/branches/${encodeURIComponent(S.branch)}/connectors`, { method: 'POST', body: { connector_id: id, assigned: false } });
+      S.toolsLoadedFor = null; toast(`Unassigned ${c.name} from ${S.branch}`); await load(false); return;
     }
     if (b.dataset.act === 'save-key') {
       const input = $(`[data-key-input="${CSS.escape(id)}"]`);
       const token = input.value.trim();
-      if (!token) { input.focus(); toast('Paste a key first'); return; }
+      if (!token) { input.focus(); toast('Paste an API key first'); return; }
       b.disabled = true;
       try {
         const r = await api(`/connectors/${encodeURIComponent(id)}/token`, { method: 'POST', body: { token } });
         c.has_token = true; c.token_hint = r.token_hint; input.value = '';
-        toast('Encrypted with AES-256-GCM'); await testConn(id); loadTools();
+        toast('Saved & encrypted with AES-256-GCM'); await testConn(id);
       } catch (err) { toast(err.message); } finally { b.disabled = false; }
       return;
     }
-    if (b.dataset.act === 'del-conn') {
-      if (!confirm(`Remove connector ${c.name} from ${S.branch}?`)) return;
-      await api(`/connectors/${encodeURIComponent(id)}`, { method: 'DELETE' });
-      await load(false);
+    if (b.dataset.act === 'oauth-start') {
+      b.disabled = true;
+      try {
+        const r = await api(`/connectors/${encodeURIComponent(id)}/oauth/start`, { method: 'POST' });
+        window.location.href = r.url;
+      } catch (err) { toast(err.message); b.disabled = false; }
+      return;
+    }
+    if (b.dataset.act === 'oauth-clear') {
+      if (!confirm(`Disconnect OAuth for ${c.name}?`)) return;
+      await api(`/connectors/${encodeURIComponent(id)}/oauth/disconnect`, { method: 'POST' });
+      toast('OAuth disconnected'); await load(false);
     }
   });
   $('#conn-grid').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && e.target.matches('[data-key-input]')) { e.preventDefault(); $(`[data-act="save-key"][data-id="${CSS.escape(e.target.dataset.keyInput)}"]`).click(); }
+    if (e.key === 'Enter' && e.target.matches('[data-key-input]')) {
+      e.preventDefault();
+      $(`[data-act="save-key"][data-id="${CSS.escape(e.target.dataset.keyInput)}"]`)?.click();
+    }
   });
   $('#test-all').addEventListener('click', async () => {
     const ids = S.data.connectors.filter((c) => c.enabled).map((c) => c.id);
     await Promise.all(ids.map(testConn));
-    loadTools();
-  });
-  $('#add-remote').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const f = Object.fromEntries(new FormData(e.target));
-    try {
-      const r = await api('/connectors', { method: 'POST', body: { ...f, branch_slug: S.branch, kind: 'remote', auth_header: 'Authorization', config: { label: f.name, auth_scheme: 'Bearer' } } });
-      e.target.reset(); await load(false); testConn(r.id);
-    } catch (err) { toast(err.message); }
   });
 
-  // ---------------- tools ----------------
-  async function loadTools() {
-    $('#tools-meta').textContent = 'loading…';
-    try {
-      const r = await api(`/tools?branch=${encodeURIComponent(S.branch)}`);
-      S.tools = r.tools; S.toolErrors = r.errors || {};
-    } catch (e) { S.tools = []; S.toolErrors = { hub: e.message }; }
-    renderTools(true);
-  }
-  function renderTools(fresh) {
-    const counts = S.tools.reduce((m, t) => ((m[t.connector] = (m[t.connector] || 0) + 1), m), {});
-    const chips = ['all', ...Object.keys(counts)];
-    if (!chips.includes(S.chip)) S.chip = 'all';
-    $('#tool-chips').innerHTML = chips.map((k) => `<button class="chip" type="button" data-chip="${esc(k)}" aria-pressed="${k === S.chip}">${esc(k)}<span class="num">${k === 'all' ? S.tools.length : counts[k]}</span></button>`).join('');
-    const errs = Object.entries(S.toolErrors);
-    $('#tool-warnings').innerHTML = errs.length ? `<div class="warn-list">${errs.map(([k, v]) => `<p><b>${esc(k)}</b> unavailable: ${esc(String(v).slice(0, 160))}</p>`).join('')}</div>` : '';
-    if (fresh) {
-      $('#tool-list').innerHTML = S.tools.length ? S.tools.map((t) => {
-        const i = t.name.indexOf('__');
-        const label = i > 0 ? `<em>${esc(t.name.slice(0, i))}__</em>${esc(t.name.slice(i + 2))}` : esc(t.name);
-        return `<div class="tool-row" data-tool="${esc(t.name)}" data-conn="${esc(t.connector)}" data-enabled="${t.enabled}">
-          <span class="tn" title="${esc(t.name)}">${label}</span><span class="td" title="${esc(t.description)}">${esc(t.description)}</span>
-          <button class="switch" role="switch" type="button" aria-checked="${t.enabled}" aria-label="Expose ${esc(t.name)}" data-act="toggle-tool"></button></div>`;
-      }).join('') + '<div class="empty" id="tools-none" hidden>No tools match.</div>' : '<div class="empty">No tools on this branch.</div>';
-      if (motion) gsap.from('.tool-row', { autoAlpha: 0, y: 6, duration: .4, stagger: { amount: .25 }, ease: 'expo.out' });
-    }
-    applyToolFilter(!fresh);
-  }
-  function applyToolFilter(animate) {
-    const rows = $$('.tool-row');
-    const state = animate && motion && window.Flip ? Flip.getState(rows) : null;
-    const q = S.filter.toLowerCase();
-    let shown = 0;
-    rows.forEach((r) => {
-      const match = (S.chip === 'all' || r.dataset.conn === S.chip) && (!q || r.textContent.toLowerCase().includes(q));
-      r.classList.toggle('is-hidden', !match); if (match) shown++;
+  // + Assign / Add Plugin drawer
+  $('#open-assign').addEventListener('click', () => {
+    const rows = S.data.all_connectors.map((c) => `
+      <div class="assign-row">
+        <div class="info">
+          <b>${esc(c.config?.label || c.name)} <span class="tag">${esc(c.kind)}</span></b>
+          <span>${esc(c.endpoint_url)}</span>
+        </div>
+        <button class="switch" role="switch" type="button" aria-checked="${c.assigned}" data-assign-id="${esc(c.id)}" aria-label="Assign ${esc(c.name)} to ${esc(S.branch)}"></button>
+      </div>`).join('');
+    openDrawer(`Assign or Add Plugin · ${S.branch}`, `
+      <div class="kv">
+        <span>Shared Global Connectors (keys &amp; OAuth tokens persist across branches)</span>
+        <div class="assign-list" id="assign-list">${rows}</div>
+      </div>
+      <form id="add-remote-form" style="display:flex;flex-direction:column;gap:12px;padding-top:10px;border-top:1px solid var(--line)">
+        <div style="font-size:13px;font-weight:600">Register New Remote MCP Server</div>
+        <div class="field"><label for="rm-name">Slug name</label><input class="input mono" id="rm-name" name="name" pattern="[a-z0-9][a-z0-9-]*" placeholder="my-mcp" required></div>
+        <div class="field"><label for="rm-label">Display label</label><input class="input" id="rm-label" name="label" placeholder="My MCP Server"></div>
+        <div class="field"><label for="rm-url">Streamable HTTP Endpoint</label><input class="input mono" id="rm-url" name="endpoint_url" type="url" placeholder="https://example.com/mcp" required></div>
+        <div class="field"><label for="rm-auth">Authentication mode</label>
+          <select class="input" id="rm-auth" name="auth_mode"><option value="bearer">Bearer API key</option><option value="oauth">OAuth 2.1 (PKCE + DCR)</option><option value="none">No auth</option></select></div>
+        <div><button class="btn primary" type="submit">${icon('plus')}Add &amp; Assign to ${esc(S.branch)}</button></div>
+        <p class="err-line" id="rm-err"></p>
+      </form>`);
+    $('#assign-list').addEventListener('click', async (e) => {
+      const sw = e.target.closest('[data-assign-id]'); if (!sw) return;
+      const assigned = sw.getAttribute('aria-checked') !== 'true';
+      sw.setAttribute('aria-checked', String(assigned));
+      try {
+        await api(`/branches/${encodeURIComponent(S.branch)}/connectors`, { method: 'POST', body: { connector_id: sw.dataset.assignId, assigned, enabled: true } });
+        S.toolsLoadedFor = null;
+        await load(false);
+      } catch (err) { toast(err.message); }
     });
-    const none = $('#tools-none'); if (none) none.hidden = shown > 0;
-    const enabled = S.tools.filter((t) => t.enabled).length;
-    $('#tools-meta').textContent = `${enabled}/${S.tools.length} exposed`;
-    if (state) Flip.from(state, {
-      duration: .45, ease: 'expo.out', absolute: false, nested: false,
-      onEnter: (els) => gsap.fromTo(els, { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: .35, stagger: .01, ease: 'expo.out' }),
-      onLeave: (els) => gsap.to(els, { autoAlpha: 0, duration: .15 }),
+    $('#add-remote-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = Object.fromEntries(new FormData(e.target));
+      const cfg = { label: f.label || f.name };
+      if (f.auth_mode === 'oauth') cfg.auth = 'oauth';
+      else if (f.auth_mode === 'bearer') { cfg.auth_scheme = 'Bearer'; cfg.requires_token = true; }
+      try {
+        await api('/connectors', { method: 'POST', body: { name: f.name, endpoint_url: f.endpoint_url, branch_slug: S.branch, kind: 'remote', auth_header: 'Authorization', config: cfg } });
+        S.toolsLoadedFor = null; closeDrawer(); await load(false); toast(`Added ${f.name}`);
+      } catch (err) { $('#rm-err').textContent = err.message; }
     });
-  }
-  let ft;
-  $('#tool-filter').addEventListener('input', (e) => { clearTimeout(ft); ft = setTimeout(() => { S.filter = e.target.value.trim(); applyToolFilter(true); }, 90); });
-  $('#tool-chips').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-chip]'); if (!b) return;
-    S.chip = b.dataset.chip;
-    $$('.chip').forEach((c) => c.setAttribute('aria-pressed', c === b));
-    applyToolFilter(true);
   });
-  $('#tool-list').addEventListener('click', async (e) => {
-    const b = e.target.closest('[data-act="toggle-tool"]'); if (!b) return;
-    const row = b.closest('.tool-row'), name = row.dataset.tool, enabled = b.getAttribute('aria-checked') !== 'true';
-    b.setAttribute('aria-checked', enabled); row.dataset.enabled = enabled;
-    const t = S.tools.find((x) => x.name === name); if (t) t.enabled = enabled;
-    try { await api('/overrides', { method: 'POST', body: { branch_slug: S.branch, tool_name: name, enabled } }); applyToolFilter(false); }
-    catch (err) { toast(err.message); }
-  });
-  $('#reload-tools').addEventListener('click', loadTools);
 
-  // ---------------- skills ----------------
+  // ---------------- Tab 2: Skill Packs ----------------
   function renderSkills() {
     const list = S.data.skills;
-    const total = list.reduce((n, s) => n + (s.bytes || 0), 0);
-    $('#skills-meta').textContent = `${list.filter((s) => s.enabled).length}/${list.length} · ${(total / 1024).toFixed(0)} KB`;
-    const groups = list.reduce((m, s) => ((m[s.category] ||= []).push(s), m), {});
-    $('#skill-list').innerHTML = list.length ? Object.entries(groups).map(([cat, items]) => `
-      <div class="skill-group"><h3><span>${esc(cat)}</span><span class="num">${items.length}</span></h3>
-      ${items.map((s) => `<div class="skill"><button class="sn" type="button" data-skill="${esc(s.id)}" title="${esc(s.name)}">${esc(s.name)}</button>
-        <span class="num">${((s.bytes || 0) / 1024).toFixed(1)}k</span>
-        <button class="switch" role="switch" type="button" aria-checked="${!!s.enabled}" aria-label="Enable ${esc(s.name)}" data-skill-toggle="${esc(s.id)}"></button></div>`).join('')}
-      </div>`).join('') : '<div class="empty">No skills yet. Import a GitHub folder above.</div>';
+    const packs = new Map();
+    for (const s of list) {
+      if (!packs.has(s.pack_name)) packs.set(s.pack_name, []);
+      packs.get(s.pack_name).push(s);
+    }
+    const packCount = packs.size;
+    const enabledFiles = list.filter((s) => s.enabled).length;
+    const totalKb = (list.reduce((n, s) => n + (s.byte_size || 0), 0) / 1024).toFixed(0);
+    $('#tab-count-skills').textContent = `${packCount} ${packCount === 1 ? 'pack' : 'packs'}`;
+    $('#skills-meta').textContent = `${packCount} packs · ${enabledFiles}/${list.length} files active · ${totalKb} KB`;
+
+    if (!packCount) {
+      $('#skill-accordion').innerHTML = '<div class="empty">No skill packs on this branch yet. Import a GitHub repo above.</div>';
+      return;
+    }
+
+    const html = [...packs.entries()].map(([packName, items]) => {
+      const open = S.openPacks.has(packName);
+      const onCount = items.filter((x) => x.enabled).length;
+      const allOn = onCount > 0;
+      const kb = (items.reduce((n, x) => n + (x.byte_size || 0), 0) / 1024).toFixed(1);
+      const meta = S.data.pack_meta?.[packName];
+      const canSync = meta?.repo_url?.startsWith('https://github.com/') || items.some((x) => x.source_url?.startsWith('https://github.com/'));
+      return `
+      <div class="acc-item" data-pack="${esc(packName)}" data-open="${open}">
+        <div class="acc-head">
+          <button class="acc-toggle" type="button" data-pack-expand="${esc(packName)}" aria-expanded="${open}">
+            <span class="chev">${icon('chev')}</span>
+            <span class="acc-title">${esc(packName)}</span>
+            <span class="acc-sub">${onCount}/${items.length} files · ${kb} KB</span>
+          </button>
+          <div class="acc-actions">
+            ${canSync ? `<button class="btn xs" type="button" data-pack-resync="${esc(packName)}">${icon('refresh')}Re-sync</button>` : ''}
+            <button class="switch" role="switch" type="button" aria-checked="${allOn}" aria-label="Toggle pack ${esc(packName)}" data-pack-toggle="${esc(packName)}"></button>
+          </div>
+        </div>
+        <div class="acc-body">
+          ${items.map((s) => `
+            <div class="skill-row">
+              <button class="sn" type="button" data-skill-view="${esc(s.id)}" title="${esc(s.path)}">${esc(s.title)}</button>
+              <span class="num">${((s.byte_size || 0) / 1024).toFixed(1)}k</span>
+              <button class="switch" role="switch" type="button" aria-checked="${!!s.enabled}" aria-label="Enable ${esc(s.title)}" data-skill-toggle="${esc(s.id)}"></button>
+            </div>`).join('')}
+        </div>
+      </div>`;
+    }).join('');
+    $('#skill-accordion').innerHTML = html;
   }
-  $('#skill-list').addEventListener('click', async (e) => {
-    const tg = e.target.closest('[data-skill-toggle]');
-    if (tg) {
-      const enabled = tg.getAttribute('aria-checked') !== 'true';
-      tg.setAttribute('aria-checked', enabled);
-      const s = S.data.skills.find((x) => x.id === tg.dataset.skillToggle); s.enabled = enabled ? 1 : 0;
-      await api(`/skills/${encodeURIComponent(s.id)}/enabled`, { method: 'POST', body: { enabled } }).catch((err) => toast(err.message));
+
+  $('#skill-accordion').addEventListener('click', async (e) => {
+    const exp = e.target.closest('[data-pack-expand]');
+    if (exp) {
+      const pack = exp.dataset.packExpand;
+      const item = exp.closest('.acc-item');
+      const next = !S.openPacks.has(pack);
+      if (next) S.openPacks.add(pack); else S.openPacks.delete(pack);
+      item.dataset.open = String(next);
+      exp.setAttribute('aria-expanded', String(next));
+      if (next && motion) gsap.from(item.querySelector('.acc-body'), { autoAlpha: 0, y: -4, duration: .25, ease: 'expo.out' });
+      return;
+    }
+    const pToggle = e.target.closest('[data-pack-toggle]');
+    if (pToggle) {
+      const pack = pToggle.dataset.packToggle;
+      const enabled = pToggle.getAttribute('aria-checked') !== 'true';
+      await api(`/skills/packs/${encodeURIComponent(pack)}/enabled`, { method: 'POST', body: { branch_slug: S.branch, enabled } });
+      S.data.skills.filter((s) => s.pack_name === pack).forEach((s) => (s.enabled = enabled ? 1 : 0));
+      renderSkills(); toast(`${pack}: ${enabled ? 'enabled' : 'disabled'}`); return;
+    }
+    const resync = e.target.closest('[data-pack-resync]');
+    if (resync) {
+      const pack = resync.dataset.packResync;
+      resync.disabled = true; resync.setAttribute('aria-busy', 'true');
+      try {
+        let offset = 0, imported = 0, r;
+        do {
+          r = await api(`/skills/packs/${encodeURIComponent(pack)}/resync`, { method: 'POST', body: { branch_slug: S.branch, offset } });
+          imported += r.imported; offset = r.next_offset;
+        } while (offset != null);
+        toast(`Re-synced ${pack} (${imported} files)`);
+        await load(false);
+      } catch (err) { toast(err.message); }
+      finally { resync.disabled = false; resync.removeAttribute('aria-busy'); }
+      return;
+    }
+    const sToggle = e.target.closest('[data-skill-toggle]');
+    if (sToggle) {
+      const id = sToggle.dataset.skillToggle;
+      const enabled = sToggle.getAttribute('aria-checked') !== 'true';
+      await api(`/skills/${encodeURIComponent(id)}/enabled`, { method: 'POST', body: { branch_slug: S.branch, enabled } });
+      const s = S.data.skills.find((x) => x.id === id); if (s) s.enabled = enabled ? 1 : 0;
       renderSkills(); return;
     }
-    const sn = e.target.closest('[data-skill]');
-    if (sn) {
-      const s = await api(`/skills/${encodeURIComponent(sn.dataset.skill)}`);
-      openDrawer(s.name, `
-        <div class="kv"><span>Resource</span><div class="copy-row"><code>skill://${esc(S.branch)}/${esc(s.name)}</code></div></div>
-        <div class="kv"><span>Source</span><a class="mono" style="color:var(--signal);font-size:12.5px;word-break:break-all;text-underline-offset:3px" href="${esc(s.source_url)}" target="_blank" rel="noopener">${esc(s.source_url)}</a></div>
+    const view = e.target.closest('[data-skill-view]');
+    if (view) {
+      const s = await api(`/skills/${encodeURIComponent(view.dataset.skillView)}`);
+      openDrawer(s.title, `
+        <div class="kv"><span>Pack · Path</span><div class="copy-row"><code>${esc(s.pack_name)} · ${esc(s.path)}</code></div></div>
+        <div class="kv"><span>Resource URI</span><div class="copy-row"><code>skill://${esc(S.branch)}/${esc(s.title)}</code></div></div>
+        ${s.source_url ? `<div class="kv"><span>Source</span><a class="mono" style="color:var(--signal);font-size:12px;word-break:break-all" href="${esc(s.source_url)}" target="_blank" rel="noopener">${esc(s.source_url)}</a></div>` : ''}
         <pre class="md-view">${esc(s.content_md)}</pre>
-        <div><button class="btn sm" type="button" id="del-skill">${icon('trash')}Delete skill</button></div>`);
+        <div><button class="btn sm" type="button" id="del-skill">${icon('trash')}Remove from ${esc(S.branch)}</button></div>`);
       $('#del-skill').addEventListener('click', async () => {
-        if (!confirm(`Delete ${s.name}?`)) return;
-        await api(`/skills/${encodeURIComponent(s.id)}`, { method: 'DELETE' }); closeDrawer(); load(false);
+        if (!confirm(`Remove ${s.title} from ${S.branch}?`)) return;
+        await api(`/skills/${encodeURIComponent(s.id)}?branch=${encodeURIComponent(S.branch)}`, { method: 'DELETE' });
+        closeDrawer(); await load(false);
       });
     }
   });
+
   $('#import-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target));
     const btn = $('#imp-btn'), out = $('#imp-result');
-    btn.disabled = true; btn.setAttribute('aria-busy', 'true'); out.className = 'import-result'; out.textContent = 'Walking the repository tree…';
+    btn.disabled = true; btn.setAttribute('aria-busy', 'true'); out.className = 'import-result'; out.textContent = 'Scanning repository tree (Markdown/text/GBNF only)…';
     try {
-      let offset = 0, imported = 0, failed = 0, r;
+      let offset = 0, imported = 0, rejected = 0, failed = 0, r;
       do {
-        r = await api('/skills/import', { method: 'POST', body: { ...f, offset } });
-        imported += r.imported; failed += r.failures.length; offset = r.next_offset;
-        out.textContent = `Fetched ${imported} of ${r.total} files…`;
+        r = await api('/skills/import', { method: 'POST', body: { ...f, branch_slug: S.branch, offset } });
+        imported += r.imported; rejected = r.rejected_non_md || 0; failed += r.failures.length; offset = r.next_offset;
+        out.textContent = `Imported ${imported} of ${r.total} files…`;
       } while (offset != null);
       out.className = 'import-result ok';
-      out.innerHTML = `<b>${imported}</b> files from ${esc(r.repo)}${r.path ? '/' + esc(r.path) : ''}${failed ? ` · ${failed} failed` : ''}`;
-      e.target.url.value = ''; await load(false);
+      out.innerHTML = `<b>${imported}</b> files imported into <b>${esc(r.pack_name)}</b>${rejected ? ` · ${rejected} non-Markdown files skipped` : ''}${failed ? ` · ${failed} failed` : ''}`;
+      e.target.url.value = ''; e.target.pack_name.value = '';
+      await load(false);
     } catch (err) { out.className = 'import-result bad'; out.textContent = err.message; }
     finally { btn.disabled = false; btn.removeAttribute('aria-busy'); }
   });
 
-  // ---------------- drawer ----------------
+  // ---------------- Tab 3: Tools (search + connector accordion) ----------------
+  async function loadTools() {
+    $('#tools-meta').textContent = 'loading…';
+    $('#tab-count-tools').textContent = '…';
+    try {
+      const r = await api(`/tools?branch=${encodeURIComponent(S.branch)}`);
+      S.tools = r.tools || []; S.toolErrors = r.errors || {}; S.toolsLoadedFor = S.branch;
+    } catch (e) { S.tools = []; S.toolErrors = { hub: e.message }; }
+    renderTools();
+  }
+
+  function renderTools() {
+    const enabledTotal = S.tools.filter((t) => t.enabled).length;
+    $('#tab-count-tools').textContent = `${enabledTotal} exposed`;
+    $('#tools-meta').textContent = `${enabledTotal}/${S.tools.length} tools exposed on ${S.branch}`;
+    const errs = Object.entries(S.toolErrors);
+    $('#tool-warnings').innerHTML = errs.length
+      ? `<div class="warn-list">${errs.map(([k, v]) => `<p><b>${esc(k)}</b> unavailable: ${esc(String(v).slice(0, 180))}</p>`).join('')}</div>`
+      : '';
+
+    const q = S.filter.toLowerCase();
+    const groups = new Map();
+    for (const t of S.tools) {
+      if (q && !`${t.name} ${t.connector} ${t.description}`.toLowerCase().includes(q)) continue;
+      if (!groups.has(t.connector)) groups.set(t.connector, []);
+      groups.get(t.connector).push(t);
+    }
+
+    if (!groups.size) {
+      $('#tool-accordion').innerHTML = '<div class="empty">No tools match this filter.</div>';
+      return;
+    }
+
+    $('#tool-accordion').innerHTML = [...groups.entries()].map(([conn, items]) => {
+      const open = !!q || S.openToolGroups.has(conn);
+      const onCount = items.filter((x) => x.enabled).length;
+      return `
+      <div class="acc-item" data-tgroup="${esc(conn)}" data-open="${open}">
+        <div class="acc-head">
+          <button class="acc-toggle" type="button" data-tgroup-expand="${esc(conn)}" aria-expanded="${open}">
+            <span class="chev">${icon('chev')}</span>
+            <span class="acc-title mono">${esc(conn)}</span>
+            <span class="badge ${onCount === items.length ? 'ok' : onCount === 0 ? 'mute' : 'warn'}">${onCount}/${items.length} exposed</span>
+          </button>
+          <div class="acc-actions">
+            <button class="btn xs ghost" type="button" data-tgroup-bulk="${esc(conn)}" data-val="1">Enable all</button>
+            <button class="btn xs ghost" type="button" data-tgroup-bulk="${esc(conn)}" data-val="0">Disable all</button>
+          </div>
+        </div>
+        <div class="acc-body">
+          ${items.map((t) => {
+            const i = t.name.indexOf('__');
+            const label = i > 0 ? `<em>${esc(t.name.slice(0, i))}__</em>${esc(t.name.slice(i + 2))}` : esc(t.name);
+            return `<div class="tool-row" data-tool="${esc(t.name)}" data-enabled="${t.enabled}">
+              <span class="tn" title="${esc(t.name)}">${label}</span>
+              <span class="td" title="${esc(t.description)}">${esc(t.description)}</span>
+              <button class="switch" role="switch" type="button" aria-checked="${t.enabled}" aria-label="Expose ${esc(t.name)}" data-act="toggle-tool"></button>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  let ft;
+  $('#tool-filter').addEventListener('input', (e) => { clearTimeout(ft); ft = setTimeout(() => { S.filter = e.target.value.trim(); renderTools(); }, 80); });
+  $('#reload-tools').addEventListener('click', loadTools);
+  $('#tool-accordion').addEventListener('click', async (e) => {
+    const exp = e.target.closest('[data-tgroup-expand]');
+    if (exp) {
+      const g = exp.dataset.tgroupExpand;
+      const item = exp.closest('.acc-item');
+      const next = !S.openToolGroups.has(g);
+      if (next) S.openToolGroups.add(g); else S.openToolGroups.delete(g);
+      item.dataset.open = String(next);
+      exp.setAttribute('aria-expanded', String(next));
+      if (next && motion) gsap.from(item.querySelector('.acc-body'), { autoAlpha: 0, y: -4, duration: .25, ease: 'expo.out' });
+      return;
+    }
+    const bulk = e.target.closest('[data-tgroup-bulk]');
+    if (bulk) {
+      const conn = bulk.dataset.tgroupBulk;
+      const enabled = bulk.dataset.val === '1';
+      const matching = S.tools.filter((t) => t.connector === conn);
+      await api('/overrides/bulk', { method: 'POST', body: { branch_slug: S.branch, tool_names: matching.map((t) => t.name), enabled } });
+      matching.forEach((t) => (t.enabled = enabled));
+      renderTools(); toast(`${conn}: ${enabled ? 'enabled' : 'disabled'} ${matching.length} tools`); return;
+    }
+    const tg = e.target.closest('[data-act="toggle-tool"]');
+    if (tg) {
+      const row = tg.closest('.tool-row'), name = row.dataset.tool, enabled = tg.getAttribute('aria-checked') !== 'true';
+      const t = S.tools.find((x) => x.name === name); if (t) t.enabled = enabled;
+      renderTools();
+      try { await api('/overrides', { method: 'POST', body: { branch_slug: S.branch, tool_name: name, enabled } }); }
+      catch (err) { toast(err.message); }
+    }
+  });
+
+  // ---------------- drawer & Connect Client ----------------
   let lastFocus = null;
   function openDrawer(title, html) {
     lastFocus = document.activeElement;
     $('#drawer-title').textContent = title;
     $('#drawer-body').innerHTML = html;
+    $('#drawer-body').onclick = null;
     const d = $('#drawer'), sc = $('#scrim');
     if (hasGsap) {
-      gsap.to(sc, { autoAlpha: 1, duration: motion ? .3 : 0 });
-      gsap.to(d, { autoAlpha: 1, x: 0, xPercent: 0, duration: motion ? .55 : 0, ease: 'expo.out' });
-      if (motion) gsap.from('#drawer-body > *', { autoAlpha: 0, y: 10, stagger: .05, duration: .5, ease: 'expo.out', delay: .12 });
+      gsap.to(sc, { autoAlpha: 1, duration: motion ? .28 : 0 });
+      gsap.to(d, { autoAlpha: 1, x: 0, xPercent: 0, duration: motion ? .48 : 0, ease: 'expo.out' });
+      if (motion) gsap.from('#drawer-body > *', { autoAlpha: 0, y: 8, stagger: .04, duration: .42, ease: 'expo.out', delay: .08 });
     } else { sc.style.visibility = d.style.visibility = 'visible'; sc.style.opacity = 1; d.style.transform = 'none'; }
-    setTimeout(() => ($('#drawer-body input, #drawer-body button') || $('#drawer-close')).focus(), 50);
+    setTimeout(() => ($('#drawer-body input, #drawer-body button') || $('#drawer-close')).focus(), 40);
   }
   function closeDrawer() {
     const d = $('#drawer'), sc = $('#scrim');
     if (hasGsap) {
-      gsap.to(sc, { autoAlpha: 0, duration: motion ? .25 : 0 });
-      gsap.to(d, { xPercent: 100, duration: motion ? .4 : 0, ease: 'expo.in', onComplete: () => gsap.set(d, { autoAlpha: 0 }) });
+      gsap.to(sc, { autoAlpha: 0, duration: motion ? .22 : 0 });
+      gsap.to(d, { xPercent: 100, duration: motion ? .35 : 0, ease: 'expo.in', onComplete: () => gsap.set(d, { autoAlpha: 0 }) });
     } else { sc.style.visibility = d.style.visibility = 'hidden'; }
     lastFocus?.focus?.();
   }
@@ -664,91 +963,120 @@ body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login
   $('#scrim').addEventListener('click', closeDrawer);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#drawer').style.visibility !== 'hidden') closeDrawer(); });
 
-  // ---------------- instant connect ----------------
+  function connectTarget() {
+    const isSuper = S.mixBranch === 'all';
+    const url = isSuper
+      ? `${S.connect.origin}/mcp/all`
+      : `${S.connect.origin}/mcp/${S.branch}${S.mixBranch ? `?mix=${encodeURIComponent(S.mixBranch)}` : ''}`;
+    const id = isSuper ? 'hub-super' : S.mixBranch ? `hub-${S.branch}-${S.mixBranch}` : `hub-${S.branch}`;
+    const label = isSuper ? 'Super (All Branches)' : S.mixBranch ? `${S.branch} + ${S.mixBranch}` : S.branch;
+    return { isSuper, url, id, label };
+  }
   function connectHtml() {
-    const url = `${S.connect.origin}/mcp/${S.branch}`;
+    const { url, id, label } = connectTarget();
     const tok = S.connect.token;
     const shown = S.reveal ? tok : '•'.repeat(Math.min(tok.length, 32));
-    const id = `hub-${S.branch}`;
     const T = S.reveal ? tok : '<HUB_BEARER_TOKEN>';
     const snippets = {
       claude: {
-        steps: `<ol class="steps"><li>Open <b>Customize → Connectors → Add custom connector</b>.</li><li>Name <b>MCP Hub · ${esc(S.branch)}</b>, URL below.</li><li>Under Advanced, choose <b>API key</b> and paste the token. Without a key, Claude falls back to the OAuth sign-in page.</li></ol>`,
-        code: `Name:    MCP Hub · ${S.branch}\nURL:     ${url}\nAPI key: ${T}`,
+        steps: `<ol class="steps"><li>In <b>Claude Duet</b>, open <b>Customize → Connectors → Add custom connector</b>.</li><li>Name <b>MCP Hub · ${esc(label)}</b> and paste the URL below.</li><li>Under Advanced, choose <b>API key</b> and paste the Bearer token (or leave blank for OAuth sign-in).</li></ol>`,
+        code: `Name:    MCP Hub · ${label}\nURL:     ${url}\nAPI key: ${T}`,
       },
       antigravity: {
-        steps: `<ol class="steps"><li>Agent panel → <b>⋯ → MCP Servers → Manage → View raw config</b>.</li><li>Merge into <b>mcp_config.json</b>.</li></ol>`,
+        steps: `<ol class="steps"><li>Open <b>MCP Servers → Manage → View raw config</b> in Antigravity.</li><li>Merge into <b>mcp_config.json</b>.</li></ol>`,
         code: JSON.stringify({ mcpServers: { [id]: { serverUrl: url, headers: { Authorization: `Bearer ${T}` } } } }, null, 2),
       },
       opencode: {
-        steps: `<ol class="steps"><li>Add to <b>opencode.json</b> in the project or <b>~/.config/opencode/</b>.</li></ol>`,
+        steps: `<ol class="steps"><li>Add to <b>opencode.json</b> in your project root or <b>~/.config/opencode/</b>.</li></ol>`,
         code: JSON.stringify({ $schema: 'https://opencode.ai/config.json', mcp: { [id]: { type: 'remote', url, enabled: true, headers: { Authorization: `Bearer ${T}` } } } }, null, 2),
       },
-      desktop: {
-        steps: `<ol class="steps"><li>Claude Code: run the command. Claude Desktop: same JSON shape via <b>mcp-remote</b>.</li></ol>`,
-        code: `claude mcp add --transport http ${id} ${url} \\\n  --header "Authorization: Bearer ${T}"`,
+      cli: {
+        steps: `<ol class="steps"><li>Register via <b>Claude Code CLI</b>:</li></ol>`,
+        code: `claude mcp add --transport http ${id} "${url}" \\\n  --header "Authorization: Bearer ${T}"`,
       },
     };
-    const sn = snippets[S.tab];
+    const sn = snippets[S.clientTab];
+    const mixOpts = S.data.branches.filter((b) => b.slug !== S.branch)
+      .map((b) => `<option value="${esc(b.slug)}" ${S.mixBranch === b.slug ? 'selected' : ''}>+ ${esc(b.name)} (?mix=${esc(b.slug)})</option>`).join('');
     return `
       <div class="kv"><span>Endpoint · Streamable HTTP</span>
         <div class="copy-row"><code>${esc(url)}</code><button class="btn ghost icon sm" type="button" data-copy="url" aria-label="Copy endpoint">${icon('copy')}</button></div></div>
+      <div class="kv"><span>Branch Scope (Single, Super MCP, or Mix)</span>
+        <select class="input" id="mix-select">
+          <option value="">Single branch (${esc(S.branch)})</option>
+          <option value="all" ${S.mixBranch === 'all' ? 'selected' : ''}>★ Super MCP · All ${S.data.branches.length} branches (/mcp/all)</option>
+          ${mixOpts}
+        </select></div>
       <div class="kv"><span>HUB_BEARER_TOKEN</span>
         <div class="copy-row"><code>${esc(shown)}</code>
           <button class="btn ghost icon sm" type="button" data-reveal aria-label="${S.reveal ? 'Hide' : 'Reveal'} token">${icon(S.reveal ? 'eye-off' : 'eye')}</button>
           <button class="btn ghost icon sm" type="button" data-copy="token" aria-label="Copy token">${icon('copy')}</button></div></div>
       <div class="kv">
-        <div class="tabs" role="tablist">${[['claude', 'Claude'], ['antigravity', 'Antigravity'], ['opencode', 'OpenCode'], ['desktop', 'Claude Code']].map(([k, l]) =>
-          `<button class="tab" role="tab" type="button" data-tab="${k}" aria-selected="${S.tab === k}">${l}</button>`).join('')}</div>
+        <div class="tabs" role="tablist">${[['claude', 'Claude Duet'], ['antigravity', 'Antigravity'], ['opencode', 'OpenCode'], ['cli', 'Claude Code']].map(([k, l]) =>
+          `<button class="tab" role="tab" type="button" data-tab="${k}" aria-selected="${S.clientTab === k}">${l}</button>`).join('')}</div>
         <div id="tab-body" style="display:flex;flex-direction:column;gap:12px;padding-top:14px">${sn.steps}
           <div class="snippet"><pre>${esc(sn.code)}</pre><button class="btn ghost icon sm" type="button" data-copy="snippet" aria-label="Copy config">${icon('copy')}</button></div>
-          ${S.reveal ? '' : '<p class="hint">Reveal the token to copy configs with the real value filled in.</p>'}</div>
+          ${S.reveal ? '' : '<p class="hint">Reveal token or click copy on the snippet to copy with the real Bearer token filled in.</p>'}</div>
       </div>`;
   }
   function wireConnect() {
     const body = $('#drawer-body');
+    const bindMix = () => {
+      const sel = $('#mix-select', body);
+      if (sel) sel.onchange = () => { S.mixBranch = sel.value; body.innerHTML = connectHtml(); bindMix(); };
+    };
+    bindMix();
     body.onclick = async (e) => {
       const c = e.target.closest('[data-copy]'), r = e.target.closest('[data-reveal]'), t = e.target.closest('[data-tab]');
-      const url = `${S.connect.origin}/mcp/${S.branch}`;
+      const { url } = connectTarget();
       if (c) {
         if (c.dataset.copy === 'url') return copy(url, c);
         if (c.dataset.copy === 'token') return copy(S.connect.token, c);
-        S.reveal = true; body.innerHTML = connectHtml();
+        S.reveal = true; body.innerHTML = connectHtml(); bindMix();
         return copy($('.snippet pre', body).textContent, $('[data-copy="snippet"]', body));
       }
-      if (r) { S.reveal = !S.reveal; body.innerHTML = connectHtml(); $('[data-reveal]', body).focus(); return; }
+      if (r) { S.reveal = !S.reveal; body.innerHTML = connectHtml(); bindMix(); $('[data-reveal]', body)?.focus(); return; }
       if (t) {
-        S.tab = t.dataset.tab; body.innerHTML = connectHtml(); $(`[data-tab="${S.tab}"]`, body).focus();
-        if (motion) gsap.from('#tab-body > *', { autoAlpha: 0, y: 6, stagger: .04, duration: .35, ease: 'expo.out' });
+        S.clientTab = t.dataset.tab; body.innerHTML = connectHtml(); bindMix(); $(`[data-tab="${S.clientTab}"]`, body)?.focus();
+        if (motion) gsap.from('#tab-body > *', { autoAlpha: 0, y: 6, stagger: .04, duration: .32, ease: 'expo.out' });
       }
     };
   }
   $('#open-connect').addEventListener('click', async () => {
     S.connect ||= await api('/connect-info');
-    S.reveal = false;
-    openDrawer('Instant connect', connectHtml());
+    S.reveal = false; S.mixBranch = '';
+    openDrawer('Connect Client', connectHtml());
     wireConnect();
   });
 
-  // ---------------- load ----------------
+  // ---------------- boot & load ----------------
   async function load(animateSwap) {
-    const panels = $$('[data-anim]');
-    if (animateSwap && motion) await gsap.to('#conn-grid, #tool-list, #skill-list', { autoAlpha: 0, y: 6, duration: .15 });
     S.data = await api(`/state?branch=${encodeURIComponent(S.branch)}`);
-    if (!S.data.branches.some((b) => b.slug === S.branch)) { S.branch = S.data.branches[0]?.slug || 'design'; S.data = await api(`/state?branch=${encodeURIComponent(S.branch)}`); }
-    $('#host').textContent = S.data.origin.replace(/^https?:\/\//, '');
-    renderBranches(); renderConnectors(); renderSkills();
-    if (animateSwap && motion) {
-      gsap.to('#conn-grid, #tool-list, #skill-list', { autoAlpha: 1, y: 0, duration: .4, ease: 'expo.out' });
-      gsap.from('.conn', { autoAlpha: 0, y: 10, stagger: .04, duration: .5, ease: 'expo.out' });
+    if (!S.data.branches.some((b) => b.slug === S.branch)) {
+      S.branch = S.data.branches[0]?.slug || 'web-design';
+      S.data = await api(`/state?branch=${encodeURIComponent(S.branch)}`);
     }
-    loadTools();
-    return panels;
+    renderBranches();
+    renderConnectors();
+    renderSkills();
+    switchWs(S.ws, animateSwap);
+    if (S.ws !== 'tools') {
+      // Pre-fetch tools count quietly in background
+      loadTools();
+    }
   }
 
   let booted = false;
   async function boot() {
     if (booted) return; booted = true;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('oauth') === 'ok') {
+      toast(`Authorized ${params.get('connector') || 'connector'}`);
+      window.history.replaceState({}, '', '/admin');
+    } else if (params.get('oauth_error')) {
+      toast(`OAuth error: ${params.get('oauth_error')}`);
+      window.history.replaceState({}, '', '/admin');
+    }
     if (mm) {
       mm.add({ motion: '(prefers-reduced-motion: no-preference)', still: '(prefers-reduced-motion: reduce)' }, (ctx) => {
         motion = !!ctx.conditions.motion;
@@ -758,12 +1086,11 @@ body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login
     }
     await load(false);
     if (motion) {
-      gsap.from('.top > *', { autoAlpha: 0, y: -6, stagger: .04, duration: .5, ease: 'expo.out' });
-      gsap.from('[data-anim]', { autoAlpha: 0, y: 18, stagger: .08, duration: .8, ease: 'expo.out', delay: .05 });
-      gsap.from('.conn', { autoAlpha: 0, y: 12, stagger: .045, duration: .7, ease: 'expo.out', delay: .2 });
+      gsap.from('.top-inner > *', { autoAlpha: 0, y: -6, stagger: .05, duration: .45, ease: 'expo.out' });
+      gsap.from('.conn', { autoAlpha: 0, y: 10, stagger: .035, duration: .5, ease: 'expo.out', delay: .1 });
     }
   }
-  window.addEventListener('resize', () => placeIndicator(false));
+  window.addEventListener('resize', () => { placeBranchInd(false); placeWsInd(false); });
   if (document.body.dataset.authed === '1') boot();
 })();
 </script>

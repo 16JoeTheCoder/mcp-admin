@@ -6,13 +6,17 @@ import { randomToken, sha256b64url, sign, timingSafeEqual, verifySigned, type En
 type HEnv = { Bindings: Env };
 const SESSION_COOKIE = 'hub_session';
 const SESSION_TTL = 60 * 60 * 12;
+const DEFAULT_ADMINS = 'josefyang.official@gmail.com,josef@josefyang.com';
 
 export const origin = (env: Env, req: Request) => env.PUBLIC_ORIGIN || new URL(req.url).origin;
 
 // ---------- MCP bearer ----------
-export async function checkBearer(env: Env, req: Request): Promise<boolean> {
+export async function checkBearer(env: Env, req: Request, allowQueryToken = false): Promise<boolean> {
   const h = req.headers.get('authorization') || '';
-  const token = h.toLowerCase().startsWith('bearer ') ? h.slice(7).trim() : req.headers.get('x-api-key') || '';
+  let token = h.toLowerCase().startsWith('bearer ') ? h.slice(7).trim() : req.headers.get('x-api-key') || '';
+  if (!token && allowQueryToken) {
+    token = new URL(req.url).searchParams.get('token') || '';
+  }
   if (!token) return false;
   if (env.HUB_BEARER_TOKEN && timingSafeEqual(token, env.HUB_BEARER_TOKEN)) return true;
   return !!(await env.MCP_KV.get(`oauth:at:${await sha256b64url(token)}`));
@@ -27,6 +31,14 @@ export function unauthorized(env: Env, req: Request, path: string) {
 }
 
 // ---------- Admin ----------
+const allowedEmails = (env: Env) =>
+  (env.ADMIN_EMAILS || DEFAULT_ADMINS)
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+
+const accessConfigured = (env: Env) => !!(env.ACCESS_TEAM_DOMAIN && env.ACCESS_AUD);
+
 let jwks: ReturnType<typeof createRemoteJWKSet> | null = null;
 async function accessOk(env: Env, req: Request) {
   const jwt = req.headers.get('cf-access-jwt-assertion');
@@ -34,8 +46,9 @@ async function accessOk(env: Env, req: Request) {
   const team = env.ACCESS_TEAM_DOMAIN.replace(/^https?:\/\//, '').replace(/\/$/, '');
   jwks ??= createRemoteJWKSet(new URL(`https://${team}/cdn-cgi/access/certs`));
   try {
-    await jwtVerify(jwt, jwks, { issuer: `https://${team}`, audience: env.ACCESS_AUD });
-    return true;
+    const { payload } = await jwtVerify(jwt, jwks, { issuer: `https://${team}`, audience: env.ACCESS_AUD });
+    const email = String(payload.email || '').toLowerCase();
+    return allowedEmails(env).includes(email);
   } catch {
     return false;
   }
@@ -70,7 +83,7 @@ adminAuth.post('/login', async (c) => {
     path: '/',
     maxAge: SESSION_TTL,
   });
-  return c.json({ ok: true });
+  return c.json({ ok: true, access_configured: accessConfigured(c.env) });
 });
 
 adminAuth.post('/logout', (c) => {

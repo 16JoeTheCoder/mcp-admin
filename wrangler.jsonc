@@ -6,7 +6,10 @@
   "compatibility_flags": ["nodejs_compat", "no_websocket_standard_binary_type"],
   "workers_dev": true,
   "routes": [{ "pattern": "mcp.josefyang.com", "custom_domain": true }],
-  "observability": { "enabled": true },
+  "observability": {
+    "enabled": true,
+    "traces": { "enabled": true }
+  },
   "d1_databases": [
     { "binding": "DB", "database_name": "mcp-hub-db", "database_id": "7d52df6f-f57e-4841-8773-82a68637091f", "migrations_dir": "migrations" }
   ],
@@ -18,7 +21,8 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PlaywrightMCP"] }],
   "vars": {
     "PUBLIC_ORIGIN": "https://mcp.josefyang.com",
-    "ACCESS_TEAM_DOMAIN": "",
-    "ACCESS_AUD": ""
+    "ACCESS_TEAM_DOMAIN": "builtbyjosef.cloudflareaccess.com",
+    "ACCESS_AUD": "4ee2c3b6999dc7a692a12432d9fb78f08c6b5cce5050d71768aa2cab658c31a7",
+    "ADMIN_EMAILS": "josefyang.official@gmail.com,josef@josefyang.com"
   }
 }

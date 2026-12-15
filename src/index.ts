@@ -3,8 +3,9 @@ import { cors } from 'hono/cors';
 import { adminApi } from './admin-api';
 import { adminAuth, checkBearer, isAdmin, oauth, sessionCookie, unauthorized } from './auth';
 import { PlaywrightMCP } from './connectors';
-import { branchExists, handleMcp } from './gateway';
+import { handleMcp, resolveBranches } from './gateway';
 import { adminPage } from './admin-ui';
+import { upstreamOauth } from './upstream-oauth';
 import type { Env } from './lib';
 
 export { PlaywrightMCP };
@@ -21,6 +22,7 @@ app.get('/', (c) => c.redirect('/admin'));
 app.get('/healthz', (c) => c.json({ ok: true }));
 
 app.route('/', oauth);
+app.route('/', upstreamOauth);
 
 app.use(
   '/mcp/*',
@@ -32,11 +34,40 @@ app.use(
   }),
 );
 
+// Token-gated cached binary export route (for Sculta 3D GLB/SVG/PNG/STEP outputs)
+app.get('/export/:id', async (c) => {
+  const authed = (await checkBearer(c.env, c.req.raw, true)) || (await isAdmin(c.env, c.req.raw, sessionCookie(c)));
+  if (!authed) return c.json({ error: 'Unauthorized: send Authorization: Bearer <HUB_BEARER_TOKEN>' }, 401);
+  const id = c.req.param('id');
+  const { value, metadata } = await c.env.MCP_KV.getWithMetadata<{ mimeType?: string; filename?: string }>(`export:${id}`, 'arrayBuffer');
+  if (!value) return c.json({ error: 'Export not found or expired' }, 404);
+  const mime = metadata?.mimeType || 'application/octet-stream';
+  const filename = metadata?.filename || `${id}.bin`;
+  return new Response(value, {
+    headers: {
+      'content-type': mime,
+      'content-disposition': `inline; filename="${filename.replace(/"/g, '')}"`,
+      'cache-control': 'private, max-age=3600',
+    },
+  });
+});
+
+app.all('/mcp', async (c) => {
+  if (!(await checkBearer(c.env, c.req.raw))) return unauthorized(c.env, c.req.raw, '/mcp');
+  const resolved = await resolveBranches(c.env, 'all', c.req.query('mix'));
+  if (!resolved) return c.json({ error: 'No branches configured' }, 404);
+  return handleMcp(c.req.raw, c.env, c.executionCtx as ExecutionContext, resolved);
+});
+
 app.all('/mcp/:branch', async (c) => {
-  const branch = c.req.param('branch');
-  if (!(await checkBearer(c.env, c.req.raw))) return unauthorized(c.env, c.req.raw, `/mcp/${branch}`);
-  if (!(await branchExists(c.env, branch))) return c.json({ error: `Unknown branch "${branch}"` }, 404);
-  return handleMcp(c.req.raw, c.env, c.executionCtx as ExecutionContext, branch);
+  const rawBranch = c.req.param('branch');
+  if (!(await checkBearer(c.env, c.req.raw))) return unauthorized(c.env, c.req.raw, `/mcp/${rawBranch}`);
+  const mix = c.req.query('mix');
+  const resolved = await resolveBranches(c.env, rawBranch, mix);
+  if (!resolved) {
+    return c.json({ error: `Unknown branch "${rawBranch}"${mix ? ` or mix "${mix}"` : ''}` }, 404);
+  }
+  return handleMcp(c.req.raw, c.env, c.executionCtx as ExecutionContext, resolved);
 });
 
 app.route('/api/admin/auth', adminAuth);

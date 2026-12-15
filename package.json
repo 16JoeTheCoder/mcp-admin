@@ -25,7 +25,8 @@
     "@cloudflare/playwright-mcp": "^0.0.6",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "hono": "^5.0.2",
-    "jose": "^6.3.1"
+    "jose": "^6.3.1",
+    "sculta-3d": "^0.4.7"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261210.1",
