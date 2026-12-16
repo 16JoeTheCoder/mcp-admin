@@ -33,3 +33,10 @@
 - New routes: /api/public/{route,catalog,skill/:slug}, /v1/tools/:branch, /sitemap.xml, /robots.txt.
 - Defects fixed in review: landing had no navigation on phones; welcome card linked to a missing /dashboard; light-mode cyan on recessed panels was 4.4:1; console inputs lost their inset shadow (a CSS variable alias pointed at a colour).
 - Checked: tsc, `wrangler deploy --dry-run` (1.9 MB gzip), local D1 migrations + seed, `scripts/smoke-upgrade.mjs` 22/22 against `wrangler dev`. Not checked: real-browser screenshots, anything remote.
+
+## 2026-12-16 · Browser limit + admin start view (branch browser-limit-admin-k)
+- Playwright: 30 s keep-alive, KV session reuse, daily/burst/quota lockouts with reset time, Test keeps an active lockout.
+- Modules: 3 local tools with setup steps, 9 new connectors, free-key links on 12 modules. 34 templates.
+- Skills: 48 official skills added (101).
+- Admin: scope cards home, Ctrl K palette, this-branch-or-all dialog for turning off connectors and skill packs, cooldown badge and message on connector cards, `GET /api/admin/index`.
+- Checked: tsc, `wrangler deploy --dry-run`, script syntax. Not checked: real browser screenshots, remote endpoints, deploy.

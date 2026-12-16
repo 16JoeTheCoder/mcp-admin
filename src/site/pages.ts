@@ -97,7 +97,7 @@ const PAGES = {
 
 export function pagesPage(view: 'how' | 'try', origin: string, c: Catalog) {
   const st = stats(c);
-  const G = { keyless: 0, byok: 1, legacy: 2 } as const;
+  const G = { keyless: 0, byok: 1, legacy: 2, local: 3 } as const;
   const data = {
     origin,
     nm: MODULE_TEMPLATES.length,
@@ -131,7 +131,7 @@ export async function storePage(env: Env) {
   const S = c.skills
     .filter((s) => bi.has(s.branch))
     .map((s) => [s.slug, bi.get(s.branch), s.source, s.tokens, clip(s.summary, 140), words(`${s.slug} ${s.branch} ${s.summary}`)]);
-  const G = { keyless: 0, byok: 1, legacy: 2 } as const;
+  const G = { keyless: 0, byok: 1, legacy: 2, local: 3 } as const;
   const M = MODULE_TEMPLATES.map((m) => [m.slug, m.name, m.category, G[m.group], m.warning || m.free_tier, c.health.get(m.connector || m.slug) || 0]);
   const data = `const GH='github.com/';const B=${js(B)};const S=${js(S)};const M=${js(M)};const C=[];window.LIVE=1;`;
   const app = storeApp
