@@ -4,7 +4,7 @@ import { invalidateConnector, testConnector } from './connectors';
 import { aggregateTools, resolveBranches } from './gateway';
 import { importSkills } from './skills';
 import { MODULE_TEMPLATES, moduleBySlug } from './catalog/module-templates';
-import { cooldownUntil, unsafeUrlReason } from './upstream';
+import { cooldownKind, cooldownUntil, quotaMessage, storedKind, unsafeUrlReason } from './upstream';
 import { clearOAuth, oauthStatus, startOAuth } from './upstream-oauth';
 import {
   decrypt,
@@ -38,7 +38,12 @@ const safeJson = (s: string) => {
 async function publicConnector(env: Env, c: ConnectorRow, quotaMap: Record<string, any>, assigned?: boolean) {
   const token = await decrypt(env, c.encrypted_token).catch(() => null);
   const cfg = parseConfig(c);
-  const status = c.last_status ? safeJson(c.last_status) : null;
+  // A lockout is shown as its own field; an expired "quota_limited" marker reads as untested, not as an error.
+  const lockedUntil = cooldownUntil(c.id, c.cooldown_until);
+  const status = c.last_status && !storedKind(c.last_status) ? safeJson(c.last_status) : null;
+  const cooldown = lockedUntil
+    ? { until: new Date(lockedUntil).toISOString(), kind: cooldownKind(c.id, c.last_status), message: quotaMessage(cfg.label || c.name, cooldownKind(c.id, c.last_status), lockedUntil) }
+    : null;
   return {
     id: c.id,
     name: c.name,
@@ -53,6 +58,7 @@ async function publicConnector(env: Env, c: ConnectorRow, quotaMap: Record<strin
     quota: quotaMap[c.id] || null,
     token_hint: mask(token),
     last_status: status,
+    cooldown,
     last_checked_at: c.last_checked_at,
   };
 }
@@ -226,13 +232,16 @@ adminApi.post('/connectors/:id/oauth/disconnect', async (c) => {
 });
 
 adminApi.post('/connectors/:id/enabled', async (c) => {
-  const { enabled, branch_slug } = await c.req.json<{ enabled: boolean; branch_slug?: string }>();
+  // scope 'all' flips the connector on every branch it is assigned to; default is just this branch.
+  const { enabled, branch_slug, scope } = await c.req.json<{ enabled: boolean; branch_slug?: string; scope?: 'branch' | 'all' }>();
   const id = c.req.param('id');
-  const branch = resolveBranchSlug(branch_slug || 'web-design');
-  await c.env.DB.prepare('UPDATE branch_connectors SET enabled = ? WHERE branch_slug = ? AND connector_id = ?')
-    .bind(enabled ? 1 : 0, branch, id)
-    .run();
-  return c.json({ ok: true });
+  const r =
+    scope === 'all'
+      ? await c.env.DB.prepare('UPDATE branch_connectors SET enabled = ? WHERE connector_id = ?').bind(enabled ? 1 : 0, id).run()
+      : await c.env.DB.prepare('UPDATE branch_connectors SET enabled = ? WHERE branch_slug = ? AND connector_id = ?')
+          .bind(enabled ? 1 : 0, resolveBranchSlug(branch_slug || 'web-design'), id)
+          .run();
+  return c.json({ ok: true, changed: r.meta.changes });
 });
 
 adminApi.post('/connectors/:id/test', async (c) => {
@@ -247,7 +256,15 @@ adminApi.post('/connectors/:id/test', async (c) => {
   }
   const now = new Date().toISOString();
   const { tools, ...stored } = status;
-  await c.env.DB.prepare('UPDATE connectors SET last_status = ?, last_checked_at = ? WHERE id = ?').bind(JSON.stringify(stored), now, row.id).run();
+  // Test only lists tools; it never opens a browser, so it cannot prove a usage limit has reset.
+  // While a lockout is active, keep its marker and report it instead of overwriting it.
+  const lockedUntil = cooldownUntil(row.id, row.cooldown_until);
+  if (lockedUntil) {
+    const kind = cooldownKind(row.id, row.last_status);
+    await c.env.DB.prepare('UPDATE connectors SET last_checked_at = ? WHERE id = ?').bind(now, row.id).run();
+    return c.json({ ...status, checked_at: now, cooldown: { until: new Date(lockedUntil).toISOString(), kind, message: quotaMessage(parseConfig(row).label || row.name, kind, lockedUntil) } });
+  }
+  await c.env.DB.prepare('UPDATE connectors SET last_status = ?, cooldown_until = NULL, last_checked_at = ? WHERE id = ?').bind(JSON.stringify(stored), now, row.id).run();
   return c.json({ ...status, checked_at: now });
 });
 
@@ -324,15 +341,19 @@ adminApi.post('/skills/packs/:pack/resync', async (c) => {
 
 adminApi.post('/skills/packs/:pack/enabled', async (c) => {
   const packName = decodeURIComponent(c.req.param('pack'));
-  const { branch_slug, enabled } = await c.req.json<{ branch_slug: string; enabled: boolean }>();
-  const branch = resolveBranchSlug(branch_slug || 'web-design');
-  await c.env.DB.prepare(
-    `UPDATE branch_skills SET enabled = ?
-     WHERE branch_slug = ? AND skill_id IN (SELECT id FROM skills WHERE pack_name = ?)`,
-  )
-    .bind(enabled ? 1 : 0, branch, packName)
-    .run();
-  return c.json({ ok: true });
+  const { branch_slug, enabled, scope } = await c.req.json<{ branch_slug: string; enabled: boolean; scope?: 'branch' | 'all' }>();
+  const r =
+    scope === 'all'
+      ? await c.env.DB.prepare(`UPDATE branch_skills SET enabled = ? WHERE skill_id IN (SELECT id FROM skills WHERE pack_name = ?)`)
+          .bind(enabled ? 1 : 0, packName)
+          .run()
+      : await c.env.DB.prepare(
+          `UPDATE branch_skills SET enabled = ?
+           WHERE branch_slug = ? AND skill_id IN (SELECT id FROM skills WHERE pack_name = ?)`,
+        )
+          .bind(enabled ? 1 : 0, resolveBranchSlug(branch_slug || 'web-design'), packName)
+          .run();
+  return c.json({ ok: true, changed: r.meta.changes });
 });
 
 adminApi.get('/skills/:id', async (c) => {
@@ -411,9 +432,26 @@ adminApi.get('/modules', async (c) => {
   });
 });
 
+// Search index for the console's Ctrl+K: every skill with the branches it sits on, and each connector's branches.
+adminApi.get('/index', async (c) => {
+  const [skills, conns] = await Promise.all([
+    c.env.DB.prepare(
+      `SELECT s.id, s.title, s.pack_name, group_concat(bs.branch_slug) AS branches
+       FROM skills s LEFT JOIN branch_skills bs ON bs.skill_id = s.id GROUP BY s.id ORDER BY s.pack_name, s.title`,
+    ).all<{ id: string; title: string; pack_name: string; branches: string | null }>(),
+    c.env.DB.prepare('SELECT connector_id, group_concat(branch_slug) AS branches FROM branch_connectors GROUP BY connector_id').all<{ connector_id: string; branches: string | null }>(),
+  ]);
+  const split = (v: string | null) => (v ? v.split(',') : []);
+  return c.json({
+    skills: skills.results.map((s) => ({ id: s.id, title: s.title, pack: s.pack_name, branches: split(s.branches) })),
+    connector_branches: Object.fromEntries(conns.results.map((r) => [r.connector_id, split(r.branches)])),
+  });
+});
+
 adminApi.post('/modules/:slug/add', async (c) => {
   const m = moduleBySlug(c.req.param('slug'));
   if (!m) return c.json({ error: 'Unknown module' }, 404);
+  if (m.kind === 'local') return c.json({ error: `${m.name} runs on your own computer. Follow its setup steps instead.` }, 400);
   const b = await c.req.json<{ branch_slug?: string; endpoint_url?: string; token?: string; account_id?: string; name?: string }>();
   if (!b.branch_slug) return c.json({ error: 'branch_slug is required' }, 400);
   const branch = resolveBranchSlug(b.branch_slug);

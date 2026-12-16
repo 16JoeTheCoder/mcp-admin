@@ -244,6 +244,79 @@ body.drawer-open .drawer { visibility: visible; transform: none; transition: tra
 [data-view] { display: none; }
 body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login"] { display: block; }
 
+
+/* ---------- home: scope cards, 4 x 2 per screen ---------- */
+.workspace { display: flex; flex-direction: column; gap: 18px; }
+.home { display: none; flex-direction: column; gap: 16px; }
+body[data-mode="home"] .home { display: flex; }
+body[data-mode="home"] .workspace { display: none; }
+.home-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.home-head h1 { margin: 0; font-size: 26px; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; }
+.home-head p { margin: 3px 0 0; font-size: 13px; color: var(--text-2); }
+.scope-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: max(188px, calc((100dvh - var(--top-h, 118px) - 156px) / 2)); gap: 14px; }
+.scope { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 18px 18px 16px 21px; text-align: left; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); box-shadow: var(--bevel); color: var(--ink); cursor: pointer; overflow: hidden; transition: border-color var(--t), background-color var(--t), transform var(--d-fast); }
+.scope::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--acc, var(--line-hi)); }
+.scope:hover { border-color: var(--line-hover); background: var(--panel-2); }
+.scope:active { transform: translateY(1px); }
+.scope h2 button { all: unset; cursor: pointer; }
+.scope h2 button::after { content: ''; position: absolute; inset: 0; }
+.scope:has(:focus-visible) { outline: 2px solid var(--signal); outline-offset: 2px; }
+.scope .k { display: flex; justify-content: space-between; gap: 8px; font: 500 13px var(--mono); color: var(--ink-2); }
+.scope .k span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scope h2 { margin: 0; font-size: clamp(20px, 1.6vw, 26px); font-weight: 800; line-height: 1.1; font-stretch: var(--wdth-head); }
+.scope p { margin: 0; font-size: 13px; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.scope .alert { font: 500 13px var(--mono); color: var(--amber); }
+.scope .stats { margin-top: auto; display: flex; gap: 6px 14px; flex-wrap: wrap; font: 500 13px var(--mono); color: var(--ink-2); }
+.scope .stats b { color: var(--ink); font-weight: 500; }
+.scope.util { background: var(--rack); border-style: dashed; }
+.scope.util:hover { background: var(--panel); }
+kbd { font: 500 13px var(--mono); padding: 0 6px; border: 1px solid var(--line-hi); border-bottom-width: 2px; border-radius: 4px; background: var(--panel); color: var(--ink-2); line-height: 20px; }
+
+/* ---------- Ctrl+K palette ---------- */
+.pal { position: fixed; inset: 0; z-index: var(--z-overlay); display: none; align-items: flex-start; justify-content: center; padding: 11vh 16px 16px; background: rgba(8, 9, 10, .62); }
+.pal.open { display: flex; }
+.pal-box { width: min(700px, 100%); max-height: 72vh; display: flex; flex-direction: column; background: var(--rack); border: 1px solid var(--line-hi); border-radius: var(--r); box-shadow: 0 24px 64px -16px rgba(0, 0, 0, .6); overflow: hidden; }
+.pal-in { display: flex; align-items: center; gap: 10px; padding: 0 14px; border-bottom: 1px solid var(--line); color: var(--ink-2); }
+.pal-in input { flex: 1; min-width: 0; height: 54px; border: 0; background: none; outline: none; font-size: 16px; color: var(--ink); }
+.pal-list { overflow: auto; padding: 6px; }
+.pal-it { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto; align-items: baseline; gap: 10px; padding: 9px 10px; border-radius: var(--rc); cursor: pointer; }
+.pal-it[aria-selected="true"] { background: var(--panel-2); box-shadow: inset 2px 0 0 var(--orange); }
+.pal-it b { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pal-it span { font-size: 13px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pal-it em { font: normal 500 13px var(--mono); color: var(--ink-2); }
+.pal-it[data-g="attention"] em { color: var(--amber); }
+.pal-empty { padding: 28px 12px; text-align: center; font-size: 13px; color: var(--ink-2); }
+.pal-foot { display: flex; gap: 14px; flex-wrap: wrap; padding: 8px 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-2); }
+
+/* ---------- "this branch or all" question ---------- */
+.ask { width: min(440px, calc(100vw - 32px)); padding: 22px; border: 1px solid var(--line-hi); border-radius: var(--r); background: var(--rack); color: var(--ink); box-shadow: 0 24px 64px -16px rgba(0, 0, 0, .6); }
+.ask::backdrop { background: rgba(8, 9, 10, .62); }
+.ask h2 { margin: 0 0 6px; font-size: 20px; font-weight: 800; line-height: 1.2; }
+.ask p { margin: 0 0 18px; font-size: 14px; color: var(--ink-2); }
+.ask .choices { display: flex; flex-direction: column; gap: 8px; }
+.ask .choices .btn { justify-content: center; height: 44px; }
+
+/* ---------- local tools, free keys, cooldowns ---------- */
+.setup { grid-column: 1 / -1; margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; counter-reset: st; }
+.setup li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 5px 10px; counter-increment: st; }
+.setup li::before { content: counter(st); grid-row: span 3; width: 22px; height: 22px; display: grid; place-items: center; border: 1px solid var(--line-hi); border-radius: 50%; font: 500 13px var(--mono); color: var(--ink-2); }
+.setup .where { font: 500 13px var(--mono); color: var(--cyan); }
+.setup .copy-row { min-height: 40px; padding-block: 6px; }
+.setup .copy-row code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.setup .note { font-size: 13px; color: var(--ink-2); }
+.local-tool { display: flex; flex-direction: column; gap: 8px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.local-tool:last-child { border-bottom: 0; }
+.local-tool h3 { margin: 0; font-size: 16px; font-weight: 700; }
+.local-tool p { margin: 0; font-size: 13px; color: var(--text-2); }
+.key-tip { margin: 0; font-size: 13px; color: var(--text-2); }
+.key-tip a, .lnk { color: var(--cyan); text-underline-offset: 3px; }
+.cool-line { margin: 0; font-size: 13px; color: var(--amber); }
+.assign-row .info span.wrap { white-space: normal; font-family: var(--sans); color: var(--text-2); }
+.flash { outline: 2px solid var(--orange); outline-offset: 3px; }
+
+@media (max-width: 1100px) {
+  .scope-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 900px) {
   .conn-grid { grid-template-columns: minmax(0, 1fr); }
   .importer-row { grid-template-columns: 1fr; }
@@ -258,6 +331,9 @@ body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login
   .ws-tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .ws-tab { padding: 0 10px; white-space: nowrap; flex: none; }
   .ws-tab .num { display: none; }
+  .scope-grid { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(160px, auto); gap: 10px; }
+  #open-search .lbl, #open-search kbd { display: none; }
+  .pal { padding-top: 12px; }
 }
 </style>
 </head>
@@ -278,6 +354,8 @@ body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5L20 16M20 20v-4h-4"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="13" y="13" width="8" height="7" rx="1"/></symbol>
   <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 5h5v5M10 14L19 5M19 13v6H5V5h6"/></symbol>
 </svg>
 
@@ -311,12 +389,14 @@ body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login
           <code id="top-endpoint">https://mcp.josefyang.com/mcp/<b>web-design</b></code>
           <button class="btn ghost xs icon" id="copy-endpoint" type="button" aria-label="Copy branch endpoint"><svg class="i"><use href="#i-copy"/></svg></button>
         </div>
+        <button class="btn sm" id="open-search" type="button" aria-label="Search everything (Ctrl K)"><svg class="i"><use href="#i-search"/></svg><span class="lbl">Search</span><kbd>Ctrl K</kbd></button>
         <div class="spacer"></div>
         <button class="btn primary sm" id="open-connect" type="button"><svg class="i"><use href="#i-plug"/></svg>Connect Client</button>
         <button class="btn ghost sm icon" id="logout" type="button" aria-label="Sign out" title="Sign out"><svg class="i"><use href="#i-out"/></svg></button>
       </div>
 
       <div class="branch-bar">
+        <button class="btn ghost sm" id="go-home" type="button"><svg class="i"><use href="#i-grid"/></svg>All scopes</button>
         <nav class="branches" id="branches" role="tablist" aria-label="Branches"></nav>
         <button class="btn ghost sm" id="new-branch" type="button"><svg class="i"><use href="#i-plus"/></svg>Branch</button>
       </div>
@@ -324,6 +404,14 @@ body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login
   </header>
 
   <main class="shell">
+    <section class="home" aria-labelledby="home-h">
+      <div class="home-head">
+        <div><h1 id="home-h">Pick a scope</h1><p id="home-meta">Each card is one area of work. Ctrl K searches everything.</p></div>
+      </div>
+      <div class="scope-grid" id="scope-grid"></div>
+    </section>
+
+    <div class="workspace" id="workspace">
     <div class="branch-head">
       <div class="branch-title">
         <h1 id="branch-heading">Web Design</h1>
@@ -388,6 +476,7 @@ body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login
       <div id="tool-warnings"></div>
       <div class="accordion" id="tool-accordion"><div class="empty">Loading tools…</div></div>
     </section>
+    </div>
   </main>
 
   <div class="scrim" id="scrim"></div>
@@ -397,6 +486,14 @@ body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login
   </aside>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<div class="pal" id="pal">
+  <div class="pal-box" role="dialog" aria-modal="true" aria-label="Search everything">
+    <div class="pal-in"><svg class="i"><use href="#i-search"/></svg><input id="pal-q" type="text" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Search branches, connectors, modules, skills, tools, actions…"><kbd>Esc</kbd></div>
+    <div class="pal-list" id="pal-list" role="listbox" aria-label="Results"></div>
+    <div class="pal-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span id="pal-count"></span></div>
+  </div>
+</div>
+<dialog class="ask" id="ask" aria-labelledby="ask-title"><h2 id="ask-title"></h2><p id="ask-text"></p><div class="choices" id="ask-choices"></div></dialog>
 
 <script>
 (() => {
@@ -452,6 +549,9 @@ body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login
     reveal: false,
     clientTab: 'claude',
     mixBranch: '',
+    mode: 'home',
+    index: null,
+    modules: null,
   };
   if (S.branch === 'design') S.branch = 'web-design';
 
@@ -484,7 +584,7 @@ body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login
   function renderBranches() {
     const nav = $('#branches');
     nav.innerHTML = S.data.branches.map((b) =>
-      `<button class="branch-tab" role="tab" type="button" data-branch="${esc(b.slug)}" aria-selected="${b.slug === S.branch}">${esc(b.name)}</button>`
+      `<button class="branch-tab" role="tab" type="button" data-branch="${esc(b.slug)}" aria-selected="${S.mode === 'ws' && b.slug === S.branch}">${esc(b.name)}</button>`
     ).join('');
     const cur = S.data.branches.find((b) => b.slug === S.branch);
     $('#branch-heading').textContent = cur?.name || S.branch;
@@ -493,12 +593,7 @@ body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login
   }
   $('#branches').addEventListener('click', async (e) => {
     const t = e.target.closest('[data-branch]');
-    if (!t || t.dataset.branch === S.branch) return;
-    $$('.branch-tab').forEach((b) => b.setAttribute('aria-selected', String(b === t)));
-    S.branch = t.dataset.branch;
-    localStorage.setItem('hub.branch', S.branch);
-    S.toolsLoadedFor = null;
-    await load(true);
+    if (t) await openWs(t.dataset.branch);
   });
 
   $('#new-branch').addEventListener('click', () => {
@@ -515,7 +610,7 @@ body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login
     $('#branch-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const f = Object.fromEntries(new FormData(e.target));
-      try { await api('/branches', { method: 'POST', body: f }); S.branch = f.slug; localStorage.setItem('hub.branch', S.branch); closeDrawer(); await load(true); toast('Branch created'); }
+      try { await api('/branches', { method: 'POST', body: f }); S.branch = f.slug; localStorage.setItem('hub.branch', S.branch); closeDrawer(); S.mode = 'ws'; await load(true); setMode('ws'); toast('Branch created'); }
       catch (err) { $('#b-err').textContent = err.message; }
     });
   });
@@ -541,13 +636,23 @@ body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login
 
 
   // ---------------- Tab 4: Modules ----------------
-  const MOD_GROUPS = { keyless: 'Keyless', byok: 'Bring your own key', legacy: 'Legacy' };
+  const MOD_GROUPS = { keyless: 'Keyless', byok: 'Bring your own key', local: 'Local, no cap · runs on your computer', legacy: 'Legacy' };
+  async function fetchModules() {
+    const d = await api('/modules');
+    S.modules = d.modules;
+    $('#tab-count-mod').textContent = String(d.count);
+    return d;
+  }
+  const keyTip = (m, lead) => m.key_url
+    ? `<p class="key-tip">${lead ? esc(lead) + ' ' : ''}${esc(m.key_why || '')} <a href="${esc(m.key_url)}" target="_blank" rel="noopener noreferrer">Get a free key ↗</a></p>` : '';
+  function setupSteps(m) {
+    return `<ol class="setup">${(m.setup || []).map((st) => `<li><span class="where">${esc(st.where)}</span>${st.cmd
+      ? `<div class="copy-row"><code title="${esc(st.cmd)}">${esc(st.cmd)}</code><button class="btn ghost icon sm" type="button" data-copy-cmd="${esc(st.cmd)}" aria-label="Copy command">${icon('copy')}</button></div>` : ''}${st.note ? `<span class="note">${esc(st.note)}</span>` : ''}</li>`).join('')}</ol>`;
+  }
   async function loadModules() {
     const box = $('#mod-list');
     try {
-      const d = await api('/modules');
-      S.modules = d.modules;
-      $('#tab-count-mod').textContent = String(d.count);
+      const d = await fetchModules();
       box.innerHTML = Object.entries(MOD_GROUPS).map(([g, label]) => {
         const ms = d.modules.filter((m) => m.group === g);
         if (!ms.length) return '';
@@ -560,12 +665,16 @@ body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login
     const st = m.status === 'cooldown' ? '<span class="badge warn">quota cooldown</span>'
       : on ? '<span class="badge ok">on this branch</span>'
       : m.installed ? `<span class="badge mute">on ${esc(m.branches.join(', ') || 'no branch')}</span>` : '';
+    if (m.kind === 'local') {
+      return `<div class="mod" data-mod="${esc(m.slug)}"><div><div class="nm">${esc(m.name)} <span class="sub">· ${esc(m.category)}</span></div>
+        <div class="sub">${esc(m.summary)} · ${esc(m.free_tier)}</div></div><div><span class="badge ok">no cap</span></div>${setupSteps(m)}</div>`;
+    }
     const f = [];
     if (m.slug === 'custom-remote-mcp') f.push('<input class="input mono" name="name" placeholder="name (lowercase-dashes)" required aria-label="Connector name">', '<input class="input mono" name="endpoint_url" type="url" placeholder="https://…/mcp" required aria-label="MCP endpoint URL">');
     if (m.auth === 'account+key') f.push('<input class="input mono" name="account_id" placeholder="Cloudflare account id" required pattern="[a-fA-F0-9]{32}" aria-label="Cloudflare account id">');
     if (m.auth === 'key' || m.auth === 'optional-key' || m.auth === 'account+key') f.push(`<input class="input mono" name="token" type="password" autocomplete="off" placeholder="${m.auth === 'optional-key' ? 'API key (optional)' : 'API key'}" ${m.auth === 'optional-key' ? '' : 'required'} aria-label="API key">`);
     return `<div class="mod" data-mod="${esc(m.slug)}"><div><div class="nm">${esc(m.name)} <span class="sub">· ${esc(m.category)}</span></div>
-      <div class="sub">${esc(m.summary)} · ${esc(m.free_tier)}</div>${m.warning ? `<div class="warn-t">${esc(m.warning)}</div>` : ''}</div>
+      <div class="sub">${esc(m.summary)} · ${esc(m.free_tier)}</div>${m.warning ? `<div class="warn-t">${esc(m.warning)}</div>` : ''}${on ? '' : keyTip(m)}</div>
       <div>${st}</div>
       ${on ? '' : `<form>${f.join('')}<button class="btn sm" type="submit">Add to ${esc(S.branch)}</button><span class="err" role="alert"></span></form>`}</div>`;
   }
@@ -581,6 +690,7 @@ body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login
   // ---------------- Tab 1: Connectors ----------------
   function statusOf(c) {
     if (c._busy) return { cls: 'busy', label: 'Testing' };
+    if (c.cooldown) return { cls: 'busy', label: 'Cooling down' };
     if (!c.last_status) return { cls: '', label: 'Untested' };
     return c.last_status.ok ? { cls: 'ok', label: 'Connected' } : { cls: 'bad', label: 'Failed' };
   }
@@ -609,7 +719,9 @@ body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login
       </div>` : '';
     const result = c._busy ? `<span class="lat">testing…</span>` :
       s.ok ? `<span class="badge ok">${icon('check')}${s.tool_count} tools</span><span class="lat">${s.latency_ms} ms</span>` :
-      s.error ? `<span class="badge bad">error</span>` : `<span class="badge mute">untested</span>`;
+      s.error ? `<span class="badge bad">error</span>` : c.cooldown ? '' : `<span class="badge mute">untested</span>`;
+    const cool = c.cooldown ? `<span class="badge warn">${esc(KIND_LABEL[c.cooldown.kind] || 'cooldown')}</span>` : '';
+    const mod = needsToken && !c.has_token ? S.modules?.find((m) => (m.connector || m.slug) === c.name) : null;
     return `
     <article class="conn" data-id="${esc(c.id)}" data-enabled="${c.enabled}">
       <div class="conn-top">
@@ -623,10 +735,12 @@ body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login
       ${c.config?.description ? `<p class="conn-desc">${esc(c.config.description)}</p>` : ''}
       ${keyRow}${oauthRow}
       <div class="conn-foot">
-        ${result}<span class="grow"></span>
+        ${cool}${result}<span class="grow"></span>
         <button class="btn ghost sm icon" type="button" data-act="unassign-conn" data-id="${esc(c.id)}" title="Unassign from ${esc(S.branch)}" aria-label="Unassign ${esc(c.name)}">${icon('x')}</button>
         <button class="btn sm" type="button" data-act="test" data-id="${esc(c.id)}" ${c._busy ? 'aria-busy="true" disabled' : ''}>${icon('pulse')}Test</button>
       </div>
+      ${c.cooldown && !c._busy ? `<p class="cool-line">${esc(c.cooldown.message)}</p>` : ''}
+      ${mod ? keyTip(mod, 'No key saved yet.') : ''}
       ${s.ok === false && !c._busy ? `<p class="err-line">${esc(s.error)}</p>` : ''}
     </article>`;
   }
@@ -655,7 +769,7 @@ body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login
   async function testConn(id) {
     const c = findConn(id); if (!c) return;
     c._busy = true; renderConnectors();
-    try { const r = await api(`/connectors/${encodeURIComponent(id)}/test`, { method: 'POST' }); c.last_status = r; }
+    try { const { cooldown, ...r } = await api(`/connectors/${encodeURIComponent(id)}/test`, { method: 'POST' }); c.last_status = r; c.cooldown = cooldown || null; }
     catch (e) { c.last_status = { ok: false, error: e.message }; }
     c._busy = false; renderConnectors();
     S.toolsLoadedFor = null;
@@ -667,8 +781,12 @@ body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login
     if (b.dataset.act === 'test') return testConn(id);
     if (b.dataset.act === 'toggle-conn') {
       const enabled = b.getAttribute('aria-checked') !== 'true';
-      await api(`/connectors/${encodeURIComponent(id)}/enabled`, { method: 'POST', body: { branch_slug: S.branch, enabled } });
-      c.enabled = enabled; S.toolsLoadedFor = null; renderConnectors(); return;
+      const scope = enabled ? 'branch' : await offScope(c.config?.label || c.name, S.index?.connector_branches?.[id] || [S.branch]);
+      if (!scope) return;
+      const r = await api(`/connectors/${encodeURIComponent(id)}/enabled`, { method: 'POST', body: { branch_slug: S.branch, enabled, scope } });
+      c.enabled = enabled; S.toolsLoadedFor = null;
+      if (scope === 'all') { toast(`${c.config?.label || c.name} is off on ${r.changed} branches`); await load(false); } else renderConnectors();
+      return;
     }
     if (b.dataset.act === 'unassign-conn') {
       await api(`/branches/${encodeURIComponent(S.branch)}/connectors`, { method: 'POST', body: { connector_id: id, assigned: false } });
@@ -827,9 +945,12 @@ body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login
     if (pToggle) {
       const pack = pToggle.dataset.packToggle;
       const enabled = pToggle.getAttribute('aria-checked') !== 'true';
-      await api(`/skills/packs/${encodeURIComponent(pack)}/enabled`, { method: 'POST', body: { branch_slug: S.branch, enabled } });
+      const scope = enabled ? 'branch' : await offScope(pack, packBranches(pack));
+      if (!scope) return;
+      await api(`/skills/packs/${encodeURIComponent(pack)}/enabled`, { method: 'POST', body: { branch_slug: S.branch, enabled, scope } });
       S.data.skills.filter((s) => s.pack_name === pack).forEach((s) => (s.enabled = enabled ? 1 : 0));
-      renderSkills(); toast(`${pack}: ${enabled ? 'enabled' : 'disabled'}`); return;
+      if (scope === 'all') { toast(`${pack} is off on every branch`); await load(false); } else { renderSkills(); toast(`${pack}: ${enabled ? 'enabled' : 'disabled'}`); }
+      return;
     }
     const resync = e.target.closest('[data-pack-resync]');
     if (resync) {
@@ -1104,16 +1225,271 @@ body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login
     wireConnect();
   });
 
+  // ---------------- home: scope cards ----------------
+  const KEY = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
+  $('#open-search kbd').textContent = KEY;
+  const KIND_LABEL = { daily: 'daily limit', burst: 'busy', quota: 'quota cooldown' };
+  const ACC = ['var(--orange)', 'var(--cyan)', 'var(--green)', 'var(--amber)'];
+  const branchName = (slug) => S.data.branches.find((b) => b.slug === slug)?.name || slug;
+  async function refreshIndex() { S.index = await api('/index'); }
+  const connBranches = (id) => S.index?.connector_branches?.[id] || [];
+  function packBranches(pack) {
+    const set = new Set([S.branch]);
+    for (const k of S.index?.skills || []) if (k.pack === pack) k.branches.forEach((b) => set.add(b));
+    return [...set];
+  }
+  // Connectors that need a look, for a branch or (no slug) everywhere.
+  function alerts(slug) {
+    return S.data.all_connectors.filter((c) => (c.cooldown || c.last_status?.ok === false) && (!slug || connBranches(c.id).includes(slug)));
+  }
+  const alertText = (c) => `${c.config?.label || c.name}: ${c.cooldown ? KIND_LABEL[c.cooldown.kind] || 'cooldown' : 'last test failed'}`;
+  const EXTRA = [
+    { id: 'local', name: 'Local tools, no cap', desc: 'Browser tools that run on your own computer, so Cloudflare’s daily browser limit never applies.', stat: () => `${(S.modules || []).filter((m) => m.kind === 'local').length} tools`, run: () => openLocal() },
+    { id: 'keys', name: 'Free API keys', desc: 'Free sign-up pages for every module that takes a key, with what each key unlocks.', stat: () => `${(S.modules || []).filter((m) => m.key_url).length} free keys`, run: () => openKeys() },
+    { id: 'modules', name: 'Module catalogue', desc: 'Add keyless and bring-your-own-key connectors to any branch.', stat: () => `${(S.modules || []).length} modules`, run: () => openWs(S.branch, 'modules') },
+    { id: 'connect', name: 'Connect a client', desc: 'Endpoint, token and ready config for Claude, Antigravity, OpenCode and Claude Code.', stat: () => '/mcp/all + 10 branches', run: () => $('#open-connect').click() },
+  ];
+  function renderHome() {
+    const bs = S.data.branches;
+    const cards = bs.map((b, i) => {
+      const al = alerts(b.slug);
+      return `<div class="scope" style="--acc:${ACC[i % ACC.length]}">
+        <span class="k"><span>${String(i + 1).padStart(2, '0')}</span><span>/mcp/${esc(b.slug)}</span></span>
+        <h2><button type="button" data-scope-branch="${esc(b.slug)}">${esc(b.name)}</button></h2>${b.description ? `<p>${esc(b.description)}</p>` : ''}
+        ${al.length ? `<span class="alert">${esc(al.map(alertText).join(' · '))}</span>` : ''}
+        <span class="stats"><span><b>${b.connectors ?? 0}</b> connectors on</span><span><b>${b.skills ?? 0}</b> skills</span><span><b>${b.packs ?? 0}</b> packs</span></span>
+      </div>`;
+    }).concat(EXTRA.map((x) => `<div class="scope util">
+        <span class="k"><span>Tool</span></span><h2><button type="button" data-scope-extra="${x.id}">${esc(x.name)}</button></h2><p>${esc(x.desc)}</p>
+        <span class="stats"><span><b>${esc(x.stat())}</b></span></span></div>`));
+    $('#scope-grid').innerHTML = cards.join('');
+    const n = alerts().length;
+    $('#home-meta').textContent = `${bs.length} branches and ${EXTRA.length} tools. ${n ? `${n} connector${n > 1 ? 's need' : ' needs'} a look. ` : ''}${KEY} searches everything.`;
+  }
+  function setMode(mode) {
+    S.mode = mode;
+    document.body.dataset.mode = mode;
+    renderBranches();
+    if (mode === 'home') {
+      renderHome();
+      if (motion) gsap.from('.scope', { autoAlpha: 0, y: 10, stagger: .03, duration: .45, ease: 'expo.out' });
+    }
+    window.scrollTo(0, 0);
+  }
+  async function openWs(slug, ws) {
+    if (ws) S.ws = ws;
+    const changed = slug !== S.branch;
+    S.branch = slug; localStorage.setItem('hub.branch', slug);
+    S.mode = 'ws';
+    if (changed) { S.toolsLoadedFor = null; await load(true); }
+    setMode('ws');
+    if (!changed) switchWs(S.ws, true);
+  }
+  $('#scope-grid').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-scope-branch]');
+    if (b) return openWs(b.dataset.scopeBranch);
+    const x = e.target.closest('[data-scope-extra]');
+    if (x) EXTRA.find((t) => t.id === x.dataset.scopeExtra)?.run();
+  });
+  $('#go-home').addEventListener('click', () => setMode('home'));
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-copy-cmd]');
+    if (b) copy(b.dataset.copyCmd, b);
+  });
+  // Keep the 4 x 2 card grid sized to the space under the sticky header.
+  if (window.ResizeObserver) new ResizeObserver(([en]) => document.documentElement.style.setProperty('--top-h', `${Math.round(en.contentRect.height + 21)}px`)).observe($('.top-inner'));
+
+  async function ensureModules() { if (!S.modules) await fetchModules(); }
+  async function openLocal() {
+    await ensureModules();
+    const ms = S.modules.filter((m) => m.kind === 'local');
+    openDrawer('Local tools, no cap', `
+      <p class="hint">These run on your own computer, so Cloudflare’s 10 browser-minutes a day and the hub’s quotas don’t apply. Run each step in the place it names.</p>
+      ${ms.map((m) => `<section class="local-tool"><h3>${esc(m.name)}</h3><p>${esc(m.summary)}</p>${setupSteps(m)}</section>`).join('')}`);
+  }
+  async function openKeys() {
+    await ensureModules();
+    const ms = S.modules.filter((m) => m.key_url);
+    openDrawer('Free API keys', `
+      <p class="hint">Each link opens the provider’s own sign-up or key page. Paste the key when you add the module, or on the connector card.</p>
+      <div class="assign-list">${ms.map((m) => `<div class="assign-row"><div class="info"><b>${esc(m.name)} <span class="tag">${esc(m.badge || m.group)}</span></b><span class="wrap">${esc(m.key_why || m.free_tier)}</span></div>
+        <a class="btn sm" href="${esc(m.key_url)}" target="_blank" rel="noopener noreferrer">${icon('ext')}Get key</a></div>`).join('')}</div>
+      <div><button class="btn primary sm" type="button" id="keys-to-mod">Open the module catalogue</button></div>`);
+    $('#keys-to-mod').addEventListener('click', () => { closeDrawer(); openWs(S.branch, 'modules'); });
+  }
+
+  // ---------------- "only here, or on every branch?" ----------------
+  function ask(title, text, choices) {
+    return new Promise((resolve) => {
+      const d = $('#ask');
+      $('#ask-title').textContent = title;
+      $('#ask-text').textContent = text;
+      $('#ask-choices').innerHTML = choices.map((c, i) => `<button class="btn ${c.cls || ''}" type="button" data-i="${i}">${esc(c.label)}</button>`).join('');
+      $('#ask-choices').onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) { resolve(choices[+b.dataset.i].value); d.close(); } };
+      d.onclose = () => resolve(null);
+      d.showModal();
+    });
+  }
+  async function offScope(name, branches) {
+    if (!branches.some((b) => b !== S.branch)) return 'branch';
+    return ask(`Turn off ${name}?`, `${name} is on ${branches.length} branches. Turn it off on ${branchName(S.branch)} only, or on all of them?`, [
+      { label: `Only on ${branchName(S.branch)}`, value: 'branch', cls: 'primary' },
+      { label: `On all ${branches.length} branches`, value: 'all' },
+      { label: 'Cancel', value: null, cls: 'ghost' },
+    ]);
+  }
+
+  // ---------------- Ctrl+K: search everything ----------------
+  // Group weight is the admin priority: what needs a look, then actions, branches, connectors, modules, skills, tools, docs.
+  const PG = { attention: [100, 'Needs a look'], actions: [90, 'Action'], branches: [80, 'Branch'], connectors: [70, 'Connector'], modules: [60, 'Module'], packs: [55, 'Skill pack'], skills: [50, 'Skill'], tools: [40, 'Tool'], docs: [30, 'Docs'] };
+  const P = { open: false, items: [], shown: [], sel: 0, last: null };
+  async function flashEl(sel) {
+    await new Promise((r) => requestAnimationFrame(r));
+    const el = $(sel); if (!el) return;
+    el.scrollIntoView({ block: 'center', behavior: motion ? 'smooth' : 'auto' });
+    el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600);
+  }
+  async function gotoConnector(c) {
+    const bs = connBranches(c.id);
+    if (!bs.length) { await openWs(S.branch, 'connectors'); $('#open-assign').click(); return; }
+    await openWs(bs.includes(S.branch) ? S.branch : bs[0], 'connectors');
+    flashEl(`.conn[data-id="${CSS.escape(c.id)}"]`);
+  }
+  async function gotoPack(pack, slug) {
+    await openWs(slug, 'skills');
+    if (!S.openPacks.has(pack)) { S.openPacks.add(pack); renderSkills(); }
+    flashEl(`.acc-item[data-pack="${CSS.escape(pack)}"]`);
+  }
+  function palItems() {
+    const it = [], add = (g, label, sub, run, kw = '') => it.push({ g, label, sub, run, kw });
+    for (const c of alerts()) add('attention', c.config?.label || c.name, c.cooldown ? c.cooldown.message : 'Last test failed', () => gotoConnector(c), c.name);
+    add('actions', 'All scopes', 'Back to the scope cards', () => setMode('home'), 'home start cards');
+    add('actions', 'Connect a client', 'Endpoint, token and config', () => $('#open-connect').click(), 'claude cursor opencode antigravity token');
+    add('actions', `Test all connectors on ${branchName(S.branch)}`, 'Runs a quick tool list on each', async () => { await openWs(S.branch, 'connectors'); $('#test-all').click(); }, 'check health');
+    add('actions', 'Free API keys', 'Sign-up pages for free tiers', () => openKeys(), 'key signup token');
+    add('actions', 'Local tools, no cap', 'Chrome DevTools MCP, agent-browser, Frontman', () => openLocal(), 'browser playwright unlimited');
+    add('actions', 'New branch', 'Create a branch, optionally cloned', () => $('#new-branch').click(), 'create add');
+    add('actions', 'Import a GitHub skill pack', 'Markdown-only import', async () => { await openWs(S.branch, 'skills'); $('#imp-url').focus(); }, 'github import skills');
+    add('actions', 'Switch light or dark', 'Colour theme', () => $('.tgl')?.click(), 'theme mode');
+    add('actions', 'Sign out', '', () => $('#logout').click(), 'logout');
+    for (const b of S.data.branches) add('branches', b.name, b.description || `/mcp/${b.slug}`, () => openWs(b.slug), b.slug);
+    for (const c of S.data.all_connectors) {
+      const bs = connBranches(c.id);
+      add('connectors', c.config?.label || c.name, bs.length ? `on ${bs.map(branchName).join(', ')}` : 'not on a branch', () => gotoConnector(c), `${c.name} ${c.endpoint_url}`);
+    }
+    for (const m of S.modules || []) add('modules', m.name, m.summary, async () => { await openWs(S.branch, 'modules'); flashEl(`.mod[data-mod="${CSS.escape(m.slug)}"]`); }, `${m.slug} ${m.category} ${m.badge}`);
+    const packs = new Map();
+    for (const k of S.index?.skills || []) {
+      if (!packs.has(k.pack)) packs.set(k.pack, { n: 0, b: new Set() });
+      const p = packs.get(k.pack); p.n++; k.branches.forEach((x) => p.b.add(x));
+      add('skills', k.title, `${k.pack}${k.branches.length ? ' · ' + k.branches.map(branchName).join(', ') : ''}`, async () => {
+        const slug = k.branches.includes(S.branch) ? S.branch : k.branches[0];
+        if (!slug) return toast('That skill is not on any branch');
+        await gotoPack(k.pack, slug);
+        $(`[data-skill-view="${CSS.escape(k.id)}"]`)?.click();
+      }, k.pack);
+    }
+    for (const [name, p] of packs) {
+      const bs = [...p.b];
+      add('packs', name, `${p.n} skills${bs.length ? ' · ' + bs.map(branchName).join(', ') : ''}`, () => (bs.length ? gotoPack(name, bs.includes(S.branch) ? S.branch : bs[0]) : toast('That pack is not on any branch')));
+    }
+    for (const t of S.tools) add('tools', t.name, `${t.connector} · ${t.description || ''}`, async () => { await openWs(S.branch, 'tools'); const f = $('#tool-filter'); f.value = t.name; f.dispatchEvent(new Event('input')); }, t.connector);
+    for (const [u, l] of [['/docs', 'Docs'], ['/how', 'How it works'], ['/try', 'Try it'], ['/store', 'Skill store']]) add('docs', l, u, () => { location.href = u; });
+    return it;
+  }
+  function matchScore(q, text) {
+    if (!text) return 0;
+    const t = text.toLowerCase(), i = t.indexOf(q);
+    if (i === 0) return 3;
+    if (i > 0) return /[\s\-_/·.:]/.test(t[i - 1]) ? 2.2 : 1.4;
+    if (q.length < 3) return 0;
+    let k = 0; for (const ch of t) if (ch === q[k] && ++k === q.length) return 0.5;
+    return 0;
+  }
+  function palRank(q) {
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) return P.items.filter((x) => ['attention', 'actions', 'branches'].includes(x.g));
+    const out = [];
+    for (const x of P.items) {
+      let total = 0;
+      for (const w of words) {
+        const sc = Math.max(matchScore(w, x.label), matchScore(w, x.kw) * .8, matchScore(w, x.sub) * .5);
+        if (!sc) { total = 0; break; }
+        total += sc;
+      }
+      if (total) out.push([total * 100 + PG[x.g][0], x]);
+    }
+    return out.sort((a, b) => b[0] - a[0]).slice(0, 60).map((r) => r[1]);
+  }
+  function palRender() {
+    P.shown = palRank($('#pal-q').value.trim());
+    P.sel = Math.min(P.sel, Math.max(0, P.shown.length - 1));
+    $('#pal-list').innerHTML = P.shown.length
+      ? P.shown.map((x, i) => `<div class="pal-it" role="option" id="pal-o-${i}" data-i="${i}" data-g="${x.g}" aria-selected="${i === P.sel}"><b>${esc(x.label)}</b><span>${esc(x.sub)}</span><em>${PG[x.g][1]}</em></div>`).join('')
+      : '<div class="pal-empty">Nothing matches. Try a connector, skill or tool name.</div>';
+    $('#pal-q').setAttribute('aria-activedescendant', P.shown.length ? `pal-o-${P.sel}` : '');
+    $('#pal-count').textContent = `${P.shown.length} of ${P.items.length}`;
+  }
+  function palMove(d) {
+    if (!P.shown.length) return;
+    P.sel = (P.sel + d + P.shown.length) % P.shown.length;
+    $$('.pal-it').forEach((el, i) => el.setAttribute('aria-selected', String(i === P.sel)));
+    $('#pal-q').setAttribute('aria-activedescendant', `pal-o-${P.sel}`);
+    $(`#pal-o-${P.sel}`)?.scrollIntoView({ block: 'nearest' });
+  }
+  function palOpen() {
+    if (!S.data || P.open) return;
+    if (document.body.classList.contains('drawer-open')) closeDrawer();
+    P.last = document.activeElement; P.open = true; P.sel = 0;
+    P.items = palItems();
+    $('#pal').classList.add('open');
+    const q = $('#pal-q'); q.value = ''; palRender(); q.focus();
+    if (!S.index || !S.modules) Promise.all([S.index ? null : refreshIndex(), ensureModules()]).then(() => { if (P.open) { P.items = palItems(); palRender(); } }).catch(() => {});
+  }
+  function palClose(restore = true) {
+    if (!P.open) return;
+    P.open = false; $('#pal').classList.remove('open');
+    if (restore) P.last?.focus?.();
+  }
+  async function palRun(i) {
+    const x = P.shown[i]; if (!x) return;
+    palClose(false);
+    try { await x.run(); } catch (err) { toast(err.message); }
+  }
+  $('#pal-q').addEventListener('input', () => { P.sel = 0; palRender(); });
+  $('#pal-q').addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); palMove(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); palMove(-1); }
+    else if (e.key === 'Enter') { e.preventDefault(); palRun(P.sel); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); palClose(); }
+  });
+  $('#pal-list').addEventListener('click', (e) => { const it = e.target.closest('[data-i]'); if (it) palRun(+it.dataset.i); });
+  $('#pal-list').addEventListener('mousemove', (e) => {
+    const it = e.target.closest('[data-i]'); if (!it || +it.dataset.i === P.sel) return;
+    P.sel = +it.dataset.i; $$('.pal-it').forEach((el, i) => el.setAttribute('aria-selected', String(i === P.sel)));
+  });
+  $('#pal').addEventListener('mousedown', (e) => { if (e.target.id === 'pal') palClose(); });
+  $('#open-search').addEventListener('click', palOpen);
+  document.addEventListener('keydown', (e) => {
+    if (document.body.dataset.authed !== '1' || $('#ask').open) return;
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); P.open ? palClose() : palOpen(); }
+    else if (e.key === '/' && !typing && !P.open && !$('#ask').open) { e.preventDefault(); palOpen(); }
+  });
+
   // ---------------- boot & load ----------------
   async function load(animateSwap) {
+    const side = Promise.all([refreshIndex(), S.modules ? null : fetchModules()]).catch(() => null);
     S.data = await api(`/state?branch=${encodeURIComponent(S.branch)}`);
     if (!S.data.branches.some((b) => b.slug === S.branch)) {
       S.branch = S.data.branches[0]?.slug || 'web-design';
       S.data = await api(`/state?branch=${encodeURIComponent(S.branch)}`);
     }
+    await side;
     renderBranches();
     renderConnectors();
     renderSkills();
+    if (S.mode === 'home') renderHome();
     switchWs(S.ws, animateSwap);
     if (S.ws !== 'tools') {
       // Pre-fetch tools count quietly in background
@@ -1125,6 +1501,7 @@ body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login
   async function boot() {
     if (booted) return; booted = true;
     const params = new URLSearchParams(window.location.search);
+    if (params.has('oauth') || params.has('oauth_error')) { S.mode = 'ws'; S.ws = 'connectors'; }
     if (params.get('oauth') === 'ok') {
       toast(`Authorized ${params.get('connector') || 'connector'}`);
       window.history.replaceState({}, '', '/admin');
@@ -1139,10 +1516,11 @@ body[data-authed="1"] [data-view="app"], body[data-authed="0"] [data-view="login
         return () => { motion = false; };
       });
     }
+    document.body.dataset.mode = S.mode;
     await load(false);
     if (motion) {
       gsap.from('.top-inner > *', { autoAlpha: 0, y: -6, stagger: .05, duration: .45, ease: 'expo.out' });
-      gsap.from('.conn', { autoAlpha: 0, y: 10, stagger: .035, duration: .5, ease: 'expo.out', delay: .1 });
+      gsap.from(S.mode === 'home' ? '.scope' : '.conn', { autoAlpha: 0, y: 10, stagger: .035, duration: .5, ease: 'expo.out', delay: .1 });
     }
   }
   if (document.body.dataset.authed === '1') boot();

@@ -1,7 +1,7 @@
 import { origin } from './auth';
 import { providerFor } from './connectors';
 import { McpTimeoutError } from './mcp-client';
-import { DISCOVERY_TIMEOUT_MS, clearCooldown, coerceArgs, cooldownUntil, isQuotaSignal, normalizeSchema, quotaMessage, resolveTimeout, timeoutMessage, tripCooldown } from './upstream';
+import { DISCOVERY_TIMEOUT_MS, clearCooldown, coerceArgs, cooldownKind, cooldownUntil, normalizeSchema, quotaKind, quotaMessage, resolveTimeout, storedKind, timeoutMessage, tripCooldown, type QuotaKind } from './upstream';
 import { isSuperBranch, parseConfig, recordQuotaCall, resolveBranchSlug, type ConnectorRow, type Env, type McpTool, type SkillRow } from './lib';
 
 const SERVER_INFO = { name: 'mcp-hub', version: '2.0.0' };
@@ -423,19 +423,20 @@ export async function callConnector(
   meta: { origin: string; sessionId?: string },
 ) {
   const label = parseConfig(c).label || c.name;
-  if (cooldownUntil(c.id, c.cooldown_until) > Date.now()) return errResult(quotaMessage(label));
+  const locked = cooldownUntil(c.id, c.cooldown_until);
+  if (locked) return errResult(quotaMessage(label, cooldownKind(c.id, c.last_status), locked));
   const cfg = parseConfig(c);
   const ms = resolveTimeout(cfg, tool);
-  const tripQuota = () => {
-    const { until, transitioned } = tripCooldown(c.id);
+  const tripQuota = (kind: QuotaKind) => {
+    const { until, transitioned } = tripCooldown(c.id, kind);
     if (transitioned)
       ctx.waitUntil(
-        env.DB.prepare(`UPDATE connectors SET last_status = 'quota_limited', cooldown_until = ? WHERE id = ?`)
-          .bind(new Date(until).toISOString(), c.id)
+        env.DB.prepare(`UPDATE connectors SET last_status = ?, cooldown_until = ? WHERE id = ?`)
+          .bind(`quota_limited:${kind}`, new Date(until).toISOString(), c.id)
           .run()
           .catch(() => {}),
       );
-    return errResult(quotaMessage(label));
+    return errResult(quotaMessage(label, kind, until));
   };
   try {
     const p = await providerFor(env, ctx, c, meta);
@@ -446,18 +447,20 @@ export async function callConnector(
     const result = await p.callTool(tool, coerceArgs(schema, args), ms);
     if (result.isError) {
       const text = String((result.content?.[0] as any)?.text || '');
-      if (isQuotaSignal(undefined, text)) return tripQuota();
+      const kind = quotaKind(undefined, text);
+      if (kind) return tripQuota(kind);
       return result;
     }
     clearCooldown(c.id);
-    if (c.last_status === 'quota_limited')
+    if (storedKind(c.last_status))
       ctx.waitUntil(env.DB.prepare(`UPDATE connectors SET last_status = 'ok', cooldown_until = NULL WHERE id = ?`).bind(c.id).run().catch(() => {}));
     ctx.waitUntil(recordQuotaCall(env, c.id).catch(() => {}));
     return result;
   } catch (e: any) {
     if (e instanceof McpTimeoutError || e?.name === 'TimeoutError') return errResult(timeoutMessage(exposed, ms));
     const msg = String(e?.message || e);
-    if (isQuotaSignal(e?.status, msg)) return tripQuota();
+    const kind = quotaKind(e?.status, msg);
+    if (kind) return tripQuota(kind);
     return errResult(`${c.name} error: ${msg}`);
   }
 }

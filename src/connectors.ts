@@ -1,4 +1,3 @@
-import { env as globalEnv } from 'cloudflare:workers';
 import { createMcpAgent } from '@cloudflare/playwright-mcp';
 import { McpHttpClient, McpRpcError, McpTimeoutError } from './mcp-client';
 import { designKitProvider } from './connectors/design-kit';
@@ -8,7 +7,11 @@ import { scultaProvider } from './sculta';
 import { getAccessToken } from './upstream-oauth';
 import { decrypt, parseConfig, type ConnectorRow, type Env, type McpTool } from './lib';
 
-export const PlaywrightMCP = createMcpAgent((globalEnv as unknown as Env).BROWSER as any);
+// Browser Run bills every second a browser is open, including idle time after the last call.
+// The default idle keep-alive is 60 s; 30 s halves that tail. A string endpoint is how the
+// library accepts keep_alive (it reads browser_binding + keep_alive from the URL).
+export const BROWSER_KEEP_ALIVE_MS = 30_000;
+export const PlaywrightMCP = createMcpAgent(`http://fake.host/v1/connectDevtools?browser_binding=BROWSER&keep_alive=${BROWSER_KEEP_ALIVE_MS}`);
 
 type CallResult = { content: Array<Record<string, unknown>>; isError?: boolean; [k: string]: unknown };
 
@@ -184,11 +187,21 @@ const unsplashProvider = (token: string | null): Provider => ({
 const STALE_TRANSPORT = /already connected to a transport/i;
 const resultText = (r: CallResult | undefined) => String((r?.content?.[0] as any)?.text || '');
 
-// Sessions live in isolate memory only: no KV writes on the /mcp hot path. A cold isolate re-runs initialize once.
-function mcpProvider(env: Env, cacheKey: string, makeClient: () => McpHttpClient, toolsTtl: number, opts: { idempotentClose?: boolean } = {}): Provider {
+// Sessions live in isolate memory. persistSession (Playwright only) also keeps the session id in KV,
+// written only when a new session starts, so a cold isolate reuses the same browser instead of opening another.
+function mcpProvider(env: Env, cacheKey: string, makeClient: () => McpHttpClient, toolsTtl: number, opts: { idempotentClose?: boolean; persistSession?: boolean } = {}): Provider {
   const sessKey = `sess:${cacheKey}`;
   const toolsKey = `tools:${cacheKey}`;
-  const dropSession = () => memSess.delete(sessKey);
+  const SESS_MS = 10 * 60_000;
+  const remember = async (id: string | undefined, v: string) => {
+    if (!id) return;
+    memSess.set(sessKey, { value: { id, v }, expiresAt: Date.now() + SESS_MS });
+    if (opts.persistSession) await env.MCP_KV.put(sessKey, JSON.stringify({ id, v }), { expirationTtl: SESS_MS / 1000 }).catch(() => {});
+  };
+  const dropSession = async () => {
+    memSess.delete(sessKey);
+    if (opts.persistSession) await env.MCP_KV.delete(sessKey).catch(() => {});
+  };
   return {
     async listTools() {
       const now = Date.now();
@@ -205,13 +218,14 @@ function mcpProvider(env: Env, cacheKey: string, makeClient: () => McpHttpClient
       memTools.set(toolsKey, { value: tools, expiresAt: now + 60_000 });
       // Cache miss only (rare): keeps discovery off the upstream on later isolates.
       await env.MCP_KV.put(toolsKey, JSON.stringify(tools), { expirationTtl: toolsTtl });
-      if (client.sessionId) memSess.set(sessKey, { value: { id: client.sessionId, v: client.protocolVersion }, expiresAt: now + 10 * 60_000 });
+      await remember(client.sessionId, client.protocolVersion);
       return tools;
     },
     async callTool(name, args, timeoutMs?: number) {
       const now = Date.now();
       const mem = memSess.get(sessKey);
-      const saved = mem && mem.expiresAt > now ? mem.value : null;
+      let saved = mem && mem.expiresAt > now ? mem.value : null;
+      if (!saved && opts.persistSession) saved = await env.MCP_KV.get<{ id: string; v: string }>(sessKey, 'json').catch(() => null);
       const run = async (fresh: boolean) => {
         const client = makeClient();
         if (!fresh && saved) {
@@ -219,7 +233,7 @@ function mcpProvider(env: Env, cacheKey: string, makeClient: () => McpHttpClient
           client.protocolVersion = saved.v;
         } else {
           await client.initialize();
-          if (client.sessionId) memSess.set(sessKey, { value: { id: client.sessionId, v: client.protocolVersion }, expiresAt: Date.now() + 10 * 60_000 });
+          await remember(client.sessionId, client.protocolVersion);
         }
         return (await client.callTool(name, args, timeoutMs)) as CallResult;
       };
@@ -237,7 +251,7 @@ function mcpProvider(env: Env, cacheKey: string, makeClient: () => McpHttpClient
           throw e;
         }
         // Rotate the session once and retry transparently.
-        dropSession();
+        await dropSession();
         if (opts.idempotentClose && name === 'browser_close') return closed();
         try {
           result = await run(true);
@@ -247,7 +261,7 @@ function mcpProvider(env: Env, cacheKey: string, makeClient: () => McpHttpClient
         }
       }
       if (opts.idempotentClose && name === 'browser_close') {
-        dropSession(); // next call starts a fresh transport
+        await dropSession(); // next call starts a fresh transport
         if (result?.isError) return closed();
       }
       return result;
@@ -294,7 +308,7 @@ export async function providerFor(env: Env, ctx: ExecutionContext, c: ConnectorR
       case 'unsplash':
         return unsplashProvider(await decrypt(env, c.encrypted_token).catch(() => null));
       case 'playwright':
-        return mcpProvider(env, c.id, playwrightClient(env, ctx), 86400, { idempotentClose: true });
+        return mcpProvider(env, c.id, playwrightClient(env, ctx), 86400, { idempotentClose: true, persistSession: true });
       case 'design-kit':
         return designKitProvider();
       case 'cloudflare-browser-run':
